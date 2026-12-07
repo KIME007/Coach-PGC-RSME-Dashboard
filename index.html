@@ -3284,6 +3284,19 @@ window.PROJ.slides=function(p,H){
 .fb-sum th{text-align:center;position:static}.fb-sum td{text-align:center;font-weight:700}
 .fb-sum td.l{text-align:left}.fb-sum tr.t td{background:#2a1b26;color:#fff;font-size:.95rem;font-weight:800;border-top:2px solid #AF1763}
 .fb-cal-h{display:flex;align-items:center;gap:8px;margin:2px 0 8px}.fb-cal-h b{color:#fff;min-width:130px;text-align:center}.fb-cal-h span{font-size:.74rem;color:var(--mut);font-weight:600;margin-left:6px}
+.fb-freeze{position:sticky;top:var(--stickTop,0px);z-index:41;margin:0 -6px;padding:4px 6px 2px;border-radius:0 0 12px 12px}
+.fb-freeze .fb-search{position:static;box-shadow:none}
+.fb-freeze.stuck{box-shadow:0 10px 18px -10px rgba(0,0,0,.85);padding-top:6px}
+.fb-freeze.stuck .fb-top{margin-bottom:4px}.fb-freeze.stuck .fb-top small{display:none}.fb-freeze.stuck .fb-top h2{font-size:.9rem}
+.fb-freeze.stuck .fb-top .fb-btn,.fb-freeze.stuck .fb-auto{display:none}
+.fb-freeze.stuck .fb-cal-h{margin:0 0 4px}.fb-freeze.stuck .fb-cal-h span{display:none}
+.fb-freeze.stuck .fb-cal{grid-template-columns:repeat(31,minmax(0,1fr));gap:3px;margin-bottom:6px}
+.fb-freeze.stuck .fb-day{padding:2px 0;border-radius:6px}.fb-freeze.stuck .fb-day i{display:none}.fb-freeze.stuck .fb-day b{font-size:.8rem}.fb-freeze.stuck .fb-day small{font-size:.55rem}
+.fb-freeze.stuck .fb-kgrp{gap:8px;margin-bottom:6px}.fb-freeze.stuck .fb-kbox{padding:4px 6px 0;display:flex;align-items:center;gap:8px}
+.fb-freeze.stuck .fb-kt{margin:0 0 6px;font-size:.66rem}.fb-freeze.stuck .fb-kbox .fb-kpis{flex:1;margin-bottom:4px;gap:6px}
+.fb-freeze.stuck .fb-k{padding:3px 8px;display:flex;align-items:baseline;gap:6px}.fb-freeze.stuck .fb-k .v{font-size:1rem}.fb-freeze.stuck .fb-k .l{font-size:.55rem;margin:0}
+.fb-freeze.stuck .fb-search{margin-bottom:4px;padding:3px 10px}
+@media (max-width:900px){.fb-freeze.stuck .fb-cal{grid-template-columns:repeat(16,minmax(0,1fr))}}
 .fb-cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin-bottom:14px}
 .fb-day{border:1px dashed #3b4050;border-radius:10px;padding:5px 2px;text-align:center;cursor:pointer;background:#15171e;line-height:1.1}
 .fb-day i{display:block;font-style:normal;font-size:.56rem;color:var(--mut);font-weight:700;text-transform:uppercase}
@@ -3483,6 +3496,7 @@ function render(){
     cal+='<div class="fb-day'+(bd?' has':'')+(di===iso?' cur':'')+(di===today?' today':'')+(di>today?' fut':'')+'" onclick="FLEET.go(\''+di+'\')" title="'+labelOf(di)+(c?' — '+c.opC+' operation · '+c.spC+' spare coaches':' — not recorded')+'">'
       +'<i>'+WD[new Date(y,m,d).getDay()]+'</i><b>'+d+'</b><small>'+(c?(c.opC+c.spC):'—')+'</small></div>';}
   cal+='</div>';
+  h+='<div class="fb-sent"></div><div class="fb-freeze">';
   h+='<div class="fb-top"><div><h2>Coaches Revenue, Non-Revenue &amp; PGC Utilized</h2><small>Train services · spare at depots · detained coaches — click a column title to edit it</small></div>'
     +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="fb-asof">AS ON <input id="fbAsOf" value="'+esc(b.asOf)+'" onchange="FLEET.asOf(this.value)"></span>'
     +'<button class="fb-btn p" onclick="document.getElementById(\'fbFile\').click()" title="Load the daily deployment Excel (same layout as Book1) into this day">⬆ Import Excel</button>'
@@ -3495,7 +3509,7 @@ function render(){
       +(pv?'<button class="fb-btn p" onclick="FLEET.newDay(\'copy\')">⧉ Copy from '+labelOf(pv)+'</button>':'')
       +'<button class="fb-btn" onclick="document.getElementById(\'fbFile\').click()">⬆ Import Excel for this day</button>'
       +'<button class="fb-btn" onclick="FLEET.newDay(\'empty\')">＋ Start empty (same columns)</button></div></div>';
-    el.innerHTML=h;return;}
+    el.innerHTML=h+'</div>';fbStick();return;}
   var avP=[];b.service.concat(b.spare).forEach(function(c){avP=avP.concat(c.pgc||[],pgcs(c.units))});
   var e2=avP.filter(function(u){return engOf(u)===2}).length,e1=avP.filter(function(u){return engOf(u)===1}).length;
   h+='<div class="fb-kgrp">'
@@ -3510,7 +3524,7 @@ function render(){
     +'<div class="fb-k"><div class="v">'+(n.opP+n.spP)+'</div><div class="l">Total available</div><div class="l" style="margin-top:2px">⚙2: '+e2+' · ⚙1: '+e1+'</div></div>'
     +'<div class="fb-k c"><div class="v">'+n.detP+'</div><div class="l">Detained</div></div></div></div></div>';
   h+='<div class="fb-search"><span class="ic">🔍</span><input id="fbQ" type="search" placeholder="Find a coach or PGC… e.g. 2301, 213, AKE" value="'+esc(SEARCH)+'" oninput="FLEET.find(this.value)" onkeydown="if(event.key===\'Enter\')FLEET.jump(0)" autocomplete="off">'
-    +'<div id="fbRes" class="fb-res"></div></div>';
+    +'<div id="fbRes" class="fb-res"></div></div></div>';   /* end of frozen top */
   h+='<div class="fb-move"><span>✋ <b>Move coaches:</b> <b>click</b> the boxes you want (click again to unselect, Shift+click for a range) → <b>drag</b> any selected box to a column, or <b>tap the column</b>, or use <b>Move to…</b>. Drop on a box to place them above it. Drop on 🗑 to remove.</span>'
     +(SEL.length?'<span class="fb-pick">'+(SEL.length===1?'Moving <b>'+esc(unitAt(SEL[0].split('|')).id)+'</b>':'<b>'+SEL.length+' selected</b>')+' — tap a column, drag, or <select class="fb-moveto" onchange="FLEET.moveTo(this.value)"><option value="">Move to…</option>'+moveOpts()+'</select> <button class="fb-btn" onclick="FLEET.cancelPick()">Cancel</button></span>':'')
     +'<button class="fb-btn" onclick="FLEET.undo()" '+(UNDO.length?'':'disabled')+'>↶ Undo'+(UNDO.length?' ('+UNDO.length+')':'')+'</button>'
@@ -3538,8 +3552,15 @@ function render(){
     +'<tr class="t"><td colspan="2" class="l">TOTAL EACH ASSET</td>'+tot.map(function(v){return '<td>'+v+'</td>'}).join('')
     +'<td>'+rows.reduce(function(a,r){return a+r.tot},0)+'</td><td>'+rows.reduce(function(a,r){return a+r.pgc},0)+'</td></tr></tbody></table></div></div>';
   el.innerHTML=h;
-  applySearch();
+  applySearch();fbStick();
 }
+/* top of the board (dates, totals, search) stays frozen; it turns compact once you scroll past it */
+var _fbStickOn=false;
+function fbStick(){var f=document.querySelector('#fleetArea .fb-freeze'),sn=document.querySelector('#fleetArea .fb-sent');if(!f||!sn)return;
+  var top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stickTop'))||0,pn=document.getElementById('pFleet');
+  if(!f.style.background){var bg=pn?getComputedStyle(pn).backgroundColor:'';f.style.background=(bg&&bg!=='rgba(0, 0, 0, 0)')?bg:'#1b1d24';}
+  f.classList.toggle('stuck',sn.getBoundingClientRect().top<top-2);
+  if(!_fbStickOn){_fbStickOn=true;addEventListener('scroll',function(){if(visible())fbStick()},{passive:true});addEventListener('resize',fbStick);}}
 /* highlight matches, dim the rest, list where they are */
 var HITS=[];
 function locName(loc){var b=board(),sec=loc[0],c=sec==='detained'?b.detained[+loc[1]].cols[+loc[2]]:b[sec][+loc[2]];
