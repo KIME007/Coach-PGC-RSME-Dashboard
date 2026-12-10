@@ -516,6 +516,11 @@ const KASSET={logo:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaUAAACJCAYAAA
     <select id="iSystem" onchange="renderIncidents()"></select>
     <select id="iRoot" onchange="renderIncidents()"><option value="">Root cause: All</option><option>Yes</option><option>No</option></select>
     <select id="iRect" onchange="renderIncidents()"><option value="">Rectifiable: All</option><option>Yes</option><option>No</option></select>
+    <select id="iSort" onchange="try{localStorage.setItem('rsd_inc_sort_v1',this.value)}catch(e){};renderIncidents()" title="Order of the list">
+      <option value="">Sort: as entered</option><option value="date-asc">Date ↑ oldest first</option><option value="date-desc">Date ↓ newest first</option>
+      <option value="no-asc">No. ↑ ascending</option><option value="no-desc">No. ↓ descending</option>
+      <option value="unit-asc">Unit A → Z</option><option value="unit-desc">Unit Z → A</option>
+      <option value="sys-asc">System A → Z</option><option value="sys-desc">System Z → A</option></select>
     <button class="btn ghost" onclick="exportIncidentsCsv()">⬇ CSV</button>
     <button class="btn primary" onclick="openIncForm(-1)">＋ New Incident</button>
   </div>
@@ -1791,7 +1796,14 @@ function incFiltered(){const q=document.getElementById('iSearch').value.toLowerC
     if(fr&&!i.root.toLowerCase().startsWith(fr.toLowerCase()[0]))return false;
     if(fc&&!i.rectifiable.toLowerCase().startsWith(fc.toLowerCase()[0]))return false;
     if(q&&![i.failure,i.unit,i.causes,i.action,i.evidence,i.system,String(i.no)].join(' ').toLowerCase().includes(q))return false;
-    return true;});}
+    return true;}).sort(incSorter());}
+/* ascending / descending order picked in the toolbar (remembered on this computer) */
+function incSorter(){const el=document.getElementById('iSort');let v=el?el.value:'';
+  if(el&&!el.dataset.init){el.dataset.init=1;try{v=localStorage.getItem('rsd_inc_sort_v1')||'';el.value=v;}catch(e){}}
+  if(!v)return (a,b)=>a.idx-b.idx;
+  const [k,d]=v.split('-'),dir=d==='desc'?-1:1;
+  const key=x=>k==='date'?String(x.i.date||''):k==='no'?(parseFloat(x.i.no)||0):k==='unit'?String(x.i.unit||'').toUpperCase():String(x.i.system||'').toUpperCase();
+  return (a,b)=>{const A=key(a),B=key(b);if(A===''&&B!=='')return 1;if(B===''&&A!=='')return -1;return (A<B?-1:A>B?1:a.idx-b.idx)*dir;};}
 function renderIncidents(){const list=incFiltered();const inc=sec().inc;
   const lm=latestMonth();const thisM=inc.filter(i=>incMonth(i)===lm).length;
   const sysC={};inc.forEach(i=>{if(i.system)sysC[i.system]=(sysC[i.system]||0)+1});
