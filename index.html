@@ -7468,9 +7468,9 @@ function planHtml(){
    S.peWeekly = {prep:'', weeks:{ '<sunday iso>': {items:[{id,plan,loc,rem}]} }}
    PE level, last PE, status and due days come live from the PE schedule. */
 var WLOCS=['KL SENTRAL','KEMPAS BARU','TUMPAT'];
-/* depot off days: Saturday & Sunday — KL Sentral and Kempas Baru off; Friday — Tumpat off (Tumpat works Sat & Sun) */
+/* depot off days: KL Sentral & Kempas Baru — Saturday & Sunday; Tumpat — Friday & Saturday (works Sunday) */
 function offDay(loc,iso){var d=parseIso(iso);if(!d)return false;var w=d.getDay(),l=String(loc||'').toUpperCase();
-  if(w===0)return /KL\s*SENTRAL|KEMPAS/.test(l);if(w===6)return /KL\s*SENTRAL|KEMPAS/.test(l);if(w===5)return /TUMPAT/.test(l);return false}
+  if(w===0)return /KL\s*SENTRAL|KEMPAS/.test(l);if(w===6)return /KL\s*SENTRAL|KEMPAS|TUMPAT/.test(l);if(w===5)return /TUMPAT/.test(l);return false}
 /* no PE on an off day: anything planned on one (this week onwards) moves to the depot's next working day */
 function fixOff(st){var t=isoOf(today()),n=0;Object.keys(st.weeks||{}).forEach(function(sun){if(addDays(sun,6)<t)return;var w=st.weeks[sun];
   (w&&w.items||[]).forEach(function(x){if(x.plan&&offDay(x.loc,x.plan)){x.plan=workDay(x.loc,x.plan,sun);n++}})});
