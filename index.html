@@ -7468,15 +7468,18 @@ function planHtml(){
    S.peWeekly = {prep:'', weeks:{ '<sunday iso>': {items:[{id,plan,loc,rem}]} }}
    PE level, last PE, status and due days come live from the PE schedule. */
 var WLOCS=['KL SENTRAL','KEMPAS BARU','TUMPAT'];
-/* depot off days: Sunday — KL Sentral & Kempas Baru off (Tumpat works); Friday — Tumpat off (KL Sentral & Kempas Baru work) */
+/* depot off days: Saturday & Sunday — KL Sentral and Kempas Baru off; Friday — Tumpat off (Tumpat works Sat & Sun) */
 function offDay(loc,iso){var d=parseIso(iso);if(!d)return false;var w=d.getDay(),l=String(loc||'').toUpperCase();
-  if(w===0)return /KL\s*SENTRAL|KEMPAS/.test(l);if(w===5)return /TUMPAT/.test(l);return false}
+  if(w===0)return /KL\s*SENTRAL|KEMPAS/.test(l);if(w===6)return /KL\s*SENTRAL|KEMPAS/.test(l);if(w===5)return /TUMPAT/.test(l);return false}
 /* no PE on an off day: anything planned on one (this week onwards) moves to the depot's next working day */
 function fixOff(st){var t=isoOf(today()),n=0;Object.keys(st.weeks||{}).forEach(function(sun){if(addDays(sun,6)<t)return;var w=st.weeks[sun];
   (w&&w.items||[]).forEach(function(x){if(x.plan&&offDay(x.loc,x.plan)){x.plan=workDay(x.loc,x.plan,sun);n++}})});
   if(n&&typeof toast==='function')toast('No PE on off days — moved '+n+' to the next working day (click 💾 Save to keep)');return n}
 function offName(iso){return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][parseIso(iso).getDay()]}
-function workDay(loc,iso,sun){var sat=addDays(sun,6),d=iso;for(var n=0;n<7&&offDay(loc,d);n++){d=addDays(d,1);if(d>sat)d=sun;}return d}
+function workDay(loc,iso,sun){var sat=addDays(sun,6),d=iso;if(!offDay(loc,d))return d;
+  for(d=addDays(iso,1);d<=sat;d=addDays(d,1))if(!offDay(loc,d))return d;      /* next working day this week… */
+  for(d=addDays(iso,-1);d>=sun;d=addDays(d,-1))if(!offDay(loc,d))return d;     /* …else the nearest one before */
+  return iso}
 /* extra depots offered in the location dropdown (grid shows them only when used) */
 var WXLOCS=['GEMAS','KUALA LIPIS'];function curOf(x){return x?(x.cur!=null&&x.cur!==''?x.cur:x.loc||''):''}
 var TRAINLOCS=['T26','T27'];
