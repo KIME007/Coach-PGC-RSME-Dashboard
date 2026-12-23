@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* theme: sand (light) by default, dark if the person switched */try{if((localStorage.getItem('rsd_theme_v1')||'sand')!=='dark')document.documentElement.classList.add('theme-sand','sand-init')}catch(e){document.documentElement.classList.add('theme-sand')}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Coach &amp; PGC Dashboard</title>
@@ -436,6 +437,7 @@ const KASSET={logo:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaUAAACJCAYAAA
       <span class="emo">💾</span><span id="btnSaveLabel">Save</span></button>
     <span class="cpill off" id="cloudPill" onclick="openCloudModal()" title="Cloud save status">☁ Cloud off</span>
     <span class="ubox" id="userBox"></span>
+    <button class="hbtn" id="btnTheme" onclick="rsdTheme()" title="Switch light (sand) / dark colours"><span class="emo" id="btnThemeIco">🌙</span><span id="btnThemeLabel">Dark</span></button>
     <button class="hbtn" id="btnFull" onclick="toggleFullScreen()" title="Full screen on/off (Esc to exit)"><span class="emo">⛶</span><span id="btnFullLabel">Full screen</span></button>
     <button class="hbtn" id="btnDownload" onclick="downloadExcel()" title="Download the latest saved data as an Excel workbook (original formatting preserved)">
       <span class="emo">📥</span><span id="btnDownloadLabel">Download Excel</span></button>
@@ -1484,7 +1486,7 @@ Chart.defaults.scales.linear.ticks.precision=0;
 const DARK_COL={'#0b2a5b':'#0D6EFD','#123c7c':'#3d8bfd','#1d4f9c':'#0DCAF0','#15233c':'#e4e6ef','#0b2545':'#0D6EFD','#123c69':'#3d8bfd',
   '#4a6572':'#8f94b0','#355070':'#6ea8fe','#5d6b83':'#8f94b0','#c6d2e6':'#3b4050','#dde4ef':'#2c2e33','#eef1f6':'#2c2e33',
   '#d7263d':'#e04358','#0e8a7d':'#20c997','#158a4c':'#3ddc84','#f4a91f':'#FFC107'};
-function chartIsLight(cv){return !!(cv&&cv.closest&&cv.closest('[data-light],.rpt-doc,#dlySheet'));}
+function chartIsLight(cv){return document.documentElement.classList.contains('theme-sand')||!!(cv&&cv.closest&&cv.closest('[data-light],.rpt-doc,#dlySheet'));}
 function darkCol(v){
   if(Array.isArray(v))return v.map(darkCol);
   if(typeof v!=='string')return v;
@@ -8612,6 +8614,80 @@ td input[type=number]:not(.rpt-doc *):not(#dlySheet *){background-color:#191C24}
   var POS={},cur=function(){var b=nav.querySelector('.tab.on');return b&&b.id};
   nav.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.tab');if(!b)return;var from=cur();if(from)POS[from]=scrollY;
     setTimeout(function(){var to=cur();if(to&&to!==from&&POS[to]!=null)scrollTo(0,POS[to]);},80);},true);
+})();
+</script>
+<script id="sandTheme">
+/* ===== SAND & NAVY light theme =====
+   The dashboard was built dark, with colours inside every module. In the sand theme every stylesheet rule and
+   inline style is recoloured once when it appears: dark greys -> sand / white, light grey text -> dark text,
+   magenta accent -> tan brown. Coach-type and status colours (red, yellow, blue, green…) are left as they are. */
+(function(){
+  var on=document.documentElement.classList.contains('theme-sand');
+  window.rsdTheme=function(){var to=on?'dark':'sand';
+    if(typeof dirty!=='undefined'&&dirty&&!confirm('Changing colours reloads the page. You have changes that are not saved — click 💾 Save first.\n\nOK = reload anyway (unsaved changes are lost)'))return;
+    try{localStorage.setItem('rsd_theme_v1',to)}catch(e){}location.reload();};
+  var ico=document.getElementById('btnThemeIco'),lab=document.getElementById('btnThemeLabel');
+  if(ico){ico.textContent=on?'🌙':'☀️';lab.textContent=on?'Dark':'Light';}
+  if(!on)return;
+  var SAND='#F4EFE6',CARD='#FFFDF9',TINT='#EFE6D8',TINT2='#E6DACA',LINE='#E3D7C5',INK='#2B2B2B',MUT='#7A6A58',TAN='#B08968',TAN2='#9A7456',NAVY='#1F3A5F';
+  function parse(c){var m;c=c.trim();
+    if((m=c.match(/^#([0-9a-f]{3,8})$/i))){var h=m[1];if(h.length<6)h=h.split('').map(function(x){return x+x}).join('');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16),h.length>=8?parseInt(h.slice(6,8),16)/255:1];}
+    if((m=c.match(/^rgba?\(([^)]+)\)$/i))){var a=m[1].split(/[ ,\/]+/).filter(Boolean).map(parseFloat);return [a[0],a[1],a[2],a.length>3?a[3]:1];}
+    return null;}
+  function hsl(r,g,b){r/=255;g/=255;b/=255;var mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,s=0,h=0,d=mx-mn;
+    if(d){s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;}return {h:h,s:s,l:l};}
+  function withA(hex,a){if(a>=1)return hex;var c=parse(hex);return 'rgba('+c[0]+','+c[1]+','+c[2]+','+(+a.toFixed(3))+')';}
+  function map(prop,col,satBg){var c=parse(col);if(!c)return col;var x=hsl(c[0],c[1],c[2]),a=c[3];
+    var sat=x.s>.32&&x.l>.18&&x.l<.85;
+    if(sat){ if(x.h>=300&&x.h<=350&&x.s>.5)return withA(x.l>.45?TAN:TAN2,a);   /* magenta accent -> tan */
+             return col; }
+    if(/shadow/.test(prop))return x.l<.3?'rgba(60,45,30,'+(+(a*.35).toFixed(3))+')':col;
+    if(prop==='color'||prop==='caret-color'||prop==='-webkit-text-fill-color'){
+      if(satBg)return col;
+      if(x.l>.82)return withA(INK,a);if(x.l>.5)return withA(MUT,a);return col;}
+    if(/border|outline|column-rule/.test(prop)){if(x.l<.42)return withA(LINE,Math.max(a,.6));return col;}
+    if(/background|fill/.test(prop)||prop==='--bg'||prop==='--card'){
+      if(x.l<.06)return withA(SAND,a);if(x.l<.14)return withA(CARD,a);if(x.l<.22)return withA(TINT,a);if(x.l<.36)return withA(TINT2,a);return col;}
+    return col;}
+  var TOK=/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi;
+  function fix(st,skipText){var bg=st.getPropertyValue('background-color')||st.getPropertyValue('background')||'',m=(bg.match(TOK)||[])[0],satBg=false;
+    if(m){var c=parse(m);if(c){var x=hsl(c[0],c[1],c[2]);satBg=(x.s>.32&&x.l>.18&&x.l<.85)||x.l<.3&&false;}}
+    for(var i=st.length-1;i>=0;i--){var pr=st[i],v=st.getPropertyValue(pr);if(!v||!TOK.test(v)){TOK.lastIndex=0;continue;}TOK.lastIndex=0;
+      if(pr.indexOf('--')===0){var cv=pr==='--ink'||pr==='--navy'||pr==='--navy2'||pr==='--mut'?'color':pr==='--line'?'border':'background';
+        st.setProperty(pr,v.replace(TOK,function(t){return map(cv,t,false)}),st.getPropertyPriority(pr));continue;}
+      if(skipText&&pr==='color')continue;
+      var nv=v.replace(TOK,function(t){return map(pr,t,satBg)});if(nv!==v)st.setProperty(pr,nv,st.getPropertyPriority(pr));}}
+  var SKIP=/\.rpt-doc|#dlySheet|\.wd\b|\.wd-|\.hdr|@media print/;
+  function walk(rules){for(var i=0;i<rules.length;i++){var r=rules[i];
+    if(r.cssRules&&!r.selectorText){if(r.media&&/print/.test(r.media.mediaText))continue;walk(r.cssRules);continue;}
+    if(!r.style||!r.selectorText)continue;if(SKIP.test(r.selectorText.replace(/:not\((?:[^()]|\([^()]*\))*\)/g,'')))continue;
+    if(/^:root$|^html$/.test(r.selectorText)){fix(r.style);continue;}
+    try{fix(r.style)}catch(e){}}}
+  var done=new WeakSet();
+  function sheets(){for(var i=0;i<document.styleSheets.length;i++){var sh=document.styleSheets[i];if(done.has(sh))continue;done.add(sh);try{walk(sh.cssRules)}catch(e){}}}
+  function inl(el){if(!el||el.nodeType!==1)return;if(el.closest&&el.closest('.rpt-doc,#dlySheet,.wd,[data-light]'))return;
+    if(el.hasAttribute('style'))fix(el.style);var q=el.querySelectorAll?el.querySelectorAll('[style]'):[];for(var i=0;i<q.length;i++){if(!q[i].closest('.rpt-doc,#dlySheet,.wd,[data-light]'))fix(q[i].style);}}
+  /* own rules on top: header, page, tabs */
+  var css=document.createElement('style');css.id='sandTop';css.textContent=
+    'html.sand-init *,html.sand-init *::before,html.sand-init *::after{transition:none!important}'
+   +'html.theme-sand body{background:'+SAND+';color:'+INK+';color-scheme:light}'
+   +'html.theme-sand .hdr{background:'+NAVY+'!important;color:#fff;box-shadow:0 2px 10px rgba(31,58,95,.25)!important}'
+   +'html.theme-sand .hdr::after{background:linear-gradient(90deg,'+TAN+',#DDB892 60%,'+TAN+')!important}'
+   +'html.theme-sand .hdr .hbtn,html.theme-sand .hdr .ulink{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.25)!important;color:#fff!important}'
+   +'html.theme-sand .hdr .hbtn.accent{background:'+TAN+'!important;border-color:'+TAN+'!important}'
+   +'html.theme-sand .hdr .hbtn.save:not(.clean){background:#2e7d4f!important}'
+   +'html.theme-sand .hdr .seg{background:rgba(0,0,0,.18)!important}html.theme-sand .hdr .seg button{color:#e7ddd0!important}html.theme-sand .hdr .seg button.on{background:'+TAN+'!important;color:#fff!important}'
+   +'html.theme-sand .hdr .yrpick{background:rgba(0,0,0,.18)!important;border-color:rgba(255,255,255,.2)!important;color:#fff}html.theme-sand .hdr .yrpick select{background-color:rgba(255,255,255,.12)!important;color:#fff!important}'
+   +'html.theme-sand .hdr .yrpick label,html.theme-sand .hdr .yrpick span,html.theme-sand .hdr .yrpick b{color:#E7DDD0!important}'
+   +'html.theme-sand .hdr h1,html.theme-sand .hdr .t1,html.theme-sand .hdr .t2,html.theme-sand .hdr small{color:#fff!important}'
+   +'html.theme-sand nav.tabs .tab{color:'+MUT+'}html.theme-sand nav.tabs .tab.on{background:'+CARD+'!important;color:'+NAVY+'!important;border-color:'+LINE+'!important}'
+   +'html.theme-sand input,html.theme-sand select,html.theme-sand textarea{color:'+INK+'}'
+   +'html.theme-sand ::placeholder{color:#A89886!important}';
+  document.head.appendChild(css);
+  sheets();inl(document.body);
+  new MutationObserver(function(ms){var ns=false;ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeName==='STYLE'||n.nodeName==='LINK')ns=true;else inl(n);})});if(ns)setTimeout(sheets,0);})
+    .observe(document.documentElement,{childList:true,subtree:true});
+  setTimeout(sheets,500);setTimeout(function(){sheets();document.documentElement.classList.remove('sand-init')},2500);
 })();
 </script>
 </body>
