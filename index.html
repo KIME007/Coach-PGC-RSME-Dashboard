@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>/* theme: sand (light) by default, dark if the person switched */try{if((localStorage.getItem('rsd_theme_v1')||'sand')!=='dark')document.documentElement.classList.add('theme-sand','sand-init')}catch(e){document.documentElement.classList.add('theme-sand')}</script>
+<script>/* theme: sand (light) by default, dark if the person switched */var _t='sand';try{_t=localStorage.getItem('rsd_theme_v1')||'sand'}catch(e){}document.documentElement.classList.add('theme-sand','sand-init');if(_t!=='dark')document.documentElement.classList.add('theme-light');</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Coach &amp; PGC Dashboard</title>
@@ -1486,7 +1486,7 @@ Chart.defaults.scales.linear.ticks.precision=0;
 const DARK_COL={'#0b2a5b':'#0D6EFD','#123c7c':'#3d8bfd','#1d4f9c':'#0DCAF0','#15233c':'#e4e6ef','#0b2545':'#0D6EFD','#123c69':'#3d8bfd',
   '#4a6572':'#8f94b0','#355070':'#6ea8fe','#5d6b83':'#8f94b0','#c6d2e6':'#3b4050','#dde4ef':'#2c2e33','#eef1f6':'#2c2e33',
   '#d7263d':'#e04358','#0e8a7d':'#20c997','#158a4c':'#3ddc84','#f4a91f':'#FFC107'};
-function chartIsLight(cv){return document.documentElement.classList.contains('theme-sand')||!!(cv&&cv.closest&&cv.closest('[data-light],.rpt-doc,#dlySheet'));}
+function chartIsLight(cv){return document.documentElement.classList.contains('theme-light')||!!(cv&&cv.closest&&cv.closest('[data-light],.rpt-doc,#dlySheet'));}
 function darkCol(v){
   if(Array.isArray(v))return v.map(darkCol);
   if(typeof v!=='string')return v;
@@ -8623,14 +8623,17 @@ td input[type=number]:not(.rpt-doc *):not(#dlySheet *){background-color:#191C24}
    inline style is recoloured once when it appears: dark greys -> sand / white, light grey text -> dark text,
    magenta accent -> tan brown. Coach-type and status colours (red, yellow, blue, green…) are left as they are. */
 (function(){
-  var on=document.documentElement.classList.contains('theme-sand');
-  window.rsdTheme=function(){var to=on?'dark':'sand';
+  var on=document.documentElement.classList.contains('theme-sand'),LIGHT=document.documentElement.classList.contains('theme-light');
+  window.rsdTheme=function(){var to=LIGHT?'dark':'sand';
     if(typeof dirty!=='undefined'&&dirty&&!confirm('Changing colours reloads the page. You have changes that are not saved — click 💾 Save first.\n\nOK = reload anyway (unsaved changes are lost)'))return;
     try{localStorage.setItem('rsd_theme_v1',to)}catch(e){}location.reload();};
   var ico=document.getElementById('btnThemeIco'),lab=document.getElementById('btnThemeLabel');
-  if(ico){ico.textContent=on?'🌙':'☀️';lab.textContent=on?'Dark':'Light';}
+  if(ico){ico.textContent=LIGHT?'🌙':'☀️';lab.textContent=LIGHT?'Dark':'Light';}
   if(!on)return;
-  var SAND='#F4EFE6',CARD='#FFFDF9',TINT='#EFE6D8',TINT2='#E6DACA',LINE='#E3D7C5',INK='#2B2B2B',MUT='#7A6A58',TAN='#B08968',TAN2='#9A7456',NAVY='#1F3A5F';
+  /* palette: #D2691E chocolate · #8B4513 saddle brown · #A0522D sienna · #CD853F peru · #F4A460 sandy brown */
+  var P=LIGHT?{SAND:'#FBF4EC',CARD:'#FFFBF6',TINT:'#F7EADB',TINT2:'#F0DCC4',LINE:'#E8CDB0',INK:'#3A2312',MUT:'#8A6A52',HDR:'#8B4513',TABON:'#A0522D'}
+             :{SAND:'#1A110B',CARD:'#26190F',TINT:'#322116',TINT2:'#3F2A1B',LINE:'#4A3423',INK:'#F5E9DD',MUT:'#C9A98D',HDR:'#2B1A0E',TABON:'#F4A460'};
+  var SAND=P.SAND,CARD=P.CARD,TINT=P.TINT,TINT2=P.TINT2,LINE=P.LINE,INK=P.INK,MUT=P.MUT,TAN='#D2691E',TAN2='#A0522D',NAVY=P.HDR,HI='#F4A460',PERU='#CD853F';
   function parse(c){var m;c=c.trim();
     if((m=c.match(/^#([0-9a-f]{3,8})$/i))){var h=m[1];if(h.length<6)h=h.split('').map(function(x){return x+x}).join('');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16),h.length>=8?parseInt(h.slice(6,8),16)/255:1];}
     if((m=c.match(/^rgba?\(([^)]+)\)$/i))){var a=m[1].split(/[ ,\/]+/).filter(Boolean).map(parseFloat);return [a[0],a[1],a[2],a.length>3?a[3]:1];}
@@ -8645,7 +8648,7 @@ td input[type=number]:not(.rpt-doc *):not(#dlySheet *){background-color:#191C24}
     if(/shadow/.test(prop))return x.l<.3?'rgba(60,45,30,'+(+(a*.35).toFixed(3))+')':col;
     if(prop==='color'||prop==='caret-color'||prop==='-webkit-text-fill-color'){
       if(satBg)return col;
-      if(x.l>.82)return withA(INK,a);if(x.l>.5)return withA(MUT,a);return col;}
+      if(x.l>.82)return withA(INK,a);if(x.l>.5)return withA(MUT,a);if(!LIGHT&&x.l<.3)return withA(INK,a);return col;}
     if(/border|outline|column-rule/.test(prop)){if(x.l<.42)return withA(LINE,Math.max(a,.6));return col;}
     if(/background|fill/.test(prop)||prop==='--bg'||prop==='--card'){
       if(x.l<.06)return withA(SAND,a);if(x.l<.14)return withA(CARD,a);if(x.l<.22)return withA(TINT,a);if(x.l<.36)return withA(TINT2,a);return col;}
@@ -8671,9 +8674,9 @@ td input[type=number]:not(.rpt-doc *):not(#dlySheet *){background-color:#191C24}
   /* own rules on top: header, page, tabs */
   var css=document.createElement('style');css.id='sandTop';css.textContent=
     'html.sand-init *,html.sand-init *::before,html.sand-init *::after{transition:none!important}'
-   +'html.theme-sand body{background:'+SAND+';color:'+INK+';color-scheme:light}'
-   +'html.theme-sand .hdr{background:'+NAVY+'!important;color:#fff;box-shadow:0 2px 10px rgba(31,58,95,.25)!important}'
-   +'html.theme-sand .hdr::after{background:linear-gradient(90deg,'+TAN+',#DDB892 60%,'+TAN+')!important}'
+   +'html.theme-sand body{background:'+SAND+';color:'+INK+';color-scheme:'+(LIGHT?'light':'dark')+'}'
+   +'html.theme-sand .hdr{background:'+NAVY+'!important;color:#fff;box-shadow:0 2px 12px rgba(60,30,10,.35)!important}'
+   +'html.theme-sand .hdr::after{background:linear-gradient(90deg,'+TAN+','+HI+' 55%,'+PERU+')!important}'
    +'html.theme-sand .hdr .hbtn,html.theme-sand .hdr .ulink{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.25)!important;color:#fff!important}'
    +'html.theme-sand .hdr .hbtn.accent{background:'+TAN+'!important;border-color:'+TAN+'!important}'
    +'html.theme-sand .hdr .hbtn.save:not(.clean){background:#2e7d4f!important}'
@@ -8681,9 +8684,9 @@ td input[type=number]:not(.rpt-doc *):not(#dlySheet *){background-color:#191C24}
    +'html.theme-sand .hdr .yrpick{background:rgba(0,0,0,.18)!important;border-color:rgba(255,255,255,.2)!important;color:#fff}html.theme-sand .hdr .yrpick select{background-color:rgba(255,255,255,.12)!important;color:#fff!important}'
    +'html.theme-sand .hdr .yrpick label,html.theme-sand .hdr .yrpick span,html.theme-sand .hdr .yrpick b{color:#E7DDD0!important}'
    +'html.theme-sand .hdr h1,html.theme-sand .hdr .t1,html.theme-sand .hdr .t2,html.theme-sand .hdr small{color:#fff!important}'
-   +'html.theme-sand nav.tabs .tab{color:'+MUT+'}html.theme-sand nav.tabs .tab.on{background:'+CARD+'!important;color:'+NAVY+'!important;border-color:'+LINE+'!important}'
+   +'html.theme-sand nav.tabs .tab{color:'+MUT+'}html.theme-sand nav.tabs .tab.on{background:'+CARD+'!important;color:'+P.TABON+'!important;border-color:'+LINE+'!important;box-shadow:inset 0 3px 0 '+TAN+'}'
    +'html.theme-sand input,html.theme-sand select,html.theme-sand textarea{color:'+INK+'}'
-   +'html.theme-sand ::placeholder{color:#A89886!important}';
+   +'html.theme-sand ::placeholder{color:'+(LIGHT?'#B39A85':'#8E735E')+'!important}';
   document.head.appendChild(css);
   sheets();inl(document.body);
   new MutationObserver(function(ms){var ns=false;ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeName==='STYLE'||n.nodeName==='LINK')ns=true;else inl(n);})});if(ns)setTimeout(sheets,0);})
