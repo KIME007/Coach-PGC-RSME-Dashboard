@@ -1,0 +1,15 @@
+{
+  "name": "Coach & PGC Dashboard",
+  "short_name": "Coach & PGC",
+  "description": "Rolling Stock Performance — Coach & PGC",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7F3EC",
+  "theme_color": "#702536",
+  "icons": [
+    {"src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
