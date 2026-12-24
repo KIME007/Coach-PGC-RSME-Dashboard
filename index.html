@@ -8661,7 +8661,7 @@ td input[type=number]:not(.rpt-doc *):not(#dlySheet *){background-color:#191C24}
         st.setProperty(pr,v.replace(TOK,function(t){return map(cv,t,false)}),st.getPropertyPriority(pr));continue;}
       if(skipText&&pr==='color')continue;
       var nv=v.replace(TOK,function(t){return map(pr,t,satBg)});if(nv!==v)st.setProperty(pr,nv,st.getPropertyPriority(pr));}}
-  var SKIP=/\.rpt-doc|#dlySheet|\.wd\b|\.wd-|\.hdr|@media print/;
+  var SKIP=/\.rpt-(doc|cover|secbar|tbl|mrow|m\b|h4|p\b|pill|ch|footer|kicker|gold|page|covermeta)|#dlySheet|\.wd\b|\.wd-|\.hdr|@media print/;
   function walk(rules){for(var i=0;i<rules.length;i++){var r=rules[i];
     if(r.cssRules&&!r.selectorText){if(r.media&&/print/.test(r.media.mediaText))continue;walk(r.cssRules);continue;}
     if(!r.style||!r.selectorText)continue;if(SKIP.test(r.selectorText.replace(/:not\((?:[^()]|\([^()]*\))*\)/g,'')))continue;
