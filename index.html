@@ -8637,17 +8637,17 @@ td input[type=number]:not(.rpt-doc *):not(#dlySheet *){background-color:#191C24}
 /* title font: Playfair Display (classic serif, matches the RSM logo) */
 .logincard h2{font-family:"Playfair Display",Georgia,"Times New Roman",serif!important;font-weight:800!important;font-size:1.65rem!important;letter-spacing:.2px!important;
   background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#702536!important;-webkit-text-fill-color:#702536!important}
-/* login background: ktm-coach-cartoon, full screen, soft blur, slow zoom + drift, 35% dark layer; frosted-glass card */
-.loginov{background:#1b1216!important;align-items:center!important;justify-content:center!important}
+/* login background: miniature coaches, full screen, light blur, slow zoom + drift, warm plum vignette; frosted-glass card */
+.loginov{background:#F6DFBD!important;align-items:center!important;justify-content:center!important}
 .loginov::before{content:""!important;display:block!important;position:fixed!important;left:-6%!important;top:-6%!important;right:-6%!important;bottom:-6%!important;
   width:auto!important;height:auto!important;border-radius:0!important;z-index:-2!important;pointer-events:none;
-  background:url("/ktm-coach-cartoon.jpg?v=1") center/cover no-repeat!important;filter:blur(6px)!important;
+  background:url("/login-miniature.jpg?v=1") center/cover no-repeat,#F6DFBD!important;filter:blur(1.2px) saturate(112%)!important;
   transform:scale(1.08) translate3d(-2%,0,0);will-change:transform;animation:lgDrift 25s ease-in-out infinite alternate!important}
 .loginov::after{content:""!important;display:block!important;position:fixed!important;inset:0!important;left:0!important;top:0!important;
   width:auto!important;height:auto!important;border-radius:0!important;z-index:-1!important;pointer-events:none;
-  background:rgba(0,0,0,.35)!important;filter:none!important;animation:none!important}
+  background:radial-gradient(ellipse 70% 75% at 50% 50%,rgba(59,37,48,.06) 0%,rgba(59,37,48,.22) 60%,rgba(59,37,48,.55) 100%),linear-gradient(180deg,rgba(112,37,54,.10),rgba(59,37,48,.18))!important;filter:none!important;animation:none!important}
 @keyframes lgDrift{from{transform:scale(1.08) translate3d(-2%,0,0)}to{transform:scale(1.14) translate3d(2%,0,0)}}
-.logincard{background:rgba(255,253,249,.72)!important;-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
+.logincard{background:rgba(255,251,245,.70)!important;-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
   border:1px solid rgba(255,255,255,.45)!important;box-shadow:0 24px 60px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.18)!important;animation:none!important;transform:none!important}
 @media (prefers-reduced-motion:reduce){.loginov::before{animation:none!important;transform:scale(1.08)!important}}
 .logincard h2::after{content:"";display:block;width:56px;height:2px;margin:9px auto 0;background:#B59A73;border-radius:2px}
