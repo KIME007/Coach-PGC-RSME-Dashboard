@@ -593,6 +593,7 @@ const KASSET={logo:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaUAAACJCAYAAA
   </div>
 </div></div>
 <div class="loginov" id="loginOv">
+<div id="loginSlides" aria-hidden="true"><div class="ls ill"></div><div class="ls" style="background-image:url(/login-photo1.jpg?v=1)"></div><div class="ls" style="background-image:url(/login-photo2.jpg?v=1)"></div><div class="ls" style="background-image:url(/login-photo3.jpg?v=1)"></div></div>
 <form class="logincard" onsubmit="event.preventDefault();doLogin()">
   <img class="loginlogo" id="loginLogo" alt="RSM">
   <h2>Rolling Stock Performance</h2>
@@ -8637,12 +8638,20 @@ td input[type=number]:not(.rpt-doc *):not(#dlySheet *){background-color:#191C24}
 /* title font: Playfair Display (classic serif, matches the RSM logo) */
 .logincard h2{font-family:"Playfair Display",Georgia,"Times New Roman",serif!important;font-weight:800!important;font-size:1.65rem!important;letter-spacing:.2px!important;
   background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#702536!important;-webkit-text-fill-color:#702536!important}
-/* login background: KTM coaches illustration */
-.loginov{background:radial-gradient(ellipse 34% 46% at 50% 50%,rgba(255,250,242,.72),rgba(255,250,242,0) 70%),url("/login-bg.jpg?v=1") center/contain no-repeat,#F6DFBD!important}
+/* login background: slideshow (illustration + depot photos) — left half on desktop, top on phone */
+.loginov{background:#F6DFBD!important}
 .loginov::before,.loginov::after{display:none!important}
 .logincard{background:rgba(255,253,249,.94)!important;box-shadow:0 24px 60px rgba(59,37,48,.28),0 2px 8px rgba(59,37,48,.12)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-@media(max-width:899px),(max-aspect-ratio:5/4){.loginov{background:linear-gradient(180deg,rgba(246,223,189,0) 30%,rgba(246,223,189,.85) 55%),url("/login-bg.jpg?v=1") center top/110% auto no-repeat,#F6DFBD!important;justify-content:flex-end!important;padding-bottom:max(4vh,24px)!important}}
-@media(min-aspect-ratio:5/4) and (min-width:900px){.loginov{background:linear-gradient(90deg,rgba(246,223,189,0) 52%,rgba(255,250,242,.55) 70%),url("/login-bg.jpg?v=1") left 4% center/auto 94% no-repeat,#F6DFBD!important;align-items:flex-end!important;padding-right:max(6vw,40px)!important}}
+#loginSlides{position:absolute;z-index:-1;inset:0 auto 0 0;width:60%;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,#000 72%,transparent);mask-image:linear-gradient(90deg,#000 72%,transparent)}
+#loginSlides .ls{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;animation:lsFade 28s infinite}
+#loginSlides .ls.ill{background:url("/login-bg.jpg?v=1") center/contain no-repeat,#F6DFBD}
+#loginSlides .ls:nth-child(1){animation-delay:0s}#loginSlides .ls:nth-child(2){animation-delay:7s}#loginSlides .ls:nth-child(3){animation-delay:14s}#loginSlides .ls:nth-child(4){animation-delay:21s}
+@keyframes lsFade{0%{opacity:0;transform:scale(1.04)}4%{opacity:1}25%{opacity:1}29%{opacity:0;transform:scale(1)}100%{opacity:0}}
+@media(min-width:900px) and (min-aspect-ratio:5/4){.loginov{align-items:flex-end!important;padding-right:max(6vw,40px)!important}}
+@media(max-width:899px),(max-aspect-ratio:5/4){#loginSlides{inset:0 0 auto 0;width:100%;height:52%;-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}
+  .loginov{justify-content:flex-end!important;padding-bottom:max(4vh,24px)!important}}
+@media (prefers-reduced-motion:reduce){#loginSlides .ls{animation:none}#loginSlides .ls:nth-child(1){opacity:1}}
 .logincard h2::after{content:"";display:block;width:56px;height:2px;margin:9px auto 0;background:#B59A73;border-radius:2px}
 .logincard .sub{color:#B59A73!important;-webkit-text-fill-color:#B59A73!important;letter-spacing:2.5px!important;margin-top:8px!important}
 .brand h1{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:800;font-size:1.25rem;letter-spacing:.2px}
