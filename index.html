@@ -8637,6 +8637,12 @@ td input[type=number]:not(.rpt-doc *):not(#dlySheet *){background-color:#191C24}
 /* title font: Playfair Display (classic serif, matches the RSM logo) */
 .logincard h2{font-family:"Playfair Display",Georgia,"Times New Roman",serif!important;font-weight:800!important;font-size:1.65rem!important;letter-spacing:.2px!important;
   background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#702536!important;-webkit-text-fill-color:#702536!important}
+/* login background: KTM coaches illustration */
+.loginov{background:radial-gradient(ellipse 34% 46% at 50% 50%,rgba(255,250,242,.72),rgba(255,250,242,0) 70%),url("/login-bg.jpg?v=1") center/contain no-repeat,#F6DFBD!important}
+.loginov::before,.loginov::after{display:none!important}
+.logincard{background:rgba(255,253,249,.94)!important;box-shadow:0 24px 60px rgba(59,37,48,.28),0 2px 8px rgba(59,37,48,.12)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+@media(max-width:899px),(max-aspect-ratio:5/4){.loginov{background:linear-gradient(180deg,rgba(246,223,189,0) 30%,rgba(246,223,189,.85) 55%),url("/login-bg.jpg?v=1") center top/110% auto no-repeat,#F6DFBD!important;justify-content:flex-end!important;padding-bottom:max(4vh,24px)!important}}
+@media(min-aspect-ratio:5/4) and (min-width:900px){.loginov{background:linear-gradient(90deg,rgba(246,223,189,0) 52%,rgba(255,250,242,.55) 70%),url("/login-bg.jpg?v=1") left 4% center/auto 94% no-repeat,#F6DFBD!important;align-items:flex-end!important;padding-right:max(6vw,40px)!important}}
 .logincard h2::after{content:"";display:block;width:56px;height:2px;margin:9px auto 0;background:#B59A73;border-radius:2px}
 .logincard .sub{color:#B59A73!important;-webkit-text-fill-color:#B59A73!important;letter-spacing:2.5px!important;margin-top:8px!important}
 .brand h1{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:800;font-size:1.25rem;letter-spacing:.2px}
