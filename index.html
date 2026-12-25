@@ -3299,6 +3299,7 @@ window.PROJ.slides=function(p,H){
 .fb-col .h small{display:block;font-size:.6rem;color:var(--mut);font-weight:600;margin-top:2px;line-height:1.2}
 .fb-col .u{padding:7px;display:flex;flex-direction:column;gap:4px;flex:1}
 #pFleet .fb-chip,#pFleet .fb-res .fb-chip{color:#000!important}   /* coach & PGC numbers in black (user's choice) */
+.fb-pe{position:absolute;right:-4px;bottom:-7px;font-style:normal;font-size:.56rem;font-weight:900;line-height:1;padding:2px 4px;border-radius:5px;background:#702536;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap}
 .fb-eng{position:absolute;left:4px;top:50%;transform:translateY(-50%);font-size:.66rem;line-height:1;background:rgba(0,0,0,.45);color:#fff;border-radius:5px;padding:3px 5px;cursor:pointer}.fb-eng:hover{background:#AF1763}
 .fb-chip{position:relative;display:block;text-align:center;font-weight:800;font-size:.8rem;padding:4px 2px;border-radius:6px;cursor:default}
 .fb-chip.n{cursor:help}.fb-chip.n::after{content:"";position:absolute;right:0;top:0;border-style:solid;border-width:0 7px 7px 0;border-color:transparent #ff3b3b transparent transparent;border-top-right-radius:6px}
@@ -3460,10 +3461,11 @@ function board(){return boards()[curDate()]||emptyLike(null)}
 var FLASH=null;
 function changed(){var y=window.scrollY;if(typeof touched==='function')touched();render();window.scrollTo(0,y);
   if(autoSync()&&boards()[curDate()]){clearTimeout(_syncT);var d=curDate();_syncT=setTimeout(function(){syncDaily(d,true)},700);}}
-function chip(u,loc){var c=classOf(u.id),k=colr(c),sel=loc&&SEL.indexOf(loc.join('|'))>=0;
+var PEMAP={};
+function chip(u,loc){var c=classOf(u.id),k=colr(c),sel=loc&&SEL.indexOf(loc.join('|'))>=0,pk=String(u.id).toUpperCase().replace(/\s+/g,''),pe=PEMAP[c==='PGC'?pk.replace(/\D/g,''):pk];
   return '<span class="fb-chip'+(u.note?' n':'')+(sel?' sel':'')+'" style="background:'+k[1]+';color:'+k[2]+'" title="'+esc(u.id+' · '+c+(u.note?' — '+u.note:'')+' · drag to move · double-click: note · right-click: change number')+'"'
     +(loc?' draggable="true" data-loc="'+loc.join('|')+'" ondragstart="FLEET.dragStart(event)" ondragend="FLEET.dragEnd(event)" onclick="FLEET.tapChip(event,this)" ondblclick="event.stopPropagation();FLEET.note(this.getAttribute(\'data-loc\'))" oncontextmenu="event.preventDefault();event.stopPropagation();FLEET.rename(this.getAttribute(\'data-loc\'))"':'')+'>'+esc(u.id)
-    +(c==='PGC'&&loc?'<b class="fb-eng" title="Engines: click to switch 1 ⇄ 2" onclick="event.stopPropagation();FLEET.eng(\''+loc.join('|')+'\')">⚙'+(engOf(u)||'?')+'</b>':'')+'</span>';}
+    +(pe?'<i class="fb-pe" title="PE planned '+esc(pe.day)+' (week '+pe.wk+')'+(pe.loc?' at '+esc(pe.loc):'')+(pe.lvl?' · '+esc(pe.lvl):'')+'">PE '+esc(pe.day.split('-').slice(0,2).join(' '))+'</i>':'')+(c==='PGC'&&loc?'<b class="fb-eng" title="Engines: click to switch 1 ⇄ 2" onclick="event.stopPropagation();FLEET.eng(\''+loc.join('|')+'\')">⚙'+(engOf(u)||'?')+'</b>':'')+'</span>';}
 /* PGC engine count lives in the note as "ENGINE: n" */
 function engOf(u){var m=String(u&&u.note||'').match(/ENGINE\s*:\s*(\d+)/i);return m?+m[1]:0}
 function coaches(list){return list.filter(function(u){return classOf(u.id)!=='PGC'})}
@@ -3514,6 +3516,7 @@ function colCard(sec,gi,ci,c){
 var PENDING=false;
 function render(){
   if(DRAGGING){PENDING=true;return;}
+  try{PEMAP=window.PE&&PE.plannedMap?PE.plannedMap():{}}catch(e){PEMAP={}}
   var el=document.getElementById('fleetArea');if(!el)return;
   var iso=curDate(),has=!!boards()[iso],b=board(),n=counts(b),h='';
   var y=+iso.slice(0,4),m=VM!=null?VM:(+iso.slice(5,7)-1),dim=new Date(y,m+1,0).getDate(),today=isoOf(new Date());
@@ -7292,6 +7295,8 @@ body.viewonly #pPE .wk-x,body.viewonly #pPE .wg-x,body.viewonly #pPE .wg-add,bod
 #pPE table.wg-ed td:not(.loc){position:relative;padding-bottom:22px;transition:background .12s}
 #pPE table.wg-ed td.ov{background:rgba(175,23,99,.22)!important;outline:2px dashed #AF1763;outline-offset:-3px}
 #pPE .loc-mk{margin-left:5px;font-size:.8rem;cursor:help}
+#pPE .fl-line{font-size:.66rem;font-weight:700;color:#7A6A58;margin-top:4px;line-height:1.25;max-width:260px}#pPE .fl-line.warn b{color:#b8501a}
+#pPE .go-fleet{cursor:pointer;display:inline-block}#pPE .go-fleet:hover{filter:brightness(1.1);outline:2px solid #B59A73;outline-offset:2px;border-radius:7px}
 #pPE .wg-it{position:relative;display:block;cursor:grab}
 #pPE table.wkg td.wg-off{background:repeating-linear-gradient(135deg,#23262f 0 8px,#1b1d24 8px 16px)}#pPE .wg-offl{display:block;color:#8a8fa6;font-weight:800;font-size:.72rem;letter-spacing:.08em;text-align:center;margin:4px 0}
 #pPE .wg-it.offw .fb-chip{outline:2px dashed #ffd60a;outline-offset:1px}#pPE .wg-it:active{cursor:grabbing}
@@ -7536,6 +7541,10 @@ function overFirst(st,pgc){var t=isoOf(today());Object.keys(st.weeks||{}).forEac
 /* keep this week onwards in line with the Fleet board: current location always; PE location unless you picked one */
 /* current location: the train (T26 / T27) when the coach is running on one, else its depot */
 function curOfNow(r){var w=nowOf(r).w||'',m=w.match(/^(T\s*\d+)\b/i);return m?m[1].replace(/\s+/g,'').toUpperCase():depotOfNow(r)}
+/* what the latest Fleet board says about a unit, shown under the location boxes */
+function fleetLine(x,r){if(!r)return '';var w=nowOf(r).w,c=curOfNow(r),d=depotOfNow(r),warn='';
+  if(x.curSet&&c&&curOf(x)!==c)warn+=' · current is '+esc(c);if(x.locSet&&d&&x.loc!==d)warn+=' · PE depot is '+esc(d);
+  return '<div class="fl-line'+(warn?' warn':'')+'" title="From the latest Fleet Deployment board">🚆 Fleet: '+(w?esc(w):'not on the board')+(warn?' <b>⚠ hand-picked — Fleet says'+warn+'</b>':'')+'</div>';}
 function syncLoc(st,pgc){var t=isoOf(today());Object.keys(st.weeks||{}).forEach(function(sun){if(addDays(sun,6)<t)return;
   (st.weeks[sun].items||[]).forEach(function(x){var f=pgc?pRow(x.id):findRow(x.id),r=f&&f.r,d=r?depotOfNow(r):'',c=r?curOfNow(r):'';
     if(c&&!x.curSet)x.cur=c;if(d&&!x.locSet)x.loc=d;})});}
@@ -7583,7 +7592,7 @@ function forecastHtml(){
   var label=WK===0?'This week':WK===1?'Next week':WK===-1?'Last week':(WK>0?'In '+WK+' weeks':Math.abs(WK)+' weeks ago');
   var h='<div class="fb-sec pe-wk"><h3>🗓 Weekly PE Forecast — Week '+wn+' <span class="ct">'+label+' · '+fmt(sun)+' – '+fmt(sat)+' · '+items.length+' coach'+(items.length===1?'':'es')+' planned</span>'
     +'<span class="wk-nav"><button class="fb-btn" onclick="PE.wk(-1)">‹ Prev</button><button class="fb-btn'+(WK===0?' p':'')+'" onclick="PE.wk(0)">This week</button><button class="fb-btn" onclick="PE.wk(1)">Next ›</button>'
-    +'<button class="fb-btn'+(WSHEET?' p':'')+'" onclick="PE.wsheet()">'+(WSHEET?'✏️ Edit view':'📄 Sheet view')+'</button><button class="fb-btn" onclick="PE.wprint()" title="Save as PDF / print — same page as the PDF sent to the team">⬇ PDF / Print</button><button class="fb-btn" onclick="PE.xlsW()" title="All weeks, one sheet per week">⬇ Weekly Excel</button></span></h3>';
+    +'<button class="fb-btn'+(WSHEET?' p':'')+'" onclick="PE.wsheet()">'+(WSHEET?'✏️ Edit view':'📄 Sheet view')+'</button><button class="fb-btn" onclick="PE.wprint()" title="Save as PDF / print — same page as the PDF sent to the team">⬇ PDF / Print</button><button class="fb-btn" onclick="PE.matchFleet(0)" title="Reset every hand-picked location of this week to the Fleet Deployment board">↺ Match all to Fleet</button><button class="fb-btn" onclick="PE.xlsW()" title="All weeks, one sheet per week">⬇ Weekly Excel</button></span></h3>';
   if(WSHEET)return h+'<div class="wd-hint">✏️ Click any cell on the page to change it · type a coach number in an empty row to add it · clear the number to remove it · Enter = done</div><div class="wd-wrap" data-kind="coach" onfocusout="PE.cell(event)" onkeydown="PE.cellKey(event)">'+forecastDoc(sun,1)+'</div></div>';
   if(!items.length)h+='<div class="wk-empty">No plan for week '+wn+' yet. '
     +(must.length?'<button class="fb-btn p" onclick="PE.wauto()">✨ Fill with the '+must.length+' coach'+(must.length===1?'':'es')+' due within 15 days / by '+fmt(sat)+'</button>':'Nothing is due within 15 days.')
@@ -7592,10 +7601,10 @@ function forecastHtml(){
     h+='<div class="pe-tw"><table class="pe wkt"><thead><tr><th>No.</th><th>Coaches no.</th><th>PE level</th><th>Last PE date</th><th>PE planning date</th><th>Current location</th><th>PE planning location</th><th>Status</th><th>Estimate due days</th><th>Remarks</th><th></th></tr></thead><tbody>';
     var locs=WLOCS.slice();items.forEach(function(x){if(x.loc&&locs.indexOf(x.loc)<0)locs.push(x.loc)});
     items.forEach(function(x,i){var f=findRow(x.id),r=f&&f.r,k=r?calc(r):null,over=k&&k.days!=='-'&&k.days<=0,lv=wLvl(x,r),la=wLast(x,r),st=wSt(x,r);
-      h+='<tr><td class="n">'+(i+1)+'</td><td class="id">'+(r?chipOf(r):esc(x.id))+'</td>'
+      h+='<tr><td class="n">'+(i+1)+'</td><td class="id"><span class="go-fleet" title="Show on Fleet Deployment" onclick="PE.goFleet(\''+esc(x.id)+'\')">'+(r?chipOf(r):esc(x.id))+'</span></td>'
         +'<td>'+(lv&&lv!=='-'?pill(lv,lv==='PE 60'?'#96f28e':'#5aa9ff'):'–')+'</td><td>'+(la?fmt(la):'–')+'</td>'
         +'<td><input type="date" value="'+esc(x.plan)+'" min="'+sun+'" max="'+sat+'" onchange="PE.wset('+i+',\'plan\',this.value)"></td>'
-        +'<td>'+locSel('wset',i,'cur',curOf(x),locs,!!x.curSet)+'</td><td>'+locSel('wset',i,'loc',x.loc,locs,!!x.locSet)+'</td>'
+        +'<td>'+locSel('wset',i,'cur',curOf(x),locs,!!x.curSet)+fleetLine(x,r)+'</td><td>'+locSel('wset',i,'loc',x.loc,locs,!!x.locSet)+'</td>'
         +'<td>'+(st?pill(st,STC[st]||'#a3a8c3'):'–')+'</td><td>'+(k?ddHtml(k.days):'–')+'</td>'
         +'<td class="rem">'+(wDone(x,r)?doneTag(x,r):over?'<b style="color:#ff5b62">OVERDUE</b> ':'')+'<input value="'+esc(x.rem)+'" placeholder="remark" onchange="PE.wset('+i+',\'rem\',this.value)"></td>'
         +'<td><button class="wk-x" title="Remove from this week" onclick="PE.wdel('+i+')">✕</button></td></tr>';});
@@ -7907,15 +7916,15 @@ function pgcForecastHtml(){autoFill(1,curSunP());addOverdue(1,curSunP());syncLoc
   var label=PWK===0?'This week':PWK===1?'Next week':PWK===-1?'Last week':(PWK>0?'In '+PWK+' weeks':Math.abs(PWK)+' weeks ago');
   var h='<div class="fb-sec pe-wk"><h3>🗓 PGC Weekly PE Forecast — Week '+wn+' <span class="ct">'+label+' · '+fmt(sun)+' – '+fmt(sat)+' · '+items.length+' PE planned</span>'
     +'<span class="wk-nav"><button class="fb-btn" onclick="PE.pwk(-1)">‹ Prev</button><button class="fb-btn'+(PWK===0?' p':'')+'" onclick="PE.pwk(0)">This week</button><button class="fb-btn" onclick="PE.pwk(1)">Next ›</button>'
-    +'<button class="fb-btn'+(WSHEET?' p':'')+'" onclick="PE.wsheet()">'+(WSHEET?'✏️ Edit view':'📄 Sheet view')+'</button><button class="fb-btn" onclick="PE.pwprint()" title="Save as PDF / print — same page as the PDF sent to the team">⬇ PDF / Print</button><button class="fb-btn" onclick="PE.xlsPW()">⬇ Weekly Excel</button></span></h3>';
+    +'<button class="fb-btn'+(WSHEET?' p':'')+'" onclick="PE.wsheet()">'+(WSHEET?'✏️ Edit view':'📄 Sheet view')+'</button><button class="fb-btn" onclick="PE.matchFleet(1)" title="Reset every hand-picked location of this week to the Fleet Deployment board">↺ Match all to Fleet</button><button class="fb-btn" onclick="PE.pwprint()" title="Save as PDF / print — same page as the PDF sent to the team">⬇ PDF / Print</button><button class="fb-btn" onclick="PE.xlsPW()">⬇ Weekly Excel</button></span></h3>';
   if(WSHEET)return h+'<div class="wd-hint">✏️ Click any cell on the page to change it · type e.g. PGC 213 in an empty row to add it · clear the number to remove it · Enter = done</div><div class="wd-wrap" data-kind="pgc" onfocusout="PE.cell(event)" onkeydown="PE.cellKey(event)">'+pgcForecastDoc(sun,1)+'</div></div>';
   if(!items.length)h+='<div class="wk-empty">No PGC plan for week '+wn+' yet. '+(must.length?'<button class="fb-btn p" onclick="PE.pwauto()">✨ Fill with the '+must.length+' PE due by '+fmt(sat)+'</button>':'Nothing is due by '+fmt(sat)+'.')+'</div>';
   else{
     var locs=WLOCS.slice();items.forEach(function(x){if(x.loc&&locs.indexOf(x.loc)<0)locs.push(x.loc)});
     h+='<div class="pe-tw"><table class="pe wkt"><thead><tr><th>No.</th><th>PGC no.</th><th>PE level</th><th>Last PE date</th><th>Planning date</th><th>Current location</th><th>PE planning location</th><th>Status</th><th>Estimate due (E1 h · days · E2 h)</th><th>Remarks</th><th></th></tr></thead><tbody>'
-      +items.map(function(x,i){return '<tr><td class="n">'+(i+1)+'</td><td class="id">'+pgcChip(x.id)+'</td><td>'+pill(x.lvl,x.lvl==='PE 30'?'#ff7e79':'#d5fc79')+'</td><td>'+(x.last?fmt(x.last):'–')+'</td>'
+      +items.map(function(x,i){var pr=pRow(x.id);return '<tr><td class="n">'+(i+1)+'</td><td class="id"><span class="go-fleet" title="Show on Fleet Deployment" onclick="PE.goFleet(\''+esc(x.id)+'\')">'+pgcChip(x.id)+'</span></td><td>'+pill(x.lvl,x.lvl==='PE 30'?'#ff7e79':'#d5fc79')+'</td><td>'+(x.last?fmt(x.last):'–')+'</td>'
         +'<td><input type="date" value="'+esc(x.plan)+'" min="'+sun+'" max="'+sat+'" onchange="PE.pwset('+i+',\'plan\',this.value)"></td>'
-        +'<td>'+locSel('pwset',i,'cur',curOf(x),locs,!!x.curSet)+'</td><td>'+locSel('pwset',i,'loc',x.loc,locs,!!x.locSet)+'</td>'
+        +'<td>'+locSel('pwset',i,'cur',curOf(x),locs,!!x.curSet)+fleetLine(x,pr&&pr.r)+'</td><td>'+locSel('pwset',i,'loc',x.loc,locs,!!x.locSet)+'</td>'
         +'<td>'+pill(x.st||'IN OPERATIONS',STC[x.st||'IN OPERATIONS']||'#a3a8c3')+'</td><td>'+estTxt(x.est)+'</td>'
         +'<td class="rem"><input value="'+esc(x.rem)+'" placeholder="remark" onchange="PE.pwset('+i+',\'rem\',this.value)"></td>'
         +'<td><button class="wk-x" onclick="PE.pwdel('+i+')">✕</button></td></tr>'}).join('')+'</tbody></table></div>';
@@ -8179,6 +8188,15 @@ function mount(){
   window.addEventListener('rsd-backup-applied',function(){if(visible())setTimeout(render,0)});
 }
 window.PE={
+  /* units planned for PE this week and next — shown as a PE tag on the Fleet board */
+  plannedMap:function(){var t=sunOf(today()),m={};[t,addDays(t,7)].forEach(function(sun){
+      [[W(),0],[WP(),1]].forEach(function(z){((z[0].weeks[sun]||{}).items||[]).forEach(function(x){var k=fleetKey(z[1]?('PGC'+String(x.id).replace(/\D/g,'')):x.id);
+        if(!m[k]||x.plan<m[k].plan)m[k]={plan:x.plan,day:fmt(x.plan),loc:x.loc||'',lvl:x.lvl||'',wk:weekNo(sun)};});});});return m;},
+  goFleet:function(id){var k=fleetKey(/^\d{2,3}$/.test(String(id).trim())?'PGC'+id:id);var tb=document.getElementById('tabFleet');if(tb)tb.click();
+    setTimeout(function(){var q=document.getElementById('fbQ');if(q){q.value=k;}if(window.FLEET&&FLEET.find)FLEET.find(k);},150);},
+  matchFleet:function(pgc){var st=pgc?WP():W(),sun=pgc?curSunP():curSun(),w=st.weeks[sun];if(!w||!w.items.length){toast('Nothing planned this week');return;}
+    var n=0;w.items.forEach(function(x){if(x.curSet||x.locSet){delete x.curSet;delete x.locSet;n++;}});
+    toast(n?n+' location'+(n>1?'s':'')+' reset to the Fleet Deployment board ✔ — click 💾 Save':'All locations already follow the Fleet board ✔');changed();},
   /* PE status counts for the Report */
   stats:function(){var cc=counts(),rows=P().rows,pg={all:rows.length,o30:0,p30:0,o90:0,p90:0};
     rows.forEach(function(r){var k=pgcCalc(r);if(k.ps30==='OVERDUE')pg.o30++;else if(k.ps30==='PLAN FOR PE')pg.p30++;if(k.ps90==='OVERDUE')pg.o90++;else if(k.ps90==='PLAN FOR PE')pg.p90++;});
