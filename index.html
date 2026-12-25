@@ -7520,13 +7520,16 @@ function curSun(){var t=today();t.setDate(t.getDate()+WK*7);return sunOf(t)}
 function keyOf(id){return String(id||'').toUpperCase().replace(/\s+/g,'')}
 function findRow(id){var k=keyOf(id),D=data(),hit=null;D.groups.forEach(function(g,gi){g.rows.forEach(function(r,i){if(!hit&&keyOf(r.id)===k)hit={r:r,gi:gi,i:i}})});return hit}
 /* estimated PE location from the latest Fleet Deployment board:
-   spare / workshop depot -> that depot; on a train -> the depot at the train's destination */
+   spare / workshop depot -> that depot; on a train -> the train's home depot (where it starts) */
 function placeDepot(t){t=String(t||'').toUpperCase();
   return /TUMP|TUMD|WAKAF|KOTA BH/.test(t)?'TUMPAT':/KEMP|KEMD|JB|JOHOR|TEBRAU/.test(t)?'KEMPAS BARU':/LIPIS/.test(t)?'KUALA LIPIS':/GEM/.test(t)?'GEMAS':/KL|SENTRAL/.test(t)?'KL SENTRAL':''}
 function depotOfNow(r){var w=nowOf(r).w||'',m;if(!w)return '';
   if((m=w.match(/^Spare\s+(.+)$/i)))return placeDepot(m[1])||m[1].toUpperCase();
   if((m=w.match(/·\s*(.+)$/)))return placeDepot(m[1]);                       /* workshop column */
-  if((m=w.match(/\(([^()]*-[^()]*)\)\s*$/)))return placeDepot(m[1].split('-').pop());   /* train: destination */
+  /* train: its home depot = where it starts (T26 Kempas → Tumpat ⇒ KEMPAS BARU, T27 Tumpat → Kempas ⇒ TUMPAT) */
+  if(/^T\s*26\b/i.test(w))return 'KEMPAS BARU';if(/^T\s*27\b/i.test(w))return 'TUMPAT';
+  if((m=w.match(/\(([^()]*-[^()]*)\)\s*$/)))return placeDepot(m[1].split('-')[0]);
+  if((m=w.match(/\(([^()]*)\)\s*$/))&&placeDepot(m[1]))return placeDepot(m[1]);   /* note with one place, e.g. TEBRAU */
   return ''}
 /* overdue first: overdue units go to the top of the week and (unless you moved them) the earliest working day */
 function urg(x,pgc){var f=pgc?pRow(x.id):findRow(x.id),r=f&&f.r;if(!r)return 999;
