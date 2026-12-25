@@ -7585,12 +7585,20 @@ function addOverdue(pgc,sun){var st=pgc?WP():W();if(sun<sunOf(today()))return;va
   (pgc?pgcCands(sun):wkCands(sun)).forEach(function(c){if(!isOver(c,pgc))return;var k=keyOf(c.r.id)+(pgc?'|'+c.lvl:'');if(rm.indexOf(k)>=0)return;
     if(w.items.some(function(x){return rmKey(x,pgc)===k}))return;w.items.push(pgc?pItem(c.r,c.lvl,sun):wkItem(c.r,sun));n++;});
   if(n&&typeof toast==='function')toast(n+' overdue '+(pgc?'PGC PE':'coach'+(n>1?'es':''))+' added to week '+weekNo(sun)+' — click 💾 Save to keep',5000);}
+/* due within 15 days and not planned in any week yet (this week onwards) → added to the week before it falls due.
+   A unit goes into a week when its due date is no later than the Saturday after that week; removed-by-hand stays removed. */
+function addDue(pgc,sun){var st=pgc?WP():W(),t=sunOf(today());if(sun<t)return;var sat=addDays(sun,6),w=st.weeks[sun]=st.weeks[sun]||{items:[]},rm=w.removed||[],taken={},n=0;
+  Object.keys(st.weeks).forEach(function(k){if(k>=t)(st.weeks[k].items||[]).forEach(function(x){taken[rmKey(x,pgc)]=1})});
+  (pgc?pgcCands(sun):wkCands(sun)).forEach(function(c){var k=keyOf(c.r.id)+(pgc?'|'+c.lvl:''),due=pgc?c.next:c.k.next;
+    if(!c.must||isOver(c,pgc)||taken[k]||rm.indexOf(k)>=0||!due||due==='-'||due>addDays(sat,7))return;
+    w.items.push(pgc?pItem(c.r,c.lvl,sun):wkItem(c.r,sun));taken[k]=1;n++;});
+  if(n&&typeof toast==='function')toast(n+' '+(pgc?'PGC PE':'coach'+(n>1?'es':''))+' due within 15 days added to week '+weekNo(sun)+' — click 💾 Save to keep',5000);}
 function pruneDone(){var ws=W().weeks;Object.keys(ws).forEach(function(sun){var w=ws[sun];if(!w||!w.items)return;
   w.items=w.items.filter(function(x){var f=findRow(x.id),r=f&&f.r;return !(wDone(x,r)&&r.last<sun)});
   });}
 function doneTag(x,r){return wDone(x,r)?'<b style="color:#3ddc84">✔ PE DONE '+fmt(r.last)+'</b> ':''}
 function forecastHtml(){
-  autoFill(0,curSun());addOverdue(0,curSun());pruneDone();syncLoc(W());overFirst(W());fixOff(W());
+  autoFill(0,curSun());addOverdue(0,curSun());addDue(0,curSun());pruneDone();syncLoc(W());overFirst(W());fixOff(W());
   var sun=curSun(),sat=addDays(sun,6),wn=weekNo(sun),wk=W().weeks[sun]||{items:[]},items=wk.items,cands=wkCands(sun),must=cands.filter(function(c){return c.must});
   var label=WK===0?'This week':WK===1?'Next week':WK===-1?'Last week':(WK>0?'In '+WK+' weeks':Math.abs(WK)+' weeks ago');
   var h='<div class="fb-sec pe-wk"><h3>🗓 Weekly PE Forecast — Week '+wn+' <span class="ct">'+label+' · '+fmt(sun)+' – '+fmt(sat)+' · '+items.length+' coach'+(items.length===1?'':'es')+' planned</span>'
@@ -7680,7 +7688,7 @@ function sheetDoc(o){
   return h+'</table><div class="wd-p" style="width:'+pw+'%"><div class="lg">'+img+'</div><div class="tx">PREPARED BY :<br><span'+ce(-1,'prep')+'>'+esc(o.prep||'').replace(/\n/g,'<br>')+'</span></div></div></div>';
 }
 function wkLocs(items){var locs=WLOCS.slice();items.forEach(function(x){if(x.loc&&locs.indexOf(x.loc)<0)locs.push(x.loc)});return locs}
-function forecastDoc(sun,ed){autoFill(0,sun);addOverdue(0,sun);pruneDone();syncLoc(W());overFirst(W());fixOff(W());SHEET_ED=!!ed&&!(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER);
+function forecastDoc(sun,ed){autoFill(0,sun);addOverdue(0,sun);addDue(0,sun);pruneDone();syncLoc(W());overFirst(W());fixOff(W());SHEET_ED=!!ed&&!(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER);
   var items=(W().weeks[sun]||{items:[]}).items,n=Math.max(20,items.length),rows=[];
   for(var i=0;i<n;i++){var x=items[i],f=x&&findRow(x.id),r=f&&f.r,k=r&&calc(r),over=k&&k.days!=='-'&&k.days<=0,lv=x?wLvl(x,r):'',la=x?wLast(x,r):'',st=x?wSt(x,r):'';if(lv==='-')lv='';
     rows.push('<td>'+(i+1)+'</td><td'+ce(i,'id')+'>'+(x?esc(x.id):'')+'</td><td'+(lv?' class="'+(lv==='PE 60'?'p60':'p90')+'"':'')+(x?ce(i,'lvl'):'')+'>'+lv+'</td><td'+(x?ce(i,'last'):'')+'>'+(la?fmt(la):'')+'</td><td'+(x?ce(i,'plan'):'')+'>'+(x&&x.plan?fmt(x.plan):'')+'</td>'
@@ -7768,7 +7776,7 @@ function scheduleSheet(){
   return {name:String(D.year).match(/\d{4}/)?String(D.year).match(/\d{4}/)[0]:'PE',cells:c,merges:M,cols:{A:3,B:3,C:6,D:16,E:13,F:15,G:13,H:19,I:14,J:11,K:16,L:17,M:42},rows:{2:44},cf:cf,land:1};
 }
 /* one week in the "COACH PE WEEKLY PLANNING" layout */
-function weekSheet(sun){autoFill(0,sun);addOverdue(0,sun);pruneDone();syncLoc(W());overFirst(W());fixOff(W());
+function weekSheet(sun){autoFill(0,sun);addOverdue(0,sun);addDue(0,sun);pruneDone();syncLoc(W());overFirst(W());fixOff(W());
   var items=(W().weeks[sun]||{items:[]}).items,c={},M=['C2:K2','C3:K3','D4:J4'],Y={b:1,bd:1,fill:'FFFF00',sz:9,wrap:1},T={b:1,bd:1,sz:10};
   c.C2={v:'KERETAPI TANAH MELAYU BERHAD\nROLLING STOCK MAINTENANCE AND ENGINEERING (RSM COACH)',s:{b:1,sz:14,wrap:1}};
   c.C3={v:'COACH PERIODICAL EXAMINATION WEEKLY FORECAST',s:{b:1,u:1,sz:13}};c.D4={v:'WEEK '+weekNo(sun),s:{b:1,u:1,sz:14}};
@@ -7914,7 +7922,7 @@ function pEst(r,lvl){var k=pgcCalc(r);return lvl==='PE 30'?{e1:k.l1==null?null:-
 function pItem(r,lvl,sun){var k=pgcCalc(r),nx=lvl==='PE 30'?k.n30:k.n90,sat=addDays(sun,6),lo=sun,t=isoOf(today());if(t>sun&&t<=sat)lo=t;
   return {id:r.id,lvl:lvl,last:(lvl==='PE 30'?r.p30:r.p90)||'',plan:clampIso(nx==='-'?lo:nx,lo,sat),loc:depotOfNow(r)||(lvl==='PE 30'?r.l30:r.l90)||'',cur:depotOfNow(r)||(lvl==='PE 30'?r.l30:r.l90)||'',st:'IN OPERATIONS',rem:'',est:pEst(r,lvl)}}
 function estTxt(e){if(!e)return '–';var a=[];if(e.e1!=null)a.push('E1 '+e.e1+' h');if(e.d!=null)a.push(e.d+' d');if(e.e2!=null)a.push('E2 '+e.e2+' h');return a.join(' · ')||'–'}
-function pgcForecastHtml(){autoFill(1,curSunP());addOverdue(1,curSunP());syncLoc(WP(),1);overFirst(WP(),1);fixOff(WP());
+function pgcForecastHtml(){autoFill(1,curSunP());addOverdue(1,curSunP());addDue(1,curSunP());syncLoc(WP(),1);overFirst(WP(),1);fixOff(WP());
   var sun=curSunP(),sat=addDays(sun,6),wn=weekNo(sun),items=(WP().weeks[sun]||{items:[]}).items,cands=pgcCands(sun),must=cands.filter(function(c){return c.must});
   var label=PWK===0?'This week':PWK===1?'Next week':PWK===-1?'Last week':(PWK>0?'In '+PWK+' weeks':Math.abs(PWK)+' weeks ago');
   var h='<div class="fb-sec pe-wk"><h3>🗓 PGC Weekly PE Forecast — Week '+wn+' <span class="ct">'+label+' · '+fmt(sun)+' – '+fmt(sat)+' · '+items.length+' PE planned</span>'
@@ -8056,7 +8064,7 @@ function pgcScheduleSheet(){
     {ref:'R7:S'+last,rules:[{f:'R7="OKAY"',fill:'00DD66'},{f:'R7="FAULTY"',fill:'FF4535'}]}]:[];
   return {name:(String(D.year).match(/\d{4}/)||['PGC'])[0],cells:c,merges:M,cols:{A:6,B:14,C:13,D:13,E:13,F:13,G:12,H:14,I:12,J:10,K:10,L:10,M:10,N:12,O:14,P:12,Q:16,R:12,S:12,T:12,U:12,V:14},rows:{2:44,6:40},cf:cf,land:1};
 }
-function pgcWeekSheet(sun){autoFill(1,sun);addOverdue(1,sun);syncLoc(WP(),1);overFirst(WP(),1);fixOff(WP());
+function pgcWeekSheet(sun){autoFill(1,sun);addOverdue(1,sun);addDue(1,sun);syncLoc(WP(),1);overFirst(WP(),1);fixOff(WP());
   var items=(WP().weeks[sun]||{items:[]}).items,c={},M=['C2:M2','C3:M3','E4:K4','B6:B7','C6:C7','D6:D7','E6:E7','F6:F7','G6:G7','H6:H7','I6:I7','J6:L6','M6:M7'],Y={b:1,bd:1,fill:'FFFF00',sz:9,wrap:1},T={b:1,bd:1,sz:10};
   c.C2={v:'KERETAPI TANAH MELAYU BERHAD\nROLLING STOCK MAINTENANCE AND ENGINEERING (RSM PGC)',s:{b:1,sz:14,wrap:1}};c.C3={v:'PGC PERIODICAL EXAMINATION WEEKLY FORECAST',s:{b:1,u:1,sz:13}};c.E4={v:'WEEK '+weekNo(sun),s:{b:1,u:1,sz:14}};
   [['B6','NO.'],['C6','PGC NO.'],['D6','PE LEVEL'],['E6','LAST PE DATE'],['F6','PLANNING DATE'],['G6','CURRENT\nLOCATION'],['H6','PE PLANNING\nLOCATION'],['I6','STATUS'],['J6','ESTIMATE DUE DAYS / HOURS'],['M6','REMARKS'],['J7','ENGINE 1'],['K7','DAYS'],['L7','ENGINE 2']].forEach(function(p){c[p[0]]={v:p[1],s:Y}});
@@ -8076,7 +8084,7 @@ function pgcWeekSheet(sun){autoFill(1,sun);addOverdue(1,sun);syncLoc(WP(),1);ove
   var rh={2:44};rh[rr]=48;
   return {name:'WEEK '+weekNo(sun),cells:c,merges:M,cols:{A:3,B:15,C:13,D:11,E:13,F:13,G:15,H:15,I:16,J:11,K:9,L:11,M:24},rows:rh,land:0};
 }
-function pgcForecastDoc(sun,ed){autoFill(1,sun);addOverdue(1,sun);syncLoc(WP(),1);overFirst(WP(),1);fixOff(WP());SHEET_ED=!!ed&&!(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER);
+function pgcForecastDoc(sun,ed){autoFill(1,sun);addOverdue(1,sun);addDue(1,sun);syncLoc(WP(),1);overFirst(WP(),1);fixOff(WP());SHEET_ED=!!ed&&!(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER);
   var items=(WP().weeks[sun]||{items:[]}).items,n=Math.max(20,items.length),rows=[],nv=function(v){return v==null?'':v};
   for(var i=0;i<n;i++){var x=items[i],e=x&&x.est||{};
     rows.push('<td>'+(i+1)+'</td><td'+ce(i,'id')+'>'+(x?esc(x.id):'')+'</td><td'+(x?' class="'+(x.lvl==='PE 30'?'q30':'q90')+'"'+ce(i,'lvl'):'')+'>'+(x?x.lvl:'')+'</td><td'+(x?ce(i,'last'):'')+'>'+(x&&x.last?fmt(x.last):'')+'</td><td'+(x?ce(i,'plan'):'')+'>'+(x&&x.plan?fmt(x.plan):'')+'</td>'
