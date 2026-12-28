@@ -526,10 +526,9 @@ const KASSET={logo:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaUAAACJCAYAAA
   <div class="kpis" id="incKpis"></div>
   <div class="itoolbar">
     <input type="text" id="iSearch" placeholder="🔍 Search failures, units, causes, actions…" oninput="renderIncidents()">
-    <select id="iMonth" onchange="renderIncidents()"></select>
-    <select id="iSystem" onchange="renderIncidents()"></select>
-    <select id="iRoot" onchange="renderIncidents()"><option value="">Root cause: All</option><option>Yes</option><option>No</option></select>
-    <select id="iRect" onchange="renderIncidents()"><option value="">Rectifiable: All</option><option>Yes</option><option>No</option></select>
+    <select id="iBy" onchange="incByChange()" title="Choose what to filter by"></select>
+    <select id="iVal" onchange="renderIncidents()" style="display:none" title="Choose which one"></select>
+    <button class="btn ghost" id="iClr" onclick="incClear()" style="display:none" title="Show all incidents">✕ Clear</button>
     <select id="iSort" onchange="try{localStorage.setItem('rsd_inc_sort_v1',this.value)}catch(e){};renderIncidents()" title="Order of the list">
       <option value="">Sort: as entered</option><option value="date-asc">Date ↑ oldest first</option><option value="date-desc">Date ↓ newest first</option>
       <option value="no-asc">No. ↑ ascending</option><option value="no-desc">No. ↓ descending</option>
@@ -1428,10 +1427,25 @@ function buildMonthSelects(){for(const id of["fMonFrom","fMonTo"]){const s=docum
   MONTHS.forEach((m,i)=>s.add(new Option(m,i)));}
   document.getElementById('fMonFrom').value=0;document.getElementById('fMonTo').value=11;}
 function buildIncFilters(){
-  const mSel=document.getElementById('iMonth');mSel.innerHTML='<option value="">Month: All</option>';MONTHS.forEach((m,i)=>mSel.add(new Option(m,i)));
-  const sSel=document.getElementById('iSystem');const systems=[...new Set(sec().inc.map(i=>i.system).filter(Boolean))].sort();
-  sSel.innerHTML='<option value="">System: All</option>';systems.forEach(s=>sSel.add(new Option(s,s)));
-  document.getElementById('iSearch').value='';document.getElementById('iRoot').value='';document.getElementById('iRect').value='';}
+  const by=document.getElementById('iBy');by.innerHTML='';
+  INC_BY().forEach(([k,l])=>by.add(new Option(k?'Filter by: '+l:'Filter by: All incidents',k)));
+  by.value='';document.getElementById('iSearch').value='';incByChange(true);}
+/* one "Filter by" list + one value list (replaces the separate Month / System / Root cause / Rectifiable boxes) */
+function INC_BY(){const u=sec().name==='PGC'?'PGC':'Coach';return[['','All'],['month','Month'],['type',u+' type'],['system','Accident type (system)'],
+  ['unit',u+' unit'],['element','6M element'],['root','Root cause?'],['rect','Rectifiable']];}
+function incTypeOf(i){const m=String(i.unit||'').toUpperCase().match(/[A-Z]+/);return m?m[0]:'';}
+function incKeyOf(i,k){if(k==='month'){const m=incMonth(i);return m>=0?String(m):'';}
+  if(k==='type')return incTypeOf(i);if(k==='unit')return String(i.unit||'').trim().toUpperCase();
+  if(k==='system')return String(i.system||'').trim();if(k==='element')return String(i.element||'').trim();
+  if(k==='root'||k==='rect'){const v=String((k==='root'?i.root:i.rectifiable)||'');return/^y/i.test(v)?'Yes':/^n/i.test(v)?'No':'';}return '';}
+function incByChange(keep){const k=document.getElementById('iBy').value,v=document.getElementById('iVal'),c=document.getElementById('iClr');
+  v.innerHTML='';v.style.display=k?'':'none';c.style.display=k?'':'none';
+  if(k){const cnt={};sec().inc.forEach(i=>{const x=incKeyOf(i,k);if(x!=='')cnt[x]=(cnt[x]||0)+1;});
+    let keys=Object.keys(cnt);keys.sort(k==='month'?(a,b)=>a-b:(a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+    v.add(new Option('— choose one —',''));
+    keys.forEach(x=>v.add(new Option((k==='month'?MFULL[+x]:x)+'  ('+cnt[x]+')',x)));}
+  if(!keep)renderIncidents();}
+function incClear(){document.getElementById('iBy').value='';incByChange();}
 
 /* ================= OVERVIEW: KPIs & INSIGHTS ================= */
 function fmtPct(v){return v==null||!isFinite(v)?"—":(v*100).toFixed(1).replace(/\.0$/,"")+"%";}
@@ -1814,13 +1828,9 @@ function updPm(k,m,v){({pgcT:S.pm.pgcTarget,pgcA:S.pm.pgcActual,coachT:S.pm.coac
 
 /* ================= INCIDENTS ================= */
 function incFiltered(){const q=document.getElementById('iSearch').value.toLowerCase(),
-  fm=document.getElementById('iMonth').value,fs=document.getElementById('iSystem').value,
-  fr=document.getElementById('iRoot').value,fc=document.getElementById('iRect').value;
+  bE=document.getElementById('iBy'),vE=document.getElementById('iVal'),fk=bE?bE.value:'',fv=vE?vE.value:'';
   return sec().inc.map((i,idx)=>({i,idx})).filter(({i})=>{
-    if(fm!==''&&incMonth(i)!==+fm)return false;
-    if(fs&&i.system!==fs)return false;
-    if(fr&&!i.root.toLowerCase().startsWith(fr.toLowerCase()[0]))return false;
-    if(fc&&!i.rectifiable.toLowerCase().startsWith(fc.toLowerCase()[0]))return false;
+    if(fk&&fv!==''&&incKeyOf(i,fk)!==fv)return false;
     if(q&&![i.failure,i.unit,i.causes,i.action,i.evidence,i.system,String(i.no)].join(' ').toLowerCase().includes(q))return false;
     return true;}).sort(incSorter());}
 /* ascending / descending order picked in the toolbar (remembered on this computer) */
