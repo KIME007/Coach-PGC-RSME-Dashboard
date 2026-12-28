@@ -534,6 +534,7 @@ const KASSET={logo:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaUAAACJCAYAAA
       <option value="no-asc">No. ↑ ascending</option><option value="no-desc">No. ↓ descending</option>
       <option value="unit-asc">Unit A → Z</option><option value="unit-desc">Unit Z → A</option>
       <option value="sys-asc">System A → Z</option><option value="sys-desc">System Z → A</option></select>
+    <button class="btn ghost" onclick="exportIncidentsXlsx()" title="Download the incidents shown below as an Excel file">⬇ Excel</button>
     <button class="btn ghost" onclick="exportIncidentsCsv()">⬇ CSV</button>
     <button class="btn primary" onclick="openIncForm(-1)">＋ New Incident</button>
   </div>
@@ -1902,6 +1903,29 @@ function exportIncidentsCsv(){const rows=[["NO.","FAILURE IN SERVICES","COACH UN
     ...incFiltered().map(({i})=>[i.no,i.failure,i.unit,i.date,i.system,i.element,i.causes,i.root,i.evidence,i.action,i.rectifiable])];
   const csv=rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
   dl(new Blob(["﻿"+csv],{type:'text/csv'}),`${sec().name}_incidents.csv`);toast("CSV exported");}
+/* Excel download of exactly what the list shows (filter + search + sort) */
+function exportIncidentsXlsx(){try{if(typeof XLSX==='undefined'){toast("Excel tool not loaded — try ⬇ CSV");return;}
+  const list=incFiltered(),nm=sec().name,u=nm==='PGC'?'PGC UNIT':'COACH UNIT';
+  const bE=document.getElementById('iBy'),vE=document.getElementById('iVal'),q=(document.getElementById('iSearch').value||'').trim();
+  let f='All incidents';if(bE&&bE.value&&vE&&vE.value!==''){f=bE.options[bE.selectedIndex].text.replace(/^Filter by: /,'')+' = '+vE.options[vE.selectedIndex].text.replace(/\s+\(\d+\)$/,'');}
+  if(q)f+=' · search "'+q+'"';
+  const YR=(typeof RS_YEAR!=="undefined"?RS_YEAR:new Date().getFullYear()),d=new Date(),ds=d.getDate()+'-'+MONTHS[d.getMonth()]+'-'+d.getFullYear();
+  const a=[[nm+' INCIDENT REPORTS '+YR],['Filter: '+f+'  ·  '+list.length+' of '+sec().inc.length+' incidents  ·  downloaded '+ds],[],
+    ["NO.","FAILURE IN SERVICES",u,"DATE REPORTED","SYSTEM","6M ELEMENT","CAUSES","ROOT CAUSE?","EVIDENCE / OBSERVATION","CORRECTIVE / ACTION TAKEN","RECTIFIABLE"]];
+  const cl=v=>String(v??'').replace(/\r?\n/g,' ').trim();
+  list.forEach(({i})=>{const no=parseFloat(i.no);a.push([isFinite(no)&&String(no)===cl(i.no)?no:cl(i.no),cl(i.failure),cl(i.unit),cl(i.date),cl(i.system),cl(i.element),cl(i.causes),cl(i.root),cl(i.evidence),cl(i.action),cl(i.rectifiable)]);});
+  const ws=XLSX.utils.aoa_to_sheet(a);
+  ws['!cols']=[{wch:6},{wch:48},{wch:13},{wch:14},{wch:20},{wch:12},{wch:42},{wch:12},{wch:42},{wch:42},{wch:12}];
+  ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:10}},{s:{r:1,c:0},e:{r:1,c:10}}];
+  ws['!autofilter']={ref:'A4:K'+Math.max(4,a.length)};
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,(nm+' Incidents').slice(0,31));
+  const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+  const tag=f==='All incidents'?'':' - '+f.replace(/ · search.*/,'').replace(/[\\/:*?"<>|=]+/g,' ').replace(/\s+/g,' ').trim();
+  const blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const fn=nm+' Incidents '+YR+tag+'.xlsx';
+  if(window.rsdDownload)window.rsdDownload(blob,fn);else dl(blob,fn);
+  toast("Excel downloaded ✔ ("+list.length+" incidents)");
+}catch(e){console.error(e);toast("Excel download failed: "+e.message);}}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
 function renderAll(){if(tab==='overview')renderOverview();else if(tab==='data')renderData();else renderIncidents();}
 </script>
