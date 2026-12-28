@@ -7981,7 +7981,7 @@ function renderPgc(el){
   var kt=function(cls,key,v,l){return '<div class="fb-k '+cls+(PPS===key&&key?' on':'')+'" onclick="PE.pps(\''+key+'\')"><div class="v">'+v+'</div><div class="l">'+l+'</div></div>'};
   var h=modeBar()+'<div class="fb-top"><div><h2>🚂 PGC PE Schedule — PE 30 &amp; PE 90</h2><small>'+esc(D.sub)+' · Year '+esc(D.year)+' · PE 30 = 30 days or 250 engine hours · PE 90 = 90 days</small></div>'
     +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="fb-btn" onclick="window.print()">🖨 Print / PDF</button><button class="fb-btn" onclick="PE.xlsPS()">⬇ Download Excel</button>'
-    +'<button class="fb-btn" onclick="PE.padd()">＋ Add PGC</button><button class="fb-btn p" onclick="document.getElementById(\'peFile\').click()">⬆ Import Excel</button>'
+    +'<button class="fb-btn p qk-big" onclick="PE.quick(1)">➕ Record PE</button><button class="fb-btn" onclick="PE.check()">🔍 Check data</button><button class="fb-btn" onclick="PE.padd()">＋ Add PGC</button><button class="fb-btn p" onclick="document.getElementById(\'peFile\').click()">⬆ Import Excel</button>'
     +'<input type="file" id="peFile" accept=".xlsx,.xls" style="display:none" onchange="PE.imp(this)"></div></div>';
   h+='<div class="fb-kpis pe-kpis">'+kt('','',c.all,'PGC in schedule')+kt('r','OVERDUE',c.o30+c.o90,'Overdue (PE 30 '+c.o30+' · PE 90 '+c.o90+')')
     +kt('o','PLAN',c.p30+c.p90,'Plan for PE (PE 30 '+c.p30+' · PE 90 '+c.p90+')')+kt('m','FAULT',c.f,'Faulty hour meter / compressor')+'</div>';
@@ -8128,6 +8128,7 @@ function render(){
   var h=modeBar()+'<div class="fb-top"><div><h2>🛠️ Coaches PE Schedule — PE 60 &amp; PE 90</h2><small>'+esc(D.sub)+' · Year '+esc(D.year)+' · days due count from today</small></div>'
     +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="fb-btn" onclick="window.print()" title="Print or save as PDF (A4 landscape)">🖨 Print / PDF</button>'
     +'<button class="fb-btn" onclick="PE.xlsS()" title="PE schedule in the COACHES SCHEDULE PE 60 &amp; PE 90 layout">⬇ Download Excel</button>'
+    +'<button class="fb-btn p qk-big" onclick="PE.quick(0)">➕ Record PE</button><button class="fb-btn" onclick="PE.check()">🔍 Check data</button>'
     +'<button class="fb-btn" onclick="PE.add()">＋ Add coach</button>'
     +'<button class="fb-btn p" onclick="document.getElementById(\'peFile\').click()">⬆ Import Excel</button>'
     +'<input type="file" id="peFile" accept=".xlsx,.xls" style="display:none" onchange="PE.imp(this)"></div></div>';
@@ -8299,6 +8300,78 @@ function doneCell(pgc,x,i){var dn=isDone(x,pgc),late=!dn&&isLate(x,pgc),ro=typeo
   return '<td class="wk-dn'+(dn?' y':'')+'"><label class="wk-ck"><input type="checkbox"'+(dn?' checked':'')+(ro?' disabled':'')+' onchange="PE.wdone('+pgc+','+i+',this.checked)"> '+(dn?'Done':'Done?')+'</label>'
     +(dn?'<input type="date" class="wk-dd" title="Date the PE was done" value="'+esc(doneDate(x,pgc))+'" max="'+todayIso()+'" onchange="PE.wdoneDate('+pgc+','+i+',this.value)">':'')
     +(late?'<div class="wk-late">⏳ Not done'+(ro?'':' <button class="fb-btn" title="Move to the next working day" onclick="PE.wkmove('+pgc+','+i+')">➡ Move</button>')+'</div>':'')+'</td>';}
+/* ===== ➕ Record PE — one simple form with checks, so dates / numbers can’t go wrong ===== */
+var QK={pgc:0,id:'',lvl:'',d:'',loc:'',ok:0},QLOG=[];
+function qFind(t,pgc){t=String(t||'').trim();if(!t)return null;
+  if(pgc){var n=t.replace(/\D/g,'');var hit=null;P().rows.forEach(function(r,i){if(!hit&&String(r.id).replace(/\D/g,'')===n&&n)hit={r:r,i:i}});return hit;}
+  var k=fleetKey(t),hit2=null;data().groups.forEach(function(g,gi){g.rows.forEach(function(r,i){if(!hit2&&(fleetKey(r.id)===k||keyOf(r.id)===keyOf(t)))hit2={r:r,gi:gi,i:i}})});return hit2;}
+function dLbl(iso){var d=parseIso(iso);return d?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' '+fmt(iso):'-'}
+function daysBetween(a,b){var x=parseIso(a),y=parseIso(b);return x&&y?Math.round((y-x)/864e5):null}
+function qHome(r){return depotOfNow(r)||''}
+function qState(){var f=qFind(QK.id,QK.pgc),t=todayIso(),err=[],warn=[],info='',prev='',nx='',iv=0;
+  if(!QK.id)return {f:null,err:['Type the '+(QK.pgc?'PGC':'coach')+' number'],warn:[]};
+  if(!f)return {f:null,err:['“'+QK.id+'” is not in the '+(QK.pgc?'PGC':'coach')+' PE schedule — check the number'],warn:[]};
+  var r=f.r;
+  if(QK.pgc){prev=QK.lvl==='PE 30'?r.p30:r.p90;iv=QK.lvl==='PE 30'?30:90;}else{prev=r.last;iv=r.iv||defIv(r.id);}
+  if(!parseIso(QK.d))err.push('Choose the date the PE was done');
+  else{
+    if(QK.d>t)err.push('The date '+fmt(QK.d)+' is in the future — PE can only be recorded on or after the day it is done');
+    if(parseIso(prev)&&QK.d<=prev)err.push('The last '+(QK.pgc?QK.lvl:'PE')+' is already '+fmt(prev)+' — the new date must be after it (to correct an old date, click the '+(QK.pgc?'PGC':'coach')+' in the schedule table to edit)');
+    var ago=daysBetween(QK.d,t);if(ago!=null&&ago>14&&QK.d<=t)warn.push('This date is '+ago+' days ago');
+    var gap=parseIso(prev)?daysBetween(prev,QK.d):null;if(gap!=null&&gap>0&&gap<Math.round(iv/2))warn.push('Only '+gap+' days after the last '+(QK.pgc?QK.lvl:'PE')+' ('+fmt(prev)+') — usually '+iv+' days');
+    nx=addDays(QK.d,iv);}
+  if(!QK.loc)err.push('Choose where the PE was done');
+  if(!QK.pgc&&r.st&&r.st!=='IN OPERATIONS')warn.push(r.id+' status is '+r.st);
+  if(QK.pgc&&QK.lvl==='PE 30'){['qkH1','qkH2'].forEach(function(id,n){var e=document.getElementById(id),v=e?String(e.value).trim().toUpperCase():'';
+      if(!v)err.push('Type Engine '+(n+1)+' hours (or FAULTY)');else if(!/^FAULT/.test(v)&&!/^\d+(\.\d+)?$/.test(v))err.push('Engine '+(n+1)+' hours must be a number, e.g. 12450 (or FAULTY)');
+      else{var old=hrs(n?r.h2:r.h1);if(!/^FAULT/.test(v)&&old.n!=null&&+v<old.n)err.push('Engine '+(n+1)+' hours '+v+' is lower than the last reading '+old.n);}});}
+  return {f:f,r:r,err:err,warn:warn,prev:prev,nx:nx,iv:iv};}
+function qCard(st){if(!st.f)return '';var r=st.r;
+  if(QK.pgc){var k=pgcCalc(r);return '<div class="qk-card"><b>'+esc(r.id)+'</b><span>PE 30: last '+fmt(r.p30)+' · next '+fmt(k.n30)+' ('+(k.d30==='-'?'–':k.d30<0?(-k.d30)+' d overdue':k.d30+' d')+')</span><span>PE 90: last '+fmt(r.p90)+' · next '+fmt(k.n90)+' ('+(k.d90==='-'?'–':k.d90<0?(-k.d90)+' d overdue':k.d90+' d')+')</span><span>🚆 Now: '+esc(nowOf(r).w||'not on the Fleet board')+'</span></div>';}
+  var c=calc(r);return '<div class="qk-card"><b>'+esc(r.id)+'</b><span>PE '+(r.iv||defIv(r.id))+' · last PE '+fmt(r.last)+' · next '+fmt(c.next)+' ('+(c.days==='-'?'–':c.days<0?(-c.days)+' days overdue':c.days+' days left')+')</span><span>🚆 Now: '+esc(nowOf(r).w||'not on the Fleet board')+' · '+esc(r.st||'')+'</span></div>';}
+function qBody(){var t=todayIso(),y=addDays(t,-1),st=qState(),r=st.r,ids=QK.pgc?P().rows.map(function(x){return x.id}):[].concat.apply([],data().groups.map(function(g){return g.rows.map(function(x){return x.id})}));
+  var locs=LOCS.slice();if(r){var hl=qHome(r);if(hl&&locs.indexOf(hl)<0)locs.unshift(hl);}
+  var h='<div class="qk-tabs"><button class="'+(QK.pgc?'':'on')+'" onclick="PE.qset(\'pgc\',0)">🚃 Coach</button><button class="'+(QK.pgc?'on':'')+'" onclick="PE.qset(\'pgc\',1)">🚂 PGC</button></div>'
+    +'<div class="qk-ex">📘 Example: <b>'+(QK.pgc?'PGC 213 · PE 30 · Today · KEMPAS BARU · E1 12450 h · E2 12398 h':'ASC 2131 · Today · KEMPAS BARU')+'</b> → next '+(QK.pgc?'PE 30 ':'PE ')+fmt(addDays(t,QK.pgc?30:90))+'</div>'
+    +'<label class="qk-l">1 · '+(QK.pgc?'PGC':'Coach')+' number</label><input id="qkId" class="qk-in" list="qkIds" autocomplete="off" value="'+esc(QK.id)+'" placeholder="'+(QK.pgc?'e.g. 213':'e.g. 2131 or AKB 3')+'" oninput="PE.qset(\'id\',this.value,1)"><datalist id="qkIds">'+ids.map(function(x){return '<option value="'+esc(x)+'">'}).join('')+'</datalist>'
+    +'<div id="qkCard">'+qCard(st)+'</div>';
+  if(QK.pgc)h+='<label class="qk-l">2 · Which PE?</label><div class="qk-row">'+['PE 30','PE 90'].map(function(l){return '<button class="qk-b'+(QK.lvl===l?' on':'')+'" onclick="PE.qset(\'lvl\',\''+l+'\')">'+l+(l==='PE 30'?' (engine)':' (bogie)')+'</button>'}).join('')+'</div>';
+  h+='<label class="qk-l">'+(QK.pgc?'3':'2')+' · Date PE was done</label><div class="qk-row"><button class="qk-b'+(QK.d===t?' on':'')+'" onclick="PE.qset(\'d\',\''+t+'\')">Today · '+dLbl(t)+'</button><button class="qk-b'+(QK.d===y?' on':'')+'" onclick="PE.qset(\'d\',\''+y+'\')">Yesterday · '+dLbl(y)+'</button>'
+    +'<span class="qk-or">or other date:</span><input type="date" class="qk-in qk-date" max="'+t+'" value="'+(QK.d&&QK.d!==t&&QK.d!==y?QK.d:'')+'" title="Other date" onchange="PE.qset(\'d\',this.value)"></div>'
+    +'<label class="qk-l">'+(QK.pgc?'4':'3')+' · Where</label><div class="qk-row">'+locs.map(function(l){return '<button class="qk-b'+(QK.loc===l?' on':'')+'" onclick="PE.qset(\'loc\',\''+esc(l)+'\')">'+esc(l)+(r&&qHome(r)===l?' 🚆':'')+'</button>'}).join('')+'</div>';
+  if(QK.pgc&&QK.lvl==='PE 30')h+='<label class="qk-l">5 · Engine hours at this PE 30</label><div class="qk-row"><label class="qk-h">Engine 1 <input id="qkH1" class="qk-in" inputmode="decimal" value="'+esc(r?r.h1||'':'')+'" oninput="PE.qchk()"></label><label class="qk-h">Engine 2 <input id="qkH2" class="qk-in" inputmode="decimal" value="'+esc(r?r.h2||'':'')+'" oninput="PE.qchk()"></label></div>';
+  h+='<div id="qkMsg">'+qMsg(st)+'</div>';
+  if(QLOG.length)h+='<h4>Recorded just now</h4>'+QLOG.slice(-5).reverse().map(function(q){return '<div class="vrow"><span>✔ '+esc(q.txt)+'</span>'+(q===QLOG[QLOG.length-1]?'<button class="xbtn" onclick="PE.qundo()">↶ Undo</button>':'')+'</div>'}).join('');
+  return h;}
+function qMsg(st){var h='';
+  if(st.err.length)h+='<ul class="qk-err">'+st.err.map(function(e){return '<li>'+esc(e)+'</li>'}).join('')+'</ul>';
+  else{h+='<div class="qk-ok">✔ <b>'+esc(st.r.id)+'</b>'+(QK.pgc?' · '+QK.lvl:' · PE '+st.iv)+' done <b>'+dLbl(QK.d)+'</b> at <b>'+esc(QK.loc)+'</b><br>→ next '+(QK.pgc?QK.lvl+' ':'PE ')+'due <b>'+dLbl(st.nx)+'</b> ('+st.iv+' days)'+(st.prev&&parseIso(st.prev)?' · last was '+fmt(st.prev):'')+'</div>';
+    if(st.warn.length)h+='<label class="qk-warn"><input type="checkbox" id="qkSure" onchange="PE.qchk()"> ⚠ '+st.warn.map(esc).join(' · ')+' — tick if this is correct</label>';}
+  return h;}
+function qFoot(){return '<button class="xbtn" onclick="rsdX.close()">Close</button><button class="xbtn" id="qkGo2" onclick="PE.qsave(1)">✔ Save &amp; add another</button><button class="xbtn p" id="qkGo" onclick="PE.qsave(0)">✔ Save this PE</button>'}
+function qOpen(){if(!window.rsdModal)return;rsdModal('➕ Record PE done',qBody(),qFoot());PE.qchk();var e=document.getElementById('qkId');if(e&&!QK.id)e.focus();}
+function qRefresh(keepFocus){var b=document.querySelector('#xOv .xb');if(!b)return qOpen();
+  if(keepFocus){var st=qState();document.getElementById('qkCard').innerHTML=qCard(st);var auto=qAuto(st);if(auto){b.innerHTML=qBody();var e=document.getElementById('qkId');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}else document.getElementById('qkMsg').innerHTML=qMsg(st);}
+  else b.innerHTML=qBody();PE.qchk();}
+/* when a unit is found: pick the PE level that is due and its home depot from the Fleet board */
+function qAuto(st){if(!st.f||QK._for===keyOf(st.r.id)+QK.pgc)return false;QK._for=keyOf(st.r.id)+QK.pgc;var r=st.r;
+  if(QK.pgc){var k=pgcCalc(r);QK.lvl=(k.d90!=='-'&&(k.d30==='-'||k.d90<k.d30))?'PE 90':'PE 30';}
+  QK.loc=qHome(r)||(QK.pgc?(QK.lvl==='PE 30'?r.l30:r.l90):r.loc)||QK.loc;return true;}
+/* ---- data check: finds dates / numbers that look wrong ---- */
+function dataIssues(){var t=todayIso(),out=[],seen={};
+  data().groups.forEach(function(g,gi){g.rows.forEach(function(r,i){var k=keyOf(r.id),c=calc(r),fix='PE.qfix(0,'+gi+','+i+')';
+    if(seen[k])out.push([r.id,'listed twice in the schedule',fix]);seen[k]=1;
+    if(parseIso(r.last)&&r.last>t)out.push([r.id,'Last PE '+fmt(r.last)+' is in the future',fix]);
+    if(!parseIso(r.last)&&r.st==='IN OPERATIONS')out.push([r.id,'no Last PE date',fix]);
+    if(c.days!=='-'&&c.days<-30&&r.st==='IN OPERATIONS')out.push([r.id,(-c.days)+' days overdue — PE done but not recorded?',fix]);
+    if(r.iv&&r.iv!==defIv(r.id))out.push([r.id,'PE '+r.iv+' set, but '+(defIv(r.id)===60?'ADNS / AFC are usually PE 60':'this type is usually PE 90'),fix]);
+    if(parseIso(r.last)&&!r.loc)out.push([r.id,'PE location is empty',fix]);});});
+  P().rows.forEach(function(r,i){var fix='PE.qfix(1,'+i+')';
+    if(parseIso(r.p30)&&r.p30>t)out.push([r.id,'Last PE 30 '+fmt(r.p30)+' is in the future',fix]);
+    if(parseIso(r.p90)&&r.p90>t)out.push([r.id,'Last PE 90 '+fmt(r.p90)+' is in the future',fix]);
+    [['h1','a1',1],['h2','a2',2]].forEach(function(z){var h=hrs(r[z[0]]),a=hrs(r[z[1]]);if(h.n!=null&&a.n!=null&&h.n<a.n)out.push([r.id,'Engine '+z[2]+' today ('+h.n+' h) is lower than at PE 30 ('+a.n+' h)',fix]);});
+    if(!parseIso(r.p30))out.push([r.id,'no Last PE 30 date',fix]);if(!parseIso(r.p90))out.push([r.id,'no Last PE 90 date',fix]);});
+  return out;}
 window.PE={
   /* one unit's PE facts (coach or PGC) — used by search and the coach card */
   info:function(id){var k=fleetKey(id),out=null;
@@ -8452,6 +8525,29 @@ window.PE={
     changed();toast(n+' coach'+(n===1?'':'es')+' added to week '+weekNo(sun)+' — adjust the dates / locations, then 💾 Save',5000);},
   wset:function(i,k,v){var w=W().weeks[curSun()];if(!w||!w.items[i])return;if(v==='__FLEET__'){delete w.items[i][k==='loc'?'locSet':'curSet'];changed();return;}if(k==='loc')w.items[i].locSet=1;if(k==='cur')w.items[i].curSet=1;if(k==='plan')w.items[i].planSet=1;w.items[i][k]=k==='rem'?String(v).toUpperCase():v;
     if(k==='plan')w.items.sort(function(a,b){return a.plan<b.plan?-1:a.plan>b.plan?1:0});changed();},
+  quick:function(pgc){QK={pgc:pgc?1:0,id:'',lvl:'PE 30',d:todayIso(),loc:'',_for:''};qOpen();},
+  qset:function(k,v,typing){if(k==='pgc'){QK={pgc:v?1:0,id:'',lvl:'PE 30',d:QK.d||todayIso(),loc:'',_for:''};qRefresh();return;}QK[k]=v;
+    if(k==='lvl'&&QK.pgc){var f=qFind(QK.id,1);if(f&&!qHome(f.r))QK.loc=(v==='PE 30'?f.r.l30:f.r.l90)||QK.loc;}qRefresh(!!typing);},
+  qchk:function(){var st=qState(),m=document.getElementById('qkMsg');if(m&&!document.getElementById('qkSure'))m.innerHTML=qMsg(st);
+    var sure=document.getElementById('qkSure'),ok=!st.err.length&&(!st.warn.length||(sure&&sure.checked));
+    ['qkGo','qkGo2'].forEach(function(id){var b=document.getElementById(id);if(b){b.disabled=!ok;b.style.opacity=ok?1:.45;}});},
+  qsave:function(more){var st=qState(),sure=document.getElementById('qkSure');if(st.err.length||(st.warn.length&&!(sure&&sure.checked))){PE.qchk();return;}
+    var r=st.r,pgc=QK.pgc,d=QK.d,snap=JSON.stringify(r),ws=sunOf(today()),w=stOf(pgc).weeks[ws],wsnap=w?JSON.stringify(w.items):null,done=false;
+    if(pgc&&QK.lvl==='PE 30'){r.h1=String(document.getElementById('qkH1').value).trim().toUpperCase();r.h2=String(document.getElementById('qkH2').value).trim().toUpperCase();r.hd=todayIso();}
+    if(w&&w.items)w.items.forEach(function(x,i){if(done)return;var same=pgc?(String(x.id).replace(/\D/g,'')===String(r.id).replace(/\D/g,'')&&x.lvl===QK.lvl):keyOf(x.id)===keyOf(r.id);if(same&&!isDone(x,pgc)){markDone(pgc,ws,i,d);done=true;}});
+    if(!done){if(pgc)setPLast(r,QK.lvl,d);else setLast(r,d);}
+    if(pgc){if(QK.lvl==='PE 30')r.l30=QK.loc;else r.l90=QK.loc;}else r.loc=QK.loc;
+    var txt=r.id+(pgc?' '+QK.lvl:'')+' · '+fmt(d)+' · '+QK.loc+' → next '+fmt(st.nx);
+    QLOG.push({pgc:pgc,id:r.id,snap:snap,ws:ws,wsnap:wsnap,txt:txt});
+    changed();toast('✔ '+txt+(done?' · ticked in this week’s plan':'')+' — click 💾 Save to keep it',6000);
+    if(more){QK.id='';QK._for='';qOpen();}else rsdX.close();},
+  qundo:function(){var q=QLOG.pop();if(!q)return;var f=qFind(q.id,q.pgc);if(f){var o=JSON.parse(q.snap);Object.keys(f.r).forEach(function(k){delete f.r[k]});Object.assign(f.r,o);}
+    var w=stOf(q.pgc).weeks[q.ws];if(w&&q.wsnap)w.items=JSON.parse(q.wsnap);changed();toast('↶ Undone: '+q.txt,4000);qOpen();},
+  qfix:function(pgc,a,b){rsdX.close();setTimeout(function(){if(pgc){if(curMode()!=='pgc')PE.mode('pgc');PE.pedit(a);}else{if(curMode()!=='coach')PE.mode('coach');PE.edit(a,b);}},150);},
+  check:function(){if(!window.rsdModal)return;var L=dataIssues();
+    rsdModal('🔍 Check PE data',(L.length?'<div style="font-weight:600;color:var(--xc-mut);margin-bottom:8px">'+L.length+' thing'+(L.length>1?'s':'')+' to check — click ✏️ Fix to open it:</div>'
+      +L.map(function(x){return '<div class="vrow"><span><b>'+esc(x[0])+'</b> — '+esc(x[1])+'</span><button class="xbtn" onclick="'+x[2]+'">✏️ Fix</button></div>'}).join('')
+      :'<div class="qk-ok">✔ All PE dates and numbers look correct.</div>'),'<button class="xbtn p" onclick="rsdX.close()">Close</button>');},
   wdone:function(pgc,i,on){var sun=sunFor(pgc),w=stOf(pgc).weeks[sun],x=w&&w.items[i];if(!x)return;
     if(on){if(markDone(pgc,sun,i))toast('✔ '+x.id+(pgc?' ('+x.lvl+')':'')+' PE done '+fmt(x.doneOn)+' — next PE '+nextTxt(x,pgc)+'. Change the date under the tick if needed · click 💾 Save to keep it',6000);}
     else{unDone(pgc,sun,i);toast(x.id+' set back to not done — click 💾 Save to keep it',4000);}changed();},
@@ -8501,6 +8597,7 @@ window.PE={
   add:function(){ED={gi:null,i:null};form({id:'',last:'-',loc:'',st:'IN OPERATIONS',ry:'',by:'',rem:'',iv:90},true);},
   close:function(){document.getElementById('ovPE').classList.remove('show');ED=null;},
   saveRow:function(){
+    if(ED&&ED.pgc&&[['pgP30','PE 30'],['pgP90','PE 90']].some(function(z){if(v(z[0])&&v(z[0])>isoOf(today())){toast('⛔ Last '+z[1]+' date '+fmt(v(z[0]))+' is in the future — please check the date');return true}})) return;
     if(ED&&ED.pgc){var id=v('pgId').toUpperCase().replace(/^PGC\s*/,'PGC ');if(!/^PGC \d+/.test(id)){toast('Enter the PGC number, e.g. PGC 213');return;}
       var U=function(k){return v(k).toUpperCase()},r={id:id,h1:U('pgH1'),h2:U('pgH2'),a1:U('pgA1'),a2:U('pgA2'),p30:v('pgP30'),l30:U('pgL30'),p90:v('pgP90'),l90:U('pgL90'),
         c1:U('pgC1'),c2:U('pgC2'),b1:v('pgB1'),b2:v('pgB2'),bl:U('pgBL')};
@@ -8508,6 +8605,7 @@ window.PE={
         if(parseIso(o1.p30)&&r.p30>o1.p30)r.h30=pushHist(r.h30||[],o1.p30);if(parseIso(o1.p90)&&r.p90>o1.p90)r.h90=pushHist(r.h90||[],o1.p90);}
       if(ED.i==null)P().rows.push(r);else P().rows[ED.i]=r;PE.close();changed();toast(id+' updated — click 💾 Save to keep it');return;}
     if(!ED)return;var id=v('peId').toUpperCase();if(!id){toast('Enter the coach number');return;}
+    if(v('peLast')&&v('peLast')>isoOf(today())){toast('⛔ Last PE date '+fmt(v('peLast'))+' is in the future — please check the date');return;}
     var D=data(),r={id:id,last:v('peLast')||'-',loc:v('peLoc').toUpperCase(),st:v('peSt'),ry:v('peRy'),by:v('peBy').toUpperCase(),rem:v('peRem').toUpperCase(),iv:+v('peIv')||defIv(id)};
     if(document.getElementById('peHl').checked)r.hl=1;
     var o0=ED.gi==null?null:D.groups[ED.gi].rows[ED.i];if(o0){r.hist=(o0.hist||[]).slice();if(o0.last&&o0.last!=='-'&&parseIso(r.last)&&r.last>o0.last)pushHist(r.hist,o0.last);}
@@ -8932,6 +9030,25 @@ html:not(.theme-light){--xc-card:#2A1B22;--xc-line:#553843;--xc-ink:#F7F3EC;--xc
 #pPE .hrs-bar span{color:var(--xc-mut);font-weight:600}#pPE .hd-ok{color:#1E6B3A}
 .xmodal .vrow input[type=number],.xmodal .vrow input[type=date],.xmodal .pe-bko{padding:7px 9px;border-radius:9px;border:1px solid var(--xc-line);font-weight:700;background:#fff;color:#3B2530}
 .xmodal .vrow input[type=number]{width:90px}.xmodal .pe-bko{width:100%;box-sizing:border-box}
+/* ➕ Record PE form */
+.xmodal .qk-tabs{display:flex;gap:6px;margin-bottom:10px}.xmodal .qk-tabs button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--xc-line);background:var(--xc-soft);color:var(--xc-ink);font-weight:800;cursor:pointer}
+.xmodal .qk-tabs button.on{background:var(--xc-acc);border-color:var(--xc-acc);color:#fff}
+.xmodal .qk-ex{background:var(--xc-soft);border:1px dashed var(--xc-gold);border-radius:10px;padding:8px 10px;font-size:.82rem;font-weight:600;color:var(--xc-ink);margin-bottom:6px}
+.xmodal .qk-l{display:block;margin:12px 0 6px;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--xc-mut)}
+.xmodal .qk-in{padding:10px 12px;border-radius:10px;border:1px solid var(--xc-line);font-weight:800;font-size:1rem;background:#fff;color:#3B2530;box-sizing:border-box}
+.xmodal #qkId{width:100%;font-size:1.1rem}.xmodal .qk-date{width:auto;font-size:.9rem;padding:8px 10px}
+.xmodal .qk-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.xmodal .qk-b{padding:9px 12px;border-radius:10px;border:1px solid var(--xc-line);background:var(--xc-soft);color:var(--xc-ink);font-weight:800;font-size:.86rem;cursor:pointer}
+.xmodal .qk-b.on{background:var(--xc-acc);border-color:var(--xc-acc);color:#fff}
+.xmodal .qk-or{font-weight:700;font-size:.8rem;color:var(--xc-mut);margin-left:4px}
+.xmodal .qk-h{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.8rem;color:var(--xc-mut)}.xmodal .qk-h input{width:150px}
+.xmodal .qk-card{margin-top:8px;display:flex;flex-direction:column;gap:3px;background:var(--xc-soft);border-left:4px solid var(--xc-acc);border-radius:8px;padding:8px 12px;font-size:.84rem;font-weight:600}
+.xmodal .qk-card b{font-size:1rem;color:var(--xc-acc)}
+.xmodal .qk-err{margin:14px 0 0;padding:10px 12px 10px 28px;border-radius:10px;background:rgba(179,38,30,.08);border:1px solid rgba(179,38,30,.35);color:var(--xc-bad);font-weight:700;font-size:.86rem}
+.xmodal .qk-ok{margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(30,107,58,.10);border:1px solid rgba(30,107,58,.4);color:var(--xc-ink);font-weight:600;font-size:.92rem;line-height:1.5}
+.xmodal .qk-warn{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:9px 12px;border-radius:10px;background:rgba(154,97,0,.10);border:1px solid rgba(154,97,0,.4);color:var(--xc-warn);font-weight:700;font-size:.84rem;cursor:pointer}
+.xmodal .qk-warn input{width:18px;height:18px;margin-top:1px}
+#pPE .qk-big{font-size:.95rem!important;padding:9px 16px!important}
 @media print{#pPE .wk-sum,#pPE .wk-warn,#pPE .pe-qd,#pPE .hrs-bar{display:none!important}}
 @media print{.mnav,.xsearch,.xov{display:none!important}}
 </style>
@@ -8987,6 +9104,7 @@ window.rsdX={close:closeModal,
   chk:function(id,on){var s=chkState();s[id]=!!on;lsSet('rsd_chk_'+isoToday(),s);todayRender();},
   chkGo:function(i){CHK[i].fn();},
   open:todayOpen,
+  peRec:function(){if(window.PE&&PE.quick)PE.quick(0)},
   peNext:function(){tabClick('tabPE');setTimeout(function(){try{PE.wk(0);PE.wk(1);scrollToWk()}catch(e){}},250)},
   profile:function(id){profile(id)},
   history:function(){historyOpen()},
@@ -9022,7 +9140,7 @@ function todayRender(){var el=$('pToday');if(!el||el.style.display==='none')retu
      +'<div class="td-row"><span>PGC overdue (PE 30 / PE 90)</span><b class="'+((g.o30||g.o90)?'bad':'ok')+'">'+(g.o30||0)+' / '+(g.o90||0)+'</b></div>'
      +'<div class="td-row"><span>Planned this week / next (coach)</span><b>'+(wi.coachThis||0)+' / '+(wi.coachNext||0)+'</b></div>'
      +(now.getDay()>=4&&!wi.coachNext?'<div class="td-row"><span class="warn">⚠ Next week’s PE plan is not done yet</span></div><button class="td-btn p" onclick="rsdX.peNext()">📅 Plan next week</button>':'')
-     +'<button class="td-btn p" onclick="rsdX.chkGo(5)">Open PE Schedule</button></div>';
+     +'<button class="td-btn p" onclick="rsdX.peRec()">➕ Record PE</button><button class="td-btn" onclick="rsdX.chkGo(5)">Open PE Schedule</button></div>';
   /* daily */
   h1+='<div class="td-card"><h3>📋 Daily Status</h3>'
      +'<div class="td-row"><span>Today’s entry</span><b class="'+(D.has?'ok':'warn')+'">'+(D.has?'Started':'Not yet')+'</b></div>'
