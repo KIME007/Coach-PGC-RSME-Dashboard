@@ -9109,7 +9109,7 @@ table.mpg{border-collapse:separate;border-spacing:0;font-size:.66rem;color:#1b1b
 table.mpg th,table.mpg td{border-right:1px solid #c8c8c8;border-bottom:1px solid #c8c8c8;padding:1px 3px;text-align:center;white-space:nowrap;background:#fff;min-width:38px;height:20px;box-sizing:border-box}
 table.mpg thead th{position:sticky;z-index:3;font-weight:800;background:#f2f2f2}
 table.mpg thead .r1{top:0;height:22px}table.mpg thead .r2{top:22px;height:20px}table.mpg thead .r3{top:42px;height:18px}table.mpg thead .r4{top:60px;height:26px}
-table.mpg thead th[rowspan="4"]{height:86px}
+table.mpg thead th[rowspan="4"]{height:86px}table.mpg thead th[rowspan="3"]{height:60px}
 table.mpg .sl{position:sticky;z-index:2}
 table.mpg thead .sl{z-index:5}
 table.mpg .s0{left:0;min-width:78px;max-width:78px}table.mpg .s1{left:78px;min-width:64px;max-width:64px;border-right:2px solid #8a8a8a}
@@ -9409,15 +9409,14 @@ function planHtml(kd,P){var Y=P.year,W=weeksOf(Y),PK=P[kd],lv=lvKeys(kd),units=P
   var by={};PK.pe.forEach(function(p,i){if(!lvOk(kd,p))return;(by[p.k+'|'+p.w]=by[p.k+'|'+p.w]||[]).push(i)});
   var wks=W.filter(function(w){return V.mo===''||w.m===+V.mo});
   var sh=kd==='coach'?['PE 90','PE 60']:['PE 30','PE 90'],shL=kd==='coach'?[90,60]:[30,90];
-  h+='<div class="mp-wrap"><table class="mpg"><thead><tr><th class="sl s0 r1" rowspan="4">MONTH</th><th class="sl s1 r1">WEEK</th>';
+  h+='<div class="mp-wrap"><table class="mpg"><thead><tr><th class="sl s0 r1" rowspan="3">MONTH</th><th class="sl s1 r1">WEEK</th>';
   var groups=[];units.forEach(function(u){var g=kd==='coach'?u.type:u.type;if(groups.length&&groups[groups.length-1].t===g)groups[groups.length-1].n++;else groups.push({t:g,n:1})});
   groups.forEach(function(g){var c=TYC[g.t]||TYC.SPECIAL;h+='<th class="r1 gh" colspan="'+g.n+'" style="background:'+c[0]+';color:'+c[1]+'">'+esc(g.t==='SPECIAL'?'SPECIAL COACHES':g.t)+'</th>'});
-  h+=sh.map(function(x){return '<th class="r1 sm" rowspan="4">'+x+'</th>'}).join('')+'<th class="r1 sm" rowspan="4">SUM<br>WEEKLY</th><th class="r1 sm" rowspan="4">SUM<br>MONTHLY</th></tr>';
-  h+='<tr><th class="sl s1 r2">UNIT</th>'+units.map(function(u){return '<th class="r2 un" title="'+esc(u.id)+'">'+esc(kd==='coach'&&/^\D+\s\d{4}$/.test(u.id)?u.id.replace(/^\D+\s/,''):u.id.replace(/^PGC\s*/i,''))+'</th>'}).join('')+'</tr>';
+  h+=sh.map(function(x){return '<th class="r1 sm" rowspan="3">'+x+'</th>'}).join('')+'<th class="r1 sm" rowspan="3">SUM<br>WEEKLY</th><th class="r1 sm" rowspan="3">SUM<br>MONTHLY</th></tr>';
+  h+='<tr><th class="sl s1 r2">UNIT</th>'+units.map(function(u){return '<th class="r2 un" title="'+esc(u.id+' · last PE: '+(kd==='coach'?(u.last?fmt(u.last)+' ('+u.src+')':'no date'):'PE 30 '+(u.l30?fmt(u.l30):'no date')+' · PE 90 '+(u.l90?fmt(u.l90):'no date')))+'">'+esc(kd==='coach'&&/^\D+\s\d{4}$/.test(u.id)?u.id.replace(/^\D+\s/,''):u.id.replace(/^PGC\s*/i,''))+'</th>'}).join('')+'</tr>';
   h+='<tr><th class="sl s1 r3">STATUS</th>'+units.map(function(u){var t=u.inc?'AV':(u.st&&!/^AV/.test(u.st)?stCode(u.st):'OFF'),pg=kd==='pgc';
-    return '<th class="r3 '+(u.inc?'av':'stp')+'"'+(ro()?'':' onclick="MP.'+(pg?'pst':'tog')+'(\''+esc(u.k)+'\')"')+' title="'+esc(u.id+' — '+(u.inc?'planned':'not planned')+(u.st?' · status '+stName(u.st):'')+(ro()?'':pg?' · click to change status':' · click to '+(u.inc?'leave out':'include')))+'">'+esc(t)+'</th>'}).join('')+'</tr>';
-  h+='<tr><th class="sl s1 r4">LAST PE</th>'+units.map(function(u){var l=kd==='coach'?u.last:u.l30,t=kd==='coach'?(u.last?fmt(u.last)+' · '+u.src:'no date'):('PE 30: '+(u.l30?fmt(u.l30)+' · '+u.s30:'no date')+'\nPE 90: '+(u.l90?fmt(u.l90)+' · '+u.s90:'no date')+(u.g30!==30?'\nPE 30 every '+u.g30+' days (2026 average)':''));
-    return '<th class="r4 lp" title="'+esc(t)+'">'+(kd==='coach'?fmtS(u.last):fmtS(u.l30)+(u.l90?'<br>'+fmtS(u.l90):''))+'</th>'}).join('')+'</tr></thead><tbody>';
+    return '<th class="r3 '+(u.inc?'av':'stp')+'"'+(ro()?'':' onclick="MP.'+(pg?'pst':'tog')+'(\''+esc(u.k)+'\')"')+' title="'+esc(u.id+' — '+(u.inc?'planned':'not planned')+(u.st?' · status '+stName(u.st):'')+(ro()?'':pg?' · click to change status':' · click to '+(u.inc?'leave out':'include')))+'">'+esc(t)+'</th>'}).join('')+'</tr></thead><tbody>';
+
   var tot={},ut={},mt={};
   wks.forEach(function(w){var c={};units.forEach(function(u){(by[u.k+'|'+w.n]||[]).forEach(function(i){addCount(kd,c,PK.pe[i])})});var s=0;shL.forEach(function(l){s+=c[l]||0});mt[w.m]=(mt[w.m]||0)+s;w._c=c;w._s=s});
   var prevM=-1;
@@ -9625,8 +9624,7 @@ function exportXlsx(){if(typeof XLSX==='undefined'){say('Excel tool not loaded')
   ['coach','pgc'].forEach(function(kd){var PK=P[kd];if(!PK)return;var units=PK.units,shL=kd==='coach'?[90,60]:[30,90],N=2+units.length,by={};
     PK.pe.forEach(function(p){(by[p.k+'|'+p.w]=by[p.k+'|'+p.w]||[]).push(p)});
     var a=[[(kd==='coach'?'COACHES':'PGC')+' MASTERPLAN FOR YEAR '+Y],[],['MONTH','WEEK'].concat(units.map(function(u){return u.type==='SPECIAL'?'SPECIAL COACHES':u.type})).concat(shL.map(function(l){return 'PE '+l})).concat(['SUM WEEKLY','SUM MONTHLY']),
-      ['','UNIT'].concat(units.map(function(u){return u.id})),['','STATUS'].concat(units.map(function(u){return u.inc?'AV':(u.st&&!/^AV/.test(u.st)?stCode(u.st):'STP')})),
-      ['','LAST PE'].concat(units.map(function(u){return kd==='coach'?fmt(u.last):'PE30 '+fmt(u.l30)+' / PE90 '+fmt(u.l90)}))],merges=[],mt={};
+      ['','UNIT'].concat(units.map(function(u){return u.id})),['','STATUS'].concat(units.map(function(u){return u.inc?'AV':(u.st&&!/^AV/.test(u.st)?stCode(u.st):'STP')}))],merges=[],mt={};
     W.forEach(function(w){var s=0;units.forEach(function(u){(by[u.k+'|'+w.n]||[]).forEach(function(p){var o={};addCount(kd,o,p);shL.forEach(function(l){s+=o[l]||0})})});mt[w.m]=(mt[w.m]||0)+s});
     var prev=-1,mStart=0,tot={},ut=units.map(function(){return 0});
     W.forEach(function(w){var first=w.m!==prev,c={},row=[first?MONF[w.m]:'',w.n];
@@ -9637,7 +9635,7 @@ function exportXlsx(){if(typeof XLSX==='undefined'){say('Excel tool not loaded')
     var gt=0;shL.forEach(function(l){gt+=tot[l]||0});a.push(['TOTAL '+Y,''].concat(ut.map(function(n){return n||''})).concat(shL.map(function(l){return tot[l]||0})).concat([gt,gt]));
     var gs=2;for(var i=1;i<=units.length;i++){if(i===units.length||units[i].type!==units[gs-2].type){if(2+i-1>gs)merges.push({s:{r:2,c:gs},e:{r:2,c:2+i-1}});gs=2+i}}
     var ws=XLSX.utils.aoa_to_sheet(a);ws['!merges']=merges;ws['!cols']=[{wch:11},{wch:9}].concat(units.map(function(){return {wch:kd==='coach'?9:10}})).concat([{wch:7},{wch:7},{wch:9},{wch:10}]);
-    ws['!freeze']={xSplit:2,ySplit:6};XLSX.utils.book_append_sheet(wb,ws,(kd==='coach'?'MASTERPLAN COACH ':'MASTERPLAN PGC ')+Y);});
+    ws['!freeze']={xSplit:2,ySplit:5};XLSX.utils.book_append_sheet(wb,ws,(kd==='coach'?'MASTERPLAN COACH ':'MASTERPLAN PGC ')+Y);});
   var s=[['PE MASTERPLAN '+Y+' — SUMMARY'],['Made '+fmt(String(P.at||'').slice(0,10))+' from PE Schedule last PE dates'+(t.actual&&t.actual.coach?' and '+t.actual.coach.file:'')+(t.actual&&t.actual.pgc?' / '+t.actual.pgc.file:'')],[]];
   ['coach','pgc'].forEach(function(kd){if(!P[kd])return;var lv=lvKeys(kd),am=actMonthly(kd),pm=planMonthly(kd,P);
     s.push([kd==='coach'?'COACH':'PGC'],['Month'].concat(lv.map(function(l){return (Y-1)+' actual PE '+l})).concat([(Y-1)+' actual total']).concat(lv.map(function(l){return Y+' plan PE '+l})).concat([Y+' plan total']));
