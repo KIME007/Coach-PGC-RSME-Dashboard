@@ -9139,6 +9139,13 @@ table.mpg td.nt{font-size:.5rem;color:#7a5a00;font-style:italic;max-width:70px;o
 table.mpg tr.act td{height:15px;padding:0 2px;font-size:.55rem;line-height:1.1}table.mpg tr.act.a0 td{border-top:1px solid #b9a24a}table.mpg tr.act td.ad{font-weight:600;color:#333;background:#FFF4CC;cursor:pointer}table.mpg tr.act td.ae{cursor:pointer}table.mpg tr.act td.ae:hover,table.mpg tr.act td.ad:hover{background:#ffe58a}
 table.mpg tr.act td.man{box-shadow:inset 0 0 0 2px #2f7fe0}
 #mpOv .mp-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}#mpOv .mp-form label{display:flex;flex-direction:column;font-size:.8rem;font-weight:700;gap:4px}#mpOv .mp-form input,#mpOv .mp-form select{font-size:1rem;padding:8px;border:1px solid #c9b9a0;border-radius:8px}
+table.mpt .t0{left:0;min-width:58px;max-width:58px;font-size:.6rem;vertical-align:middle}table.mpt .t1{left:58px;min-width:62px;max-width:62px;background:#fff;font-weight:800}table.mpt .t2{left:120px;min-width:56px;max-width:56px;border-right:2px solid #8a8a8a}
+table.mpt thead .t0,table.mpt thead .t1,table.mpt thead .t2{background:#3b3b8f;color:#fff;height:42px}table.mpt thead th.r2{top:22px}
+table.mpt .mh{background:#CCFFFF;font-size:.66rem;letter-spacing:.04em}table.mpt th.wn{font-size:.62rem}
+table.mpt .mf{border-left:2px solid #555}table.mpt tr.tf td{border-top:2px solid #555}
+table.mpt tr.sr td{background:#EBF1DE}table.mpt tr.sr0 td{border-top:3px solid #555}table.mpt .srl{text-align:right;font-weight:800;background:#d8e4bc!important;max-width:none}
+table.mpt td.ac0{background:#FFF4CC}table.mpt td.ac{line-height:1.05}table.mpt thead th.y0a{font-size:.5rem;line-height:1.05}
+#pMP .mp-rot{margin-left:auto}
 table.mpg td.late{outline:2px solid #d00;outline-offset:-2px}
 table.mpg td.od::after{content:" !";color:#b00000;font-weight:900}
 table.mpg td.es{font-style:italic}
@@ -9181,7 +9188,7 @@ var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'
 var MONF=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 var TYPES=['AFC','ADNS','ADNF','ABC','ASC','SPECIAL'];
 var TYC={AFC:['#2ecc40','#0b1a0d'],ADNS:['#2f7fe0','#fff'],ADNF:['#9437ff','#fff'],ABC:['#ffd60a','#1a1a1a'],ASC:['#e5383b','#fff'],SPECIAL:['#ff9300','#1a1a1a'],UMW:['#7a3e9d','#fff'],INKA:['#0e8a7d','#fff'],PGC:['#7a3e9d','#fff']};
-var V={tab:'plan',ty:'',lv:'',mo:'',q:'',hide:false};
+var V={tab:'plan',ty:'',lv:'',mo:'',q:'',hide:false,rot:(function(){try{return localStorage.getItem('mpRot')!=='0'}catch(e){return true}})()};
 function $(i){return document.getElementById(i)}
 function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function p2(n){return String(n).padStart(2,'0')}
@@ -9403,12 +9410,13 @@ function planHtml(kd,P){var Y=P.year,W=weeksOf(Y),PK=P[kd],lv=lvKeys(kd),units=P
     +'<select onchange="MP.f(\'lv\',this.value)"><option value="">All PE</option>'+lv.map(function(l){return '<option value="'+l+'"'+(String(V.lv)===String(l)?' selected':'')+'>PE '+l+'</option>'}).join('')+'</select>'
     +'<select onchange="MP.f(\'mo\',this.value)"><option value="">All months</option>'+MONF.map(function(m,i){return '<option value="'+i+'"'+(V.mo===String(i)?' selected':'')+'>'+m.charAt(0)+m.slice(1).toLowerCase()+'</option>'}).join('')+'</select>'
     +'<input type="search" id="mpQ" placeholder="🔎 Unit…" value="'+esc(V.q)+'" oninput="MP.f(\'q\',this.value)">'
-    +'<label class="mp-chk"><input type="checkbox"'+(V.hide?' checked':'')+' onchange="MP.f(\'hide\',this.checked)"> Hide units not planned</label></div>';
+    +'<label class="mp-chk"><input type="checkbox"'+(V.hide?' checked':'')+' onchange="MP.f(\'hide\',this.checked)"> Hide units not planned</label>'+rotBtn()+'</div>';
   h+='<div class="mp-legend">'+(kd==='coach'?'<span class="c60">PE60</span> 60 days <span class="c90">PE90</span> 90 days':'<span class="p30">PE30</span> 30 days <span class="p90">PE90</span> 90 days <span class="pc">PE90+30</span> both in one visit')
     +' · <span class="lg-od">!</span> overdue before '+Y+' · <span class="lg-late">&nbsp;</span> gap longer than interval · ⛔ low-capacity week'+(ro()?'':' · <b>click a cell</b> to move / add / remove · click a week no. to mark it low-capacity · '+(kd==='pgc'?'click the status box to change AV / RB / STP / US':'click AV/STP to include / leave out'))+'<br>Status: <b>AV</b> available (PE planned) · <b>RB</b> refurbishment · <b>STP</b> stop · <b>US</b> unserviceable — RB / STP / US are not planned</div>';
   var by={};PK.pe.forEach(function(p,i){if(!lvOk(kd,p))return;(by[p.k+'|'+p.w]=by[p.k+'|'+p.w]||[]).push(i)});
   var wks=W.filter(function(w){return V.mo===''||w.m===+V.mo});
   var sh=kd==='coach'?['PE 90','PE 60']:['PE 30','PE 90'],shL=kd==='coach'?[90,60]:[30,90];
+  if(V.rot)return h+planGridT(kd,PK,units,wks,by,late,busy,shL,Y);
   h+='<div class="mp-wrap"><table class="mpg"><thead><tr><th class="sl s0 r1" rowspan="3">MONTH</th><th class="sl s1 r1">WEEK</th>';
   var groups=[];units.forEach(function(u){var g=kd==='coach'?u.type:u.type;if(groups.length&&groups[groups.length-1].t===g)groups[groups.length-1].n++;else groups.push({t:g,n:1})});
   groups.forEach(function(g){var c=TYC[g.t]||TYC.SPECIAL;h+='<th class="r1 gh" colspan="'+g.n+'" style="background:'+c[0]+';color:'+c[1]+'">'+esc(g.t==='SPECIAL'?'SPECIAL COACHES':g.t)+'</th>'});
@@ -9487,10 +9495,11 @@ function y0Html(kd){var t=T(),A=t.actual&&t.actual[kd],y0=planYear()-1,lv=kd==='
   h+='<div class="mp-bar">'+(kd==='coach'?'<select onchange="MP.f(\'ty\',this.value)"><option value="">All types</option>'+TYPES.filter(function(x){return A.units.some(function(u){return u.type===x})}).map(function(x){return '<option'+(V.ty===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select>':'')
     +'<select onchange="MP.f(\'lv\',this.value)"><option value="">All PE</option>'+lv.map(function(l){return '<option value="'+l+'"'+(String(V.lv)===String(l)?' selected':'')+'>PE '+l+'</option>'}).join('')+'</select>'
     +'<select onchange="MP.f(\'mo\',this.value)"><option value="">All months</option>'+MONF.map(function(m,i){return '<option value="'+i+'"'+(V.mo===String(i)?' selected':'')+'>'+m.charAt(0)+m.slice(1).toLowerCase()+'</option>'}).join('')+'</select>'
-    +'<input type="search" id="mpQ" placeholder="🔎 Unit…" value="'+esc(V.q)+'" oninput="MP.f(\'q\',this.value)"></div>';
+    +'<input type="search" id="mpQ" placeholder="🔎 Unit…" value="'+esc(V.q)+'" oninput="MP.f(\'q\',this.value)">'+rotBtn()+'</div>';
   h+='<div class="mp-legend">'+(kd==='coach'?'<span class="c60">PE60</span> 60 days <span class="c90">PE90</span> 90 days':'<span class="p30">PE30</span> 30 days <span class="p90">PE90</span> 90 days')
-    +' · <span class="lg-nt">note</span> remark in the sheet · ACTUAL rows: PE / date / depot / PWO as in the sheet'+(ro()?'':' — <b>click an ACTUAL cell</b> to fill in or change')+'<br>Status: <b>AV</b> available · <b>RB</b> refurbishment / overhaul · <b>STP</b> stop · <b>US</b> unserviceable</div>';
+    +' · <span class="lg-nt">note</span> remark in the sheet · '+(V.rot?'ACTUAL column: PE done + date (hover for depot / PWO)':'ACTUAL rows: PE / date / depot / PWO as in the sheet')+''+(ro()?'':' — <b>click an ACTUAL cell</b> to fill in or change')+'<br>Status: <b>AV</b> available · <b>RB</b> refurbishment / overhaul · <b>STP</b> stop · <b>US</b> unserviceable</div>';
   var cls=function(l){return kd==='coach'?(l===60?'c60':'c90'):(l===90?'p90':'p30')};
+  if(V.rot)return h+y0GridT(kd,A,units,lv,lok,pl,ac,nt,last,cls);
   var groups=[];units.forEach(function(u){if(groups.length&&groups[groups.length-1].t===u.type)groups[groups.length-1].n++;else groups.push({t:u.type,n:1})});
   h+='<div class="mp-wrap"><table class="mpg y0"><thead><tr><th class="sl s0 r1" rowspan="3">MONTH</th><th class="sl s1 r1">WEEK</th>';
   groups.forEach(function(x){var c=TYC[x.t]||TYC.SPECIAL;h+='<th class="r1 gh" colspan="'+x.n+'" style="background:'+c[0]+';color:'+c[1]+'">'+esc(x.t==='SPECIAL'?'SPECIAL COACHES':x.t)+'</th>'});
@@ -9531,6 +9540,74 @@ function y0Html(kd){var t=T(),A=t.actual&&t.actual[kd],y0=planYear()-1,lv=kd==='
     +lv.map(function(l){return '<td class="ft">'+(tP[l]||0)+'/'+(tD[l]||0)+'</td>'}).join('')+'<td class="ft">'+gp+'/'+gd+'</td><td class="ft">'+gp+' · '+gd+'</td></tr></tfoot></table></div>';
   if(!units.length)h+='<p class="mp-note">No units match the filters.</p>';
   return h}
+/* ---------- swapped layout: units down the side, months / weeks across the top ---------- */
+function rotBtn(){return '<button class="xbtn mp-rot" onclick="MP.rot()" title="Swap rows and columns">⇄ '+(V.rot?'Months down the side':'Units down the side')+'</button>'}
+function shortId(kd,u){return kd==='coach'&&/^\D+\s\d{4}/.test(u.id)?u.id.replace(/^\D+\s/,''):u.id.replace(/^PGC\s*/i,'')}
+function typeCell(units,ui,u){if(ui>0&&units[ui-1].type===u.type)return '';var n=0;for(var j=ui;j<units.length&&units[j].type===u.type;j++)n++;var c=TYC[u.type]||TYC.SPECIAL;
+  return '<td class="sl t0 gh" rowspan="'+n+'" style="background:'+c[0]+';color:'+c[1]+'">'+esc(u.type==='SPECIAL'?'SPECIAL':u.type)+'</td>'}
+function monthsOf(cols){var ms=[];cols.forEach(function(c){if(ms.length&&ms[ms.length-1].m===c.m)ms[ms.length-1].n++;else ms.push({m:c.m,n:1})});return ms}
+function planGridT(kd,PK,units,wks,by,late,busy,shL,Y){
+  var ms=monthsOf(wks),mf=function(i){return i===0||wks[i-1].m!==wks[i].m?' mf':''};
+  var h='<div class="mp-wrap"><table class="mpg mpt"><thead><tr><th class="sl t0 r1" rowspan="2">TYPE</th><th class="sl t1 r1" rowspan="2">UNIT</th><th class="sl t2 r1" rowspan="2">STATUS</th>';
+  ms.forEach(function(x){h+='<th class="r1 mh mf" colspan="'+x.n+'">'+MONF[x.m]+'</th>'});
+  h+='<th class="r1 sm" rowspan="2">TOTAL</th></tr><tr>';
+  wks.forEach(function(w,i){h+='<th class="r2 wn'+(busy[w.n]?' busy':'')+mf(i)+'"'+(ro()?'':' onclick="MP.busy('+w.n+')"')+' title="Week '+w.n+' · '+fmtS(w.from)+' – '+fmtS(w.to)+(busy[w.n]?' — low-capacity week':'')+(ro()?'':' · click to '+(busy[w.n]?'clear':'mark as low-capacity (festive / shutdown)'))+'">'+(busy[w.n]?'⛔':'')+w.n+'</th>'});
+  h+='</tr></thead><tbody>';
+  var wc={},tot={},gt=0;
+  units.forEach(function(u,ui){var n=0,pg=kd==='pgc',st=u.inc?'AV':(u.st&&!/^AV/.test(u.st)?stCode(u.st):'OFF');
+    h+='<tr class="'+(ui===0||units[ui-1].type!==u.type?'tf':'')+'">'+typeCell(units,ui,u)
+      +'<td class="sl t1 un" title="'+esc(u.id+' · last PE: '+(kd==='coach'?(u.last?fmt(u.last)+' ('+u.src+')':'no date'):'PE 30 '+(u.l30?fmt(u.l30):'no date')+' · PE 90 '+(u.l90?fmt(u.l90):'no date')))+'">'+esc(shortId(kd,u))+'</td>'
+      +'<td class="sl t2 '+(u.inc?'av':'stp')+'"'+(ro()?'':' onclick="MP.'+(pg?'pst':'tog')+'(\''+esc(u.k)+'\')"')+' title="'+esc(u.id+' — '+(u.inc?'planned':'not planned')+(u.st?' · status '+stName(u.st):'')+(ro()?'':pg?' · click to change status':' · click to '+(u.inc?'leave out':'include')))+'">'+esc(st)+'</td>';
+    wks.forEach(function(w,i){var ix=by[u.k+'|'+w.n]||[];
+      if(!ix.length){h+='<td class="e'+(u.inc?'':' off')+mf(i)+'"'+(ro()||!u.inc?'':' onclick="MP.cell(\''+esc(u.k)+'\','+w.n+')"')+'></td>';return}
+      var p=PK.pe[ix[0]],lt=ix.some(function(j){return late[j]});n+=ix.length;
+      ix.forEach(function(j){var o={};addCount(kd,o,PK.pe[j]);wc[w.n]=wc[w.n]||{};shL.forEach(function(l){wc[w.n][l]=(wc[w.n][l]||0)+(o[l]||0)})});
+      var tip=u.id+' · week '+w.n+' · '+ix.map(function(j){var q=PK.pe[j];return cellTxt(kd,q)+' '+fmt(q.d)+(q.od?' (overdue — was due '+fmt(q.du)+')':'')+(q.es?' (no last PE date — estimated)':'')+(late[j]?' ⚠ gap '+late[j]+' days':'')}).join(' · ');
+      h+='<td class="pe '+cellCls(kd,p)+(lt?' late':'')+(p.od?' od':'')+(p.es?' es':'')+mf(i)+'"'+(ro()?'':' onclick="MP.cell(\''+esc(u.k)+'\','+w.n+')"')+' title="'+esc(tip)+'">'+ix.map(function(j){return cellTxt(kd,PK.pe[j])}).join('+')+'</td>';});
+    h+='<td class="sm b">'+(n||'')+'</td></tr>';});
+  /* totals at the bottom, like the summary columns of the Excel */
+  var mt={};
+  shL.forEach(function(l){var s=0;h+='<tr class="sr'+(l===shL[0]?' sr0':'')+'"><td class="sl t0 srl" colspan="3">PE '+l+'</td>';wks.forEach(function(w,i){var v=(wc[w.n]&&wc[w.n][l])||0;s+=v;mt[w.m]=(mt[w.m]||0)+v;h+='<td class="sm'+mf(i)+'">'+v+'</td>'});tot[l]=s;gt+=s;h+='<td class="sm b">'+s+'</td></tr>'});
+  h+='<tr class="sr"><td class="sl t0 srl" colspan="3">SUM WEEKLY</td>';wks.forEach(function(w,i){var v=0;shL.forEach(function(l){v+=(wc[w.n]&&wc[w.n][l])||0});h+='<td class="sm b'+mf(i)+'">'+v+'</td>'});h+='<td class="sm b">'+gt+'</td></tr>';
+  h+='<tr class="sr"><td class="sl t0 srl" colspan="3">SUM MONTHLY</td>';ms.forEach(function(x){h+='<td class="sm b mo2 mf" colspan="'+x.n+'">'+(mt[x.m]||0)+'</td>'});h+='<td class="sm b">'+gt+'</td></tr>';
+  h+='</tbody></table></div>';
+  if(!units.length)h+='<p class="mp-note">No units match the filters.</p>';
+  return h}
+function y0GridT(kd,A,units,lv,lok,pl,ac,nt,last,cls){
+  var AR=(kd==='coach'?[{lv:0,lab:'ACTUAL'}]:[{lv:30,lab:'ACT PE30'},{lv:90,lab:'ACT PE90'}]).filter(function(R){return !R.lv||lok(R.lv)});
+  var cols=[];for(var m=1;m<=12;m++){if(V.mo!==''&&+V.mo!==m-1)continue;var wk=A.weeks.filter(function(w){return w.m===m});if(!wk.length)continue;
+    wk.forEach(function(w){cols.push({m:m,w:w.w})});AR.forEach(function(R){cols.push({m:m,act:1,lv:R.lv,lab:R.lab})})}
+  var ms=monthsOf(cols),mf=function(i){return i===0||cols[i-1].m!==cols[i].m?' mf':''};
+  var h='<div class="mp-wrap"><table class="mpg mpt y0"><thead><tr><th class="sl t0 r1" rowspan="2">TYPE</th><th class="sl t1 r1" rowspan="2">UNIT</th><th class="sl t2 r1" rowspan="2">STATUS</th>';
+  ms.forEach(function(x){h+='<th class="r1 mh mf" colspan="'+x.n+'">'+MONF[x.m-1]+'</th>'});
+  h+='<th class="r1 sm" rowspan="2">PLAN /<br>DONE</th></tr><tr>';
+  cols.forEach(function(c,i){h+=c.act?'<th class="r2 y0a'+mf(i)+'">'+c.lab.replace(' ','<br>')+'</th>':'<th class="r2 wn y0w'+mf(i)+'">'+c.w+'</th>'});
+  h+='</tr></thead><tbody>';
+  var cc=cols.map(function(){return {}});
+  units.forEach(function(u,ui){var np=0,nd=0,sc=u.st?stCode(u.st):'–';
+    h+='<tr class="'+(ui===0||units[ui-1].type!==u.type?'tf':'')+'">'+typeCell(units,ui,u)+'<td class="sl t1 un" title="'+esc(u.id)+'">'+esc(shortId(kd,u))+'</td>'
+      +'<td class="sl t2 '+(sc==='AV'?'av':sc==='–'?'':'stp')+' y0st" title="'+esc(u.id+' · '+(u.st?stName(u.st)+' (sheet: '+u.st+')':'no status in the sheet'))+'">'+esc(sc)+'</td>';
+    cols.forEach(function(c,i){var ck;
+      if(!c.act){var qs=pl[u.k+'|'+c.w]||[],pe=qs.filter(function(q){var l=planLv(q.t);return l&&lok(l)}),no=qs.filter(function(q){return !planLv(q.t)});
+        pe.forEach(function(q){var l=planLv(q.t);cc[i][l]=(cc[i][l]||0)+1;np++});
+        if(pe.length)h+='<td class="pe '+cls(planLv(pe[0].t))+mf(i)+'" title="'+esc(u.id+' · week '+c.w+' · planned '+pe.map(function(q){return q.t}).join(', ')+(no.length?' · '+no.map(function(q){return q.t}).join(' · '):''))+'">'+pe.map(function(q){return 'PE'+planLv(q.t)}).join('+')+'</td>';
+        else if(no.length&&!V.lv)h+='<td class="nt'+mf(i)+'" title="'+esc(u.id+' · week '+c.w+' · '+no.map(function(q){return q.t}).join(' · '))+'">'+esc(no[0].t)+'</td>';else h+='<td class="'+mf(i)+'"></td>';return}
+      var as=(ac[u.k+'|'+c.m]||[]).filter(function(q){return c.lv?q.lv===c.lv:lok(q.lv)}),no2=(nt[u.k+'|'+c.m]||[]).filter(function(q){return c.lv?(!q.lv||q.lv===c.lv):true});
+      as.forEach(function(q){cc[i][q.lv]=(cc[i][q.lv]||0)+1;nd++});ck=ro()?'':' onclick="MP.act(\''+esc(u.k)+'\','+c.m+','+c.lv+')"';
+      var tip=esc(u.id+' · '+MONF[c.m-1]+' actual'+(as.length?' · '+as.map(function(q){return 'PE '+q.lv+' '+(q.d?fmt(q.d):'(date unclear)')+(q.lr||q.loc?' · '+(q.lr||q.loc):'')+(q.pwo?' · '+q.pwo:'')}).join(' | '):'')+(no2.length?' · '+no2.map(function(q){return q.t}).join(' · '):'')+(ro()?'':' · click to fill in / change'));
+      if(as.length)h+='<td class="pe ac '+cls(as[0].lv)+(as.some(function(q){return q.man})?' man':'')+mf(i)+'"'+ck+' title="'+tip+'">'+as.map(function(q){return 'PE'+q.lv+'<br><small>'+(q.d?dmy(q.d).replace(/\/\d{4}$/,''):'?')+'</small>'}).join('<br>')+'</td>';
+      else if(no2.length)h+='<td class="nt ac0'+mf(i)+'"'+ck+' title="'+tip+'">'+esc(no2[0].t)+'</td>';
+      else h+='<td class="ae ac0'+mf(i)+'"'+ck+(ro()?'':' title="'+tip+'"')+'></td>';});
+    h+='<td class="sm b">'+((np||nd)?np+'/'+nd:'')+'</td></tr>';});
+  /* totals at the bottom */
+  var gp=0,gd=0,mp={},md={};
+  lv.forEach(function(l){var sp=0,sd=0;h+='<tr class="sr'+(l===lv[0]?' sr0':'')+'"><td class="sl t0 srl" colspan="3">PE '+l+'</td>';
+    cols.forEach(function(c,i){var v=lok(l)?(cc[i][l]||0):0;if(c.act){sd+=v;md[c.m]=(md[c.m]||0)+v}else{sp+=v;mp[c.m]=(mp[c.m]||0)+v}
+      h+='<td class="sm'+(c.act?' ac2':'')+mf(i)+'">'+(c.act&&c.m-1>last&&!v?'–':v)+'</td>'});gp+=sp;gd+=sd;h+='<td class="sm b">'+sp+'/'+sd+'</td></tr>'});
+  h+='<tr class="sr"><td class="sl t0 srl" colspan="3">MONTH · PLAN / DONE</td>';ms.forEach(function(x){var rec=x.m-1<=last||md[x.m];h+='<td class="sm b mo2 mf" colspan="'+x.n+'">'+(mp[x.m]||0)+' / '+(rec?(md[x.m]||0):'–')+(rec&&mp[x.m]?' <small>('+Math.round((md[x.m]||0)/mp[x.m]*100)+'%)</small>':'')+'</td>'});
+  h+='<td class="sm b">'+gp+'/'+gd+'</td></tr></tbody></table></div>';
+  if(!units.length)h+='<p class="mp-note">No units match the filters.</p>';
+  return h}
 function render(){var el=$('mpArea');if(!el||!visible())return;var t=T();if(!t){el.innerHTML='<p>Loading…</p>';return}
   var kd=kind(),Y=planYear(),P=t.plan;
   var h='<div class="mp-top"><h2>📅 PE Masterplan '+(V.tab==='y0'?Y-1:Y)+'</h2>'
@@ -9564,6 +9641,7 @@ window.MP={
     $('tabMP').classList.add('on');$('pMP').style.display='';render();},
   kind:function(k){if(typeof setSection==='function'&&kind()!==k)setSection(k);else render()},
   tab:function(t){V.tab=t;render()},
+  rot:function(){V.rot=!V.rot;try{localStorage.setItem('mpRot',V.rot?'1':'0')}catch(e){}render()},
   f:function(k,v){V[k]=k==='hide'?!!v:String(v);render();if(k==='q'){var i=$('mpQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}},
   imp:function(){if(ro())return;var i=$('mpFile');i.value='';i.click()},
   build:function(){if(ro())return;var t=T(),P=t.plan,ed=P&&['coach','pgc'].some(function(k){return P[k]&&P[k].pe.some(function(p){return p.m})});
