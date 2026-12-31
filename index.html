@@ -9322,7 +9322,7 @@ function unitsFor(kd){var t=T(),A=t.actual&&t.actual[kd],inc=(t.inc&&t.inc[kd])|
       u.iv=(r&&(+r.iv===60||+r.iv===90)&&+r.iv)||(a.length?(c60>c90?60:90):(/^(AFC|ADNS|ADNF)$/.test(x.type)?60:90));
       var la=a.length?a[a.length-1].d:'';if(r&&parseIso(r.last)&&!(la&&la>r.last)){u.last=r.last;u.src='PE Schedule'}else if(la){u.last=la;u.src='Masterplan '+A.year+' actual'}else{u.last='';u.src=''}
       var live=r?String(r.st||'').toUpperCase().trim():'';u.st=live||x.xst||'';
-      u.def=/REFURB|UNSERVICE/.test(live)?false:x.xst?/^AV/.test(x.xst):true;}
+      u.def=/REFURB|UNSERVICE/.test(live)?false:x.xst?/^AV/.test(x.xst):true;var pc=t.pst&&t.pst[x.k];if(pc){u.st=pc;u.def=pc==='AV'}}
     else{var a30=a.filter(function(p){return p.lv===30}),a90=a.filter(function(p){return p.lv===90});
       var l3=a30.length?a30[a30.length-1].d:'',l9=a90.length?a90[a90.length-1].d:'';
       if(r&&parseIso(r.p30)&&!(l3&&l3>r.p30)){u.l30=r.p30;u.s30='PE Schedule'}else if(l3){u.l30=l3;u.s30='Masterplan '+A.year+' actual'}else{u.l30='';u.s30=''}
@@ -9414,7 +9414,7 @@ function planHtml(kd,P){var Y=P.year,W=weeksOf(Y),PK=P[kd],lv=lvKeys(kd),units=P
     +'<input type="search" id="mpQ" placeholder="🔎 Unit…" value="'+esc(V.q)+'" oninput="MP.f(\'q\',this.value)">'
     +'<label class="mp-chk"><input type="checkbox"'+(V.hide?' checked':'')+' onchange="MP.f(\'hide\',this.checked)"> Hide units not planned</label>'+rotBtn()+'</div>';
   h+='<div class="mp-legend">'+(kd==='coach'?'<span class="c60">PE60</span> 60 days <span class="c90">PE90</span> 90 days':'<span class="p30">PE30</span> 30 days <span class="p90">PE90</span> 90 days <span class="pc">PE90+30</span> both in one visit')
-    +' · <span class="lg-od">!</span> overdue before '+Y+' · <span class="lg-late">&nbsp;</span> gap longer than interval · ⛔ low-capacity week'+(ro()?'':' · <b>click a cell</b> to move / add / remove · click a week no. to mark it low-capacity · '+(kd==='pgc'?'click the status box to change AV / RB / STP / US':'click AV/STP to include / leave out'))+'<br>Status: <b>AV</b> available (PE planned) · <b>RB</b> refurbishment · <b>STP</b> stop · <b>US</b> unserviceable — RB / STP / US are not planned</div>';
+    +' · <span class="lg-od">!</span> overdue before '+Y+' · <span class="lg-late">&nbsp;</span> gap longer than interval · ⛔ low-capacity week'+(ro()?'':' · <b>click a cell</b> to move / add / remove · click a week no. to mark it low-capacity · '+'click the status box to change AV / RB / STP / US')+'<br>Status: <b>AV</b> available (PE planned) · <b>RB</b> refurbishment · <b>STP</b> stop · <b>US</b> unserviceable — RB / STP / US are not planned</div>';
   var by={};PK.pe.forEach(function(p,i){if(!lvOk(kd,p))return;(by[p.k+'|'+p.w]=by[p.k+'|'+p.w]||[]).push(i)});
   var wks=W.filter(function(w){return V.mo===''||w.m===+V.mo});
   var sh=kd==='coach'?['PE 90','PE 60']:['PE 30','PE 90'],shL=kd==='coach'?[90,60]:[30,90];
@@ -9425,7 +9425,7 @@ function planHtml(kd,P){var Y=P.year,W=weeksOf(Y),PK=P[kd],lv=lvKeys(kd),units=P
   h+=sh.map(function(x){return '<th class="r1 sm" rowspan="3">'+x+'</th>'}).join('')+'<th class="r1 sm" rowspan="3">SUM<br>WEEKLY</th><th class="r1 sm" rowspan="3">SUM<br>MONTHLY</th></tr>';
   h+='<tr><th class="sl s1 r2">UNIT</th>'+units.map(function(u){return '<th class="r2 un" title="'+esc(u.id+' · last PE: '+(kd==='coach'?(u.last?fmt(u.last)+' ('+u.src+')':'no date'):'PE 30 '+(u.l30?fmt(u.l30):'no date')+' · PE 90 '+(u.l90?fmt(u.l90):'no date')))+'">'+esc(kd==='coach'&&/^\D+\s\d{4}$/.test(u.id)?u.id.replace(/^\D+\s/,''):u.id.replace(/^PGC\s*/i,''))+'</th>'}).join('')+'</tr>';
   h+='<tr><th class="sl s1 r3">STATUS</th>'+units.map(function(u){var t=u.inc?'AV':(u.st&&!/^AV/.test(u.st)?stCode(u.st):'OFF'),pg=kd==='pgc';
-    return '<th class="r3 '+(u.inc?'av':'stp')+'"'+(ro()?'':' onclick="MP.'+(pg?'pst':'tog')+'(\''+esc(u.k)+'\')"')+' title="'+esc(u.id+' — '+(u.inc?'planned':'not planned')+(u.st?' · status '+stName(u.st):'')+(ro()?'':pg?' · click to change status':' · click to '+(u.inc?'leave out':'include')))+'">'+esc(t)+'</th>'}).join('')+'</tr></thead><tbody>';
+    return '<th class="r3 '+(u.inc?'av':'stp')+'"'+(ro()?'':' onclick="MP.pst(\''+esc(u.k)+'\')"')+' title="'+esc(u.id+' — '+(u.inc?'planned':'not planned')+(u.st?' · status '+stName(u.st):'')+(ro()?'':' · click to change status'))+'">'+esc(t)+'</th>'}).join('')+'</tr></thead><tbody>';
 
   var tot={},ut={},mt={};
   wks.forEach(function(w){var c={};units.forEach(function(u){(by[u.k+'|'+w.n]||[]).forEach(function(i){addCount(kd,c,PK.pe[i])})});var s=0;shL.forEach(function(l){s+=c[l]||0});mt[w.m]=(mt[w.m]||0)+s;w._c=c;w._s=s});
@@ -9560,7 +9560,7 @@ function planGridT(kd,PK,units,wks,by,late,busy,shL,Y){
   units.forEach(function(u,ui){var n=0,pg=kd==='pgc',st=u.inc?'AV':(u.st&&!/^AV/.test(u.st)?stCode(u.st):'OFF');
     h+='<tr class="'+(ui===0||units[ui-1].type!==u.type?'tf':'')+'">'+typeCell(units,ui,u)
       +'<td class="sl t1 un" title="'+esc(u.id+' · last PE: '+(kd==='coach'?(u.last?fmt(u.last)+' ('+u.src+')':'no date'):'PE 30 '+(u.l30?fmt(u.l30):'no date')+' · PE 90 '+(u.l90?fmt(u.l90):'no date')))+'">'+esc(shortId(kd,u))+'</td>'
-      +'<td class="sl t2 '+(u.inc?'av':'stp')+'"'+(ro()?'':' onclick="MP.'+(pg?'pst':'tog')+'(\''+esc(u.k)+'\')"')+' title="'+esc(u.id+' — '+(u.inc?'planned':'not planned')+(u.st?' · status '+stName(u.st):'')+(ro()?'':pg?' · click to change status':' · click to '+(u.inc?'leave out':'include')))+'">'+esc(st)+'</td>';
+      +'<td class="sl t2 '+(u.inc?'av':'stp')+'"'+(ro()?'':' onclick="MP.pst(\''+esc(u.k)+'\')"')+' title="'+esc(u.id+' — '+(u.inc?'planned':'not planned')+(u.st?' · status '+stName(u.st):'')+(ro()?'':' · click to change status'))+'">'+esc(st)+'</td>';
     wks.forEach(function(w,i){var ix=by[u.k+'|'+w.n]||[];
       if(!ix.length){h+='<td class="e'+(u.inc?'':' off')+mf(i)+'"'+(ro()||!u.inc?'':' onclick="MP.cell(\''+esc(u.k)+'\','+w.n+')"')+'></td>';return}
       var p=PK.pe[ix[0]],lt=ix.some(function(j){return late[j]});n+=ix.length;
