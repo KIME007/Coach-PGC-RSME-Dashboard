@@ -9319,12 +9319,13 @@ function unitsFor(kd){var t=T(),A=t.actual&&t.actual[kd],inc=(t.inc&&t.inc[kd])|
   list.forEach(function(x){var r=x.row,a=(acts[x.k]||[]).filter(function(p){return p.d}).sort(function(p,q){return p.d<q.d?-1:p.d>q.d?1:0}),u={k:x.k,id:x.id,type:x.type,o:x.o};
     if(kd==='coach'){var c60=a.filter(function(p){return p.lv===60}).length,c90=a.length-c60;
       u.iv=(r&&(+r.iv===60||+r.iv===90)&&+r.iv)||(a.length?(c60>c90?60:90):(/^(AFC|ADNS|ADNF)$/.test(x.type)?60:90));
-      if(r&&parseIso(r.last)){u.last=r.last;u.src='PE Schedule'}else if(a.length){u.last=a[a.length-1].d;u.src='Masterplan '+A.year+' actual'}else{u.last='';u.src=''}
+      var la=a.length?a[a.length-1].d:'';if(r&&parseIso(r.last)&&!(la&&la>r.last)){u.last=r.last;u.src='PE Schedule'}else if(la){u.last=la;u.src='Masterplan '+A.year+' actual'}else{u.last='';u.src=''}
       var live=r?String(r.st||'').toUpperCase().trim():'';u.st=live||x.xst||'';
-      u.def=r?!/REFURB|UNSERVICE/.test(live):(x.xst?/^AV/.test(x.xst):true);}
+      u.def=/REFURB|UNSERVICE/.test(live)?false:x.xst?/^AV/.test(x.xst):true;}
     else{var a30=a.filter(function(p){return p.lv===30}),a90=a.filter(function(p){return p.lv===90});
-      if(r&&parseIso(r.p30)){u.l30=r.p30;u.s30='PE Schedule'}else if(a30.length){u.l30=a30[a30.length-1].d;u.s30='Masterplan '+A.year+' actual'}else{u.l30='';u.s30=''}
-      if(r&&parseIso(r.p90)){u.l90=r.p90;u.s90='PE Schedule'}else if(a90.length){u.l90=a90[a90.length-1].d;u.s90='Masterplan '+A.year+' actual'}else{u.l90='';u.s90=''}
+      var l3=a30.length?a30[a30.length-1].d:'',l9=a90.length?a90[a90.length-1].d:'';
+      if(r&&parseIso(r.p30)&&!(l3&&l3>r.p30)){u.l30=r.p30;u.s30='PE Schedule'}else if(l3){u.l30=l3;u.s30='Masterplan '+A.year+' actual'}else{u.l30='';u.s30=''}
+      if(r&&parseIso(r.p90)&&!(l9&&l9>r.p90)){u.l90=r.p90;u.s90='PE Schedule'}else if(l9){u.l90=l9;u.s90='Masterplan '+A.year+' actual'}else{u.l90='';u.s90=''}
       u.g30=30;if(g30mode&&a30.length>1){var gs=[];for(var i=1;i<a30.length;i++){var gg=diff(a30[i-1].d,a30[i].d);if(gg>=20&&gg<=150)gs.push(gg)}
         if(gs.length)u.g30=Math.max(30,Math.round(gs.reduce(function(s,v){return s+v},0)/gs.length))}
       var ps=t.pst&&t.pst[x.k];u.st=ps||x.xst||'';u.def=u.st?/^AV/.test(u.st):true;}
@@ -9361,8 +9362,8 @@ function planUnits(kd,units,Y,seedLoad){var W=weeksOf(Y),nW=W.length,start=Y+'-0
     if(kd==='coach'){s.due=addD(d,u.iv);s.es=false}
     else{if(lv===90){s.d90=addD(d,90);s.e90=false}if(lv===30||a){s.d30=addD(d,u.g30);s.e30=false}}}
   return out;}
-function buildAll(){var t=T(),Y=planYear();if(!t.plan||t.plan.year!==Y)t.plan={year:Y};
-  ['coach','pgc'].forEach(function(kd){var units=unitsFor(kd);if(!units.length){delete t.plan[kd];return}
+function buildAll(only){var t=T(),Y=planYear();if(!t.plan||t.plan.year!==Y)t.plan={year:Y};
+  (only?[only]:['coach','pgc']).forEach(function(kd){var units=unitsFor(kd);if(!units.length){delete t.plan[kd];return}
     t.plan[kd]={at:new Date().toISOString(),units:units,pe:planUnits(kd,units,Y)};});
   t.plan.at=new Date().toISOString();}
 /* gaps longer than the interval (after manual moves) */
@@ -9645,9 +9646,9 @@ window.MP={
   f:function(k,v){V[k]=k==='hide'?!!v:String(v);render();if(k==='q'){var i=$('mpQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}},
   imp:function(){if(ro())return;var i=$('mpFile');i.value='';i.click()},
   build:function(){if(ro())return;var t=T(),P=t.plan,ed=P&&['coach','pgc'].some(function(k){return P[k]&&P[k].pe.some(function(p){return p.m})});
-    var go=function(){MP.close();buildAll();V.tab='plan';changed();var c=T().plan;say('✔ '+c.year+' plan built — '+(c.coach?c.coach.pe.length+' coach':'0 coach')+' · '+(c.pgc?c.pgc.pe.length+' PGC':'0 PGC')+' unit visits — click 💾 Save')};
-    if(P&&(P.coach||P.pgc))ov('Rebuild the '+planYear()+' plan?','<p>The plan will be made again from the latest PE Schedule dates'+(t.actual?' and the imported '+(planYear()-1)+' masterplan':'')+'.</p>'+(ed?'<p class="mp-bad">Your manual changes (moved / added / removed PE) will be replaced.</p>':''),'<button class="xbtn" onclick="MP.close()">Cancel</button><button class="xbtn p" onclick="MP.go()">🛠 Rebuild</button>'),MP._go=go;else go();},
-  go:function(){if(MP._go)MP._go()},
+    var go=function(only){MP.close();buildAll(only);V.tab='plan';changed();var c=T().plan;say('✔ '+c.year+' '+(only==='coach'?'coach plan':only==='pgc'?'PGC plan':'plan')+' built — '+(only!=='pgc'?(c.coach?c.coach.pe.length:0)+' coach':'')+(only?'':' · ')+(only!=='coach'?(c.pgc?c.pgc.pe.length:0)+' PGC':'')+' unit visits — click 💾 Save')};
+    if(P&&(P.coach||P.pgc))ov('Rebuild the '+planYear()+' plan?','<p>The plan will be made again from each unit’s <b>latest</b> PE date — PE Schedule or the imported '+(planYear()-1)+' masterplan actual, whichever is later'+(t.actual?' — and the AV / STP status in that masterplan':'')+'.</p><p>Rebuilding one kind leaves the other plan as it is.</p>'+(ed?'<p class="mp-bad">Your manual changes (moved / added / removed PE) will be replaced.</p>':''),'<button class="xbtn" onclick="MP.close()">Cancel</button><button class="xbtn p" onclick="MP.go(\'coach\')">🛠 Rebuild Coach only</button><button class="xbtn p" onclick="MP.go(\'pgc\')">🛠 Rebuild PGC only</button><button class="xbtn" onclick="MP.go()">Rebuild both</button>'),MP._go=go;else go();},
+  go:function(only){if(MP._go)MP._go(only)},
   cell:function(k,w){if(ro())return;var kd=kind(),P=T().plan[kd],ix=-1;P.pe.forEach(function(p,i){if(ix<0&&p.k===k&&p.w===w&&lvOk(kd,p))ix=i});
     if(ix>=0)return editDlg(kd,ix);var u=unitOf(kd,k),Y=T().plan.year,W=weeksOf(Y)[w-1];if(!u)return;
     ov('➕ Add PE · '+esc(u.id),'<p>Week '+w+' ('+fmtS(W.from)+' – '+fmtS(W.to)+')</p>',(kd==='coach'?'<button class="xbtn p" onclick="MP.add(\''+esc(k)+'\','+w+','+u.iv+')">➕ PE '+u.iv+'</button>':'<button class="xbtn p" onclick="MP.add(\''+esc(k)+'\','+w+',30)">➕ PE 30</button><button class="xbtn p" onclick="MP.add(\''+esc(k)+'\','+w+',90)">➕ PE 90</button><button class="xbtn p" onclick="MP.add(\''+esc(k)+'\','+w+',\'b\')">➕ PE 90 + 30</button>')+'<button class="xbtn" onclick="MP.close()">Cancel</button>');},
