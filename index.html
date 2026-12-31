@@ -9078,6 +9078,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 
 <style id="mpCss" data-keep>
+#pMP .mp-vsel{display:inline-flex;align-items:center;gap:6px;background:rgba(160,120,80,.12);border:1px solid rgba(160,120,80,.35);border-radius:12px;padding:4px 6px 4px 12px}
+#pMP .mp-vsel span{font-size:.72rem;font-weight:800;color:inherit;opacity:.8;text-transform:uppercase;letter-spacing:.05em}
+#pMP .mp-vsel select{font:inherit;font-weight:700;font-size:.92rem;color:#fff;background:#6b2433;border:0;border-radius:9px;padding:7px 30px 7px 12px;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px;background-repeat:no-repeat}
 /* ===== Annual PE Masterplan (Excel-like) ===== */
 #pMP{color:var(--xc-ink)}
 #pMP .mp-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:6px}
@@ -9645,7 +9648,7 @@ function render(){var el=$('mpArea');if(!el||!visible())return;var t=T();if(!t){
   var kd=kind(),Y=planYear(),P=t.plan;
   var h='<div class="mp-top"><h2>📅 PE '+(V.tab==='y0a'?'Actual '+(Y-1):V.tab==='y1a'?'Actual '+Y:'Masterplan '+(V.tab==='y0'?Y-1:Y))+'</h2>'
     +'<div class="mp-seg"><button class="'+(kd==='coach'?'on':'')+'" onclick="MP.kind(\'coach\')">🚃 Coach</button><button class="'+(kd==='pgc'?'on':'')+'" onclick="MP.kind(\'pgc\')">⚡ PGC</button></div>'
-    +'<div class="mp-seg"><button class="'+(V.tab==='y0'?'on':'')+'" onclick="MP.tab(\'y0\')">📒 Masterplan '+(Y-1)+'</button><button class="'+(V.tab==='y0a'?'on':'')+'" onclick="MP.tab(\'y0a\')">✅ Actual '+(Y-1)+'</button><button class="'+(V.tab==='plan'?'on':'')+'" onclick="MP.tab(\'plan\')">📋 Masterplan '+Y+'</button><button class="'+(V.tab==='y1a'?'on':'')+'" onclick="MP.tab(\'y1a\')">✅ Actual '+Y+'</button><button class="'+(V.tab==='cmp'?'on':'')+'" onclick="MP.tab(\'cmp\')">📊 '+(Y-1)+' actual vs '+Y+' plan</button></div>'
+    +'<label class="mp-vsel"><span>View</span><select onchange="MP.tab(this.value)">'+[['y0','📒 Masterplan '+(Y-1)],['y0a','✅ Actual '+(Y-1)],['plan','📋 Masterplan '+Y],['y1a','✅ Actual '+Y],['cmp','📊 '+(Y-1)+' actual vs '+Y+' plan']].map(function(o){return '<option value="'+o[0]+'"'+(V.tab===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'
     +'<span class="mp-sp"></span>'
     +(ro()?'':'<button class="xbtn" onclick="MP.imp()">📥 Import '+(Y-1)+' masterplan Excel</button>')
     +(ro()?'':'<button class="xbtn p" onclick="MP.build()">🛠 '+(P&&(P.coach||P.pgc)?'Rebuild':'Build')+' '+Y+' plan</button>')
