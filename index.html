@@ -9333,6 +9333,7 @@ function unitsFor(kd){var t=T(),A=t.actual&&t.actual[kd],inc=(t.inc&&t.inc[kd])|
         if(gs.length)u.g30=Math.max(30,Math.round(gs.reduce(function(s,v){return s+v},0)/gs.length))}
       var ps=t.pst&&t.pst[x.k];u.st=ps||x.xst||'';u.def=u.st?/^AV/.test(u.st):true;}
     u.inc=(x.k in inc)?!!inc[x.k]:u.def;u.dep=mostLoc(a)||normLoc(r&&(r.loc||r.l30||r.l90))||'';u.n26=(acts[x.k]||[]).length;x.u=u;});
+  list=list.filter(function(x){return !gone(kd,x.k)});
   list.sort(function(p,q){var a=TYPES.indexOf(p.type),b=TYPES.indexOf(q.type);if(kd==='coach'&&a!==b)return (a<0?99:a)-(b<0?99:b);return p.o-q.o});
   return list.map(function(x){return x.u});}
 function busyOf(y){var t=T();return (t.busy&&t.busy[y])||{}}
@@ -9381,8 +9382,12 @@ function lvKeys(kd){return kd==='coach'?[60,90]:[30,90]}
 function addCount(kd,o,p){if(kd==='coach')o[p.lv]=(o[p.lv]||0)+1;else{if(p.lv===90)o[90]=(o[90]||0)+1;if(p.lv===30||p.a)o[30]=(o[30]||0)+1}}
 function lvOk(kd,p){if(!V.lv)return true;var l=+V.lv;return kd==='coach'?p.lv===l:(l===30?(p.lv===30||!!p.a):p.lv===90)}
 function planMonthly(kd,P){var W=weeksOf(P.year),m={};lvKeys(kd).forEach(function(l){m[l]=Array(12).fill(0)});P[kd].pe.forEach(function(p){var o={};addCount(kd,o,p);Object.keys(o).forEach(function(l){m[l][W[p.w-1].m]+=o[l]})});return m}
+/* units removed from the masterplan (S.masterplan.del[kind][key]); a duplicate column from the Excel (e.g. a second “PGC 208”) is removed by default */
+function gone(kd,k){var d=T().del&&T().del[kd];if(d&&(k in d))return !!d[k];return /#\d+$/.test(String(k))}
+function purge(){var t=T(),P=t.plan;if(!P)return;['coach','pgc'].forEach(function(kd){var K=P[kd];if(!K)return;
+  if(K.units.some(function(u){return gone(kd,u.k)})){K.units=K.units.filter(function(u){return !gone(kd,u.k)});K.pe=K.pe.filter(function(p){return !gone(kd,p.k)})}})}
 function actMonthly(kd){var A=T().actual&&T().actual[kd];if(!A)return null;var m={},last=-1;lvKeys(kd).forEach(function(l){m[l]=Array(12).fill(0)});
-  A.pe.forEach(function(p){if(m[p.lv]){m[p.lv][p.m-1]++;last=Math.max(last,p.m-1)}});return {m:m,last:last,year:A.year,file:A.file,at:A.at}}
+  A.pe.forEach(function(p){if(gone(kd,p.k))return;if(m[p.lv]){m[p.lv][p.m-1]++;last=Math.max(last,p.m-1)}});return {m:m,last:last,year:A.year,file:A.file,at:A.at}}
 
 /* ---------- view ---------- */
 function unitShow(u){if(V.hide&&!u.inc)return false;if(V.ty&&u.type!==V.ty)return false;if(V.q&&(u.id+' '+u.k).toUpperCase().indexOf(V.q.toUpperCase())<0)return false;return true}
@@ -9488,6 +9493,7 @@ function y0Html(kd){var t=T(),is27=V.tab==='y1a',A=is27?a27(kd):(t.actual&&t.act
   if(is27&&!A)return '<div class="mp-warn">🛠 Build the '+planYear()+' '+(kd==='coach'?'coach':'PGC')+' plan first (📋 Masterplan '+planYear()+' → 🛠 Build), then record the PE done here.</div>';
   if(!A)return '<div class="mp-warn">📥 <b>Import the '+y0+' masterplan Excel</b> ('+(kd==='coach'?'MASTERPLAN COACHES ('+y0+').xlsx':'MASTERPLAN PGC ('+y0+').xlsx')+') to show the '+y0+' masterplan here.</div>';
   if(!A.plan||!A.weeks)return '<div class="mp-warn">📥 The '+y0+' file was imported before this view existed, so only its ACTUAL rows were kept. Click <b>📥 Import '+y0+' masterplan Excel</b> and choose the same file(s) again to show the full '+y0+' masterplan.</div>';
+  var nk=function(x){return !gone(kd,x.k)};A=Object.assign({},A,{units:A.units.filter(nk),plan:A.plan.filter(nk),pe:A.pe.filter(nk),notes:(A.notes||[]).filter(nk)});
   var Y=A.year,units=A.units.filter(function(u){if(V.ty&&u.type!==V.ty)return false;if(V.q&&(u.id+' '+u.k).toUpperCase().indexOf(V.q.toUpperCase())<0)return false;return true});
   var lok=function(l){return !V.lv||+V.lv===l};
   var pl={},ac={},nt={},last=-1;
@@ -9631,7 +9637,7 @@ function y0GridT(kd,A,units,lv,lok,pl,ac,nt,last,cls,act){
   h+='</tbody></table></div>';
   if(!units.length)h+='<p class="mp-note">No units match the filters.</p>';
   return h}
-function render(){var el=$('mpArea');if(!el||!visible())return;var t=T();if(!t){el.innerHTML='<p>Loading…</p>';return}
+function render(){var el=$('mpArea');if(!el||!visible())return;var t=T();if(!t){el.innerHTML='<p>Loading…</p>';return}purge();
   var kd=kind(),Y=planYear(),P=t.plan;
   var h='<div class="mp-top"><h2>📅 PE '+(V.tab==='y0a'?'Actual '+(Y-1):V.tab==='y1a'?'Actual '+Y:'Masterplan '+(V.tab==='y0'?Y-1:Y))+'</h2>'
     +'<div class="mp-seg"><button class="'+(kd==='coach'?'on':'')+'" onclick="MP.kind(\'coach\')">🚃 Coach</button><button class="'+(kd==='pgc'?'on':'')+'" onclick="MP.kind(\'pgc\')">⚡ PGC</button></div>'
@@ -9685,7 +9691,7 @@ window.MP={
     if(u.inc){P.pe=P.pe.concat(planUnits(kd,[u],t.plan.year));say(u.id+' included — PE planned from its last PE date')}else say(u.id+' left out of the plan');changed();},
   pst:function(k){if(ro())return;var kd=kind(),u=unitOf(kd,k);if(!u)return;var cur=u.inc?'AV':stCode(u.st);
     var bt=function(c,l){return '<button class="xbtn'+(c===cur?' p':'')+'" onclick="MP.setSt(\''+esc(k)+'\',\''+c+'\')">'+c+' · '+l+'</button>'};
-    ov('Status · '+esc(u.id),'<p>Now: <b>'+esc(cur)+'</b>. Choose the status for '+planYear()+'. Only <b>AV</b> units get PE planned.</p>',bt('AV','Available')+bt('RB','Refurbishment')+bt('STP','Stop')+bt('US','Unserviceable')+'<button class="xbtn" onclick="MP.close()">Cancel</button>');},
+    ov('Status · '+esc(u.id),'<p>Now: <b>'+esc(cur)+'</b>. Choose the status for '+planYear()+'. Only <b>AV</b> units get PE planned.</p>',bt('AV','Available')+bt('RB','Refurbishment')+bt('STP','Stop')+bt('US','Unserviceable')+'<button class="xbtn mp-del" onclick="MP.delU(\''+esc(k)+'\')">🗑 Remove from masterplan</button><button class="xbtn" onclick="MP.close()">Cancel</button>');},
   setSt:function(k,c){if(ro())return;var kd=kind(),t=T(),P=t.plan[kd],u=unitOf(kd,k);if(!u)return;MP.close();
     t.pst=t.pst||{};t.pst[k]=c;u.st=c;var inc=c==='AV';t.inc=t.inc||{};t.inc[kd]=t.inc[kd]||{};t.inc[kd][k]=inc;
     if(inc!==!!u.inc){u.inc=inc;P.pe=P.pe.filter(function(p){return p.k!==k});if(inc)P.pe=P.pe.concat(planUnits(kd,[u],t.plan.year));}
@@ -9709,13 +9715,17 @@ window.MP={
   actDel:function(qi){var kd=kind(),A=actSrc(kd);if(qi<0||!A.pe[qi])return;if(!confirm('Delete this actual PE?'))return;A.pe.splice(qi,1);MP.close();changed();say('Actual PE deleted — click 💾 Save');},
   st26:function(k){if(ro())return;var kd=kind(),A=T().actual&&T().actual[kd];if(!A)return;var u=A.units.filter(function(x){return x.k===k})[0];if(!u)return;var cur=u.st?stCode(u.st):'';
     var bt=function(c,l){return '<button class="xbtn'+(c===cur?' p':'')+'" onclick="MP.setSt26(\''+esc(k)+'\',\''+c+'\')">'+c+' · '+l+'</button>'};
-    ov('Status '+A.year+' · '+esc(u.id),'<p>Now: <b>'+esc(cur||'–')+'</b>'+(u.man?' (changed in dashboard)':' (from the Excel)')+'. Choose the '+A.year+' status.</p><p class="mp-mut">This status is also used when you rebuild the '+planYear()+' plan (AV = planned). Importing the Excel again puts back the status from the sheet.</p>',bt('AV','Available')+bt('RB','Refurbishment')+bt('STP','Stop')+bt('US','Unserviceable')+'<button class="xbtn" onclick="MP.close()">Cancel</button>');},
+    ov('Status '+A.year+' · '+esc(u.id),'<p>Now: <b>'+esc(cur||'–')+'</b>'+(u.man?' (changed in dashboard)':' (from the Excel)')+'. Choose the '+A.year+' status.</p><p class="mp-mut">This status is also used when you rebuild the '+planYear()+' plan (AV = planned). Importing the Excel again puts back the status from the sheet.</p>',bt('AV','Available')+bt('RB','Refurbishment')+bt('STP','Stop')+bt('US','Unserviceable')+'<button class="xbtn mp-del" onclick="MP.delU(\''+esc(k)+'\')">🗑 Remove from masterplan</button><button class="xbtn" onclick="MP.close()">Cancel</button>');},
   setSt26:function(k,c){if(ro())return;var kd=kind(),A=T().actual[kd],u=A.units.filter(function(x){return x.k===k})[0];if(!u)return;u.st=c;u.man=1;MP.close();changed();say(u.id+' → '+c+' ('+A.year+') — click 💾 Save');},
+  delU:function(k){if(ro())return;var kd=kind();if(!confirm('Remove this unit from the masterplan (2026 and '+planYear()+' views and totals)? You can restore it in ⚙ Settings.'))return;var t=T();t.del=t.del||{};t.del[kd]=t.del[kd]||{};t.del[kd][k]=1;MP.close();changed();say('Unit removed — click 💾 Save')},
+  undelU:function(kd,k){if(ro())return;var t=T();t.del=t.del||{};t.del[kd]=t.del[kd]||{};t.del[kd][k]=0;MP.close();changed();say('Unit restored in the '+(planYear()-1)+' views — 🛠 Rebuild to plan it in '+planYear()+' — click 💾 Save')},
   busy:function(n){if(ro())return;var t=T(),Y=planYear();t.busy=t.busy||{};t.busy[Y]=t.busy[Y]||{};if(t.busy[Y][n])delete t.busy[Y][n];else t.busy[Y][n]=1;
     changed();say(t.busy[Y][n]?'Week '+n+' marked low-capacity — 🛠 Rebuild to spread PE away from it':'Week '+n+' back to normal');},
   settings:function(){var t=T();ov('⚙ Masterplan settings','<p><b>PGC PE 30 gap</b></p><label class="mp-rad"><input type="radio" name="mpg30" value="rule"'+(t.g30!=='actual'?' checked':'')+'> Every 30 days (rule)</label>'
     +'<label class="mp-rad"><input type="radio" name="mpg30" value="actual"'+(t.g30==='actual'?' checked':'')+'> Each PGC’s average PE 30 gap in '+(planYear()-1)+' (engine-hour pattern, at least 30 days)</label>'
-    +'<p class="mp-note">Low-capacity weeks (festive season, shutdowns): click the week number in the masterplan. Current: '+(Object.keys(busyOf(planYear())).join(', ')||'none')+'.</p>',
+    +'<p class="mp-note">Low-capacity weeks (festive season, shutdowns): click the week number in the masterplan. Current: '+(Object.keys(busyOf(planYear())).join(', ')||'none')+'.</p>'
+    +(function(){var r=[];['coach','pgc'].forEach(function(kd){var A=t.actual&&t.actual[kd],seen={};((A&&A.units)||[]).concat(Object.keys((t.del&&t.del[kd])||{}).map(function(k){return {k:k,id:k}})).forEach(function(u){if(seen[u.k]||!gone(kd,u.k))return;seen[u.k]=1;r.push('<li>'+esc(u.id)+(ro()?'':' <button class="xbtn" onclick="MP.undelU(\''+kd+'\',\''+esc(u.k)+'\')">↩ Restore</button>')+'</li>')})});
+      return '<p><b>Removed units</b></p>'+(r.length?'<ul class="mp-dl">'+r.join('')+'</ul>':'<p class="mp-mut">None.</p>')})(),
     '<button class="xbtn" onclick="MP.close()">Cancel</button><button class="xbtn p" onclick="MP.saveSet()">Save &amp; rebuild</button>')},
   saveSet:function(){var r=document.querySelector('input[name=mpg30]:checked');T().g30=r?r.value:'rule';MP.close();buildAll();changed();say('Settings saved — plan rebuilt — click 💾 Save')},
   xlsx:function(){try{exportXlsx()}catch(e){console.error(e);say('Excel download failed: '+e.message)}},
