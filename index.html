@@ -9144,9 +9144,9 @@ table.mpg td.man{position:relative}
 #pMP .lg-man{display:inline-block;width:12px;height:12px;vertical-align:-1px;background:linear-gradient(225deg,#2f7fe0 50%,#fff 50%);border:1px solid #ccc}
 table.mpg td.man::after{content:'';position:absolute;top:0;right:0;border-top:8px solid #2f7fe0;border-left:8px solid transparent}
 table.mpg tr.act td.ad.tc60{background:#dbe9f6}table.mpg tr.act td.ad.tc90{background:#e1f2cf}
-table.mpg tr.act td.ad.tp30{background:#fff0bf}table.mpg tr.act td.ad.tp90{background:#cfeffc}
-table.mpg tr.act td.ad{font-size:.6rem;white-space:nowrap}
-table.mpg tr.act td.pe.ac{font-weight:800;font-size:.62rem}
+table.mpg tr.act td.ad{font-size:.6rem;white-space:nowrap;font-weight:700}
+table.mpg tr.act td.pe.ac{font-weight:800;font-size:.62rem;box-shadow:none}
+table.mpg td.mo small{display:block;font-size:.56rem;margin-top:3px;opacity:.75;letter-spacing:.04em}
 table.mpg td.y0a.lbr{font-size:.58rem;background:#f7e4a6!important;border-bottom:1px solid #e4cf86}
 table.mpg td.y0a.lbr.lb0{background:#f2c94c!important}
 #mpOv .mp-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}#mpOv .mp-form label{display:flex;flex-direction:column;font-size:.8rem;font-weight:700;gap:4px}#mpOv .mp-form input,#mpOv .mp-form select{font-size:1rem;padding:8px;border:1px solid #c9b9a0;border-radius:8px}
@@ -9558,7 +9558,7 @@ function y0Html(kd){var t=T(),is27=V.tab==='y1a',A=is27?a27(kd):(t.actual&&t.act
       var get=function(u){return (ac[u.k+'|'+m]||[]).filter(function(q){return R.lv?q.lv===R.lv:lok(q.lv)})};
       var nts=function(u){return (nt[u.k+'|'+m]||[]).filter(function(q){return R.lv?(!q.lv||q.lv===R.lv):true})};
       ['pe','date','depot','pwo'].forEach(function(f,fi){
-        h+='<tr class="act a'+fi+(ri===0&&fi===0?' mfirst':'')+'">'+(ri===0&&fi===0?'<td class="sl s0 mo" rowspan="'+span+'">'+MONF[m-1]+'</td>':'')+(!R.lv?'<td class="sl s1 wn y0a lbr'+(fi===0?' lb0':'')+'">'+(fi===0?'PE DONE':fi===1?'DATE':fi===2?'DEPOT':'PWO')+'</td>':fi===0?'<td class="sl s1 wn y0a lbm'+(R.lv?' l'+R.lv:'')+'" rowspan="4" title="'+(R.lv?'PE '+R.lv+' done: PE / date / depot / PWO':'PE done: PE / date / depot / PWO')+'">'+R.lab+'</td>':'');
+        h+='<tr class="act a'+fi+(ri===0&&fi===0?' mfirst':'')+'">'+(ri===0&&fi===0?'<td class="sl s0 mo" rowspan="'+span+'">'+MONF[m-1]+'<small>ACTUAL</small></td>':'')+(!R.lv?'<td class="sl s1 wn y0a lbr'+(fi===0?' lb0':'')+'">'+(fi===0?'PE DONE':fi===1?'DATE':fi===2?'DEPOT':'PWO')+'</td>':fi===0?'<td class="sl s1 wn y0a lbm'+(R.lv?' l'+R.lv:'')+'" rowspan="4" title="'+(R.lv?'PE '+R.lv+' done: PE / date / depot / PWO':'PE done: PE / date / depot / PWO')+'">'+R.lab+'</td>':'');
         units.forEach(function(u){if(skip[u.k])return;var qs=get(u),no=nts(u),ck=ro()?'':' onclick="MP.act(\''+esc(u.k)+'\','+m+','+R.lv+')"';
           if(fi===0)qs.forEach(function(q){c2[q.lv]=(c2[q.lv]||0)+1;ud[u.k]=(ud[u.k]||0)+1});
           var tip=esc(u.id+' · '+MONF[m-1]+' actual'+(qs.length?' · '+qs.map(function(q){return 'PE '+q.lv+' '+(q.d?fmt(q.d):'(date unclear)')+(q.lr||q.loc?' · '+(q.lr||q.loc):'')+(q.pwo?' · '+q.pwo:'')}).join(' | '):'')+(no.length?' · '+no.map(function(q){return q.t}).join(' · '):'')+(ro()?'':' · click to fill in / change'));
