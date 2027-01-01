@@ -9146,7 +9146,8 @@ table.mpg.xl td.p30{background:#FFC000}table.mpg.xl td.p90{background:#00B0F0}ta
 table.mpg.y0 th,table.mpg.y0 td{text-align:center!important;vertical-align:middle!important}
 table.mpg.y0 td.pe,table.mpg.y0 td.ad,table.mpg.y0 td.nt{line-height:1.2}
 table.mpg.xl td.pc{background:linear-gradient(135deg,#00B0F0 50%,#FFC000 50%)}
-table.mpg.xl td.e{cursor:pointer}table.mpg.xl td.e:hover{background:#fff3b0}
+table.mpg.xl td.e{cursor:pointer}
+table.mpg.xl td.nt{white-space:normal;font-style:normal;font-weight:700;color:#7a4a00;font-size:.55rem;line-height:1.1;cursor:pointer;max-width:none}table.mpg.xl td.e:hover{background:#fff3b0}
 table.mpg.xl .mo,table.mpg.xl .wn{background:#D9D9D9}
 table.mpg.xl .mo{border-bottom:2px solid #333}
 table.mpg.xl td.sm{background:#EEF3E2}table.mpg.xl .mo2{background:#EEF3E2;border-bottom:2px solid #333;font-size:.78rem}
@@ -9329,6 +9330,7 @@ function importFiles(files){if(typeof XLSX==='undefined'){say('Excel tool not lo
     [['coach',/COACH/i,parseCoach],['pgc',/PGC/i,parsePgc]].forEach(function(z){var n=pickSheet(wb,z[1],y0);if(!n)return;
       try{var y=yearOf(n,wb.Sheets[n])||y0,res=z[2](wb.Sheets[n],y);if(!res.units.length)throw new Error('no units found');
         var last=0,c={};res.pe.forEach(function(p){last=Math.max(last,p.m);c[p.lv]=(c[p.lv]||0)+1});
+        var old=t.actual&&t.actual[z[0]];if(old&&old.year===y&&old.plan){var mk={};old.plan.forEach(function(q){if(q.man)mk[q.k+'|'+q.w]=1});if(Object.keys(mk).length){res.plan=res.plan.filter(function(q){return !mk[q.k+'|'+q.w]}).concat(old.plan.filter(function(q){return q.man}))}}
         t.actual[z[0]]={year:y,file:f.name,sheet:n,at:new Date().toISOString(),units:res.units,pe:res.pe,plan:res.plan,notes:res.notes,weeks:res.weeks};got++;var pc=res.plan.filter(function(q){return planLv(q.t)}).length;
         msgs.push('<b>'+(z[0]==='coach'?'🚃 Coach':'⚡ PGC')+'</b> — '+esc(f.name)+' · sheet “'+esc(n)+'”<br>'+res.units.length+' units · '+pc+' PE planned · '+res.pe.length+' actual PE recorded ('+(last?'Jan–'+MON[last-1]:'none')+' '+y+')'
           +Object.keys(c).sort().map(function(l){return ' · PE '+l+': <b>'+c[l]+'</b>'}).join('')
@@ -9559,16 +9561,16 @@ function y0Html(kd){var t=T(),is27=V.tab==='plan'||V.tab==='y1a',showP=V.tab==='
   h+='<tr><th class="sl s1 r3">STATUS</th>'+units.map(function(u){var c=u.st?stCode(u.st):'–';return '<th class="r3 '+(c==='AV'?'av':c==='–'?'':'stp')+' y0st"'+(ro()?'':' onclick="MP.'+((V.tab==='plan'||V.tab==='y1a')?'pst':'st26')+'(\''+esc(u.k)+'\')"')+' title="'+esc(u.id+' · '+(u.st?stName(u.st)+(u.man?' (changed in dashboard)':' (sheet: '+u.st+')'):'no status in the sheet')+(ro()?'':' · click to change'))+'">'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody>';
   var ut={},ud={},tP={},tD={};
   for(var m=1;m<=12;m++){if(V.mo!==''&&+V.mo!==m-1)continue;var wks=A.weeks.filter(function(w){return w.m===m});if(!wks.length)continue;
-    var mp=0,md=0,rec=m-1<=last,AR=(kd==='coach'?[{lv:0,lab:'ACTUAL'}]:[{lv:30,lab:'PE30'},{lv:90,lab:'PE90'}]).filter(function(R){return !R.lv||lok(R.lv)}),spanW=wks.length,spanA=AR.length*4,w27=function(u,w){return is27&&!ro()?' onclick="MP.cell(\''+esc(u.k)+'\','+w+')"':''};
+    var mp=0,md=0,rec=m-1<=last,AR=(kd==='coach'?[{lv:0,lab:'ACTUAL'}]:[{lv:30,lab:'PE30'},{lv:90,lab:'PE90'}]).filter(function(R){return !R.lv||lok(R.lv)}),spanW=wks.length,spanA=AR.length*4,w27=function(u,w){return ro()?'':' onclick="MP.'+(is27?'cell':'pl')+'(\''+esc(u.k)+'\','+w+')"'};
     wks.forEach(function(w){units.forEach(function(u){(pl[u.k+'|'+w.w]||[]).forEach(function(q){var l=planLv(q.t);if(l&&lok(l))mp++})})});
     units.forEach(function(u){(ac[u.k+'|'+m]||[]).forEach(function(q){if(lok(q.lv))md++})});
     if(showP)wks.forEach(function(w,wi){var c={};
       h+='<tr class="'+(wi===0?'mfirst':'')+'">'+(wi===0?'<td class="sl s0 mo" rowspan="'+spanW+'">'+MONF[m-1]+'</td>':'')+'<td class="sl s1 wn y0w">'+w.w+'</td>';
-      units.forEach(function(u){var qs=pl[u.k+'|'+w.w]||[];if(!qs.length){h+='<td'+(is27&&!ro()?' class="e"':'')+w27(u,w.w)+'></td>';return}
-        var pe=qs.filter(function(q){var l=planLv(q.t);return l&&lok(l)}),no=qs.filter(function(q){return !planLv(q.t)});
+      units.forEach(function(u){var qs=pl[u.k+'|'+w.w]||[];if(!qs.length){h+='<td'+(!ro()?' class="e"':'')+w27(u,w.w)+'></td>';return}
+        var pe=qs.filter(function(q){var l=planLv(q.t);return l&&lok(l)}),no=qs.filter(function(q){return !planLv(q.t)&&q.t});
         pe.forEach(function(q){var l=planLv(q.t);c[l]=(c[l]||0)+1;ut[u.k]=(ut[u.k]||0)+1});
-        if(pe.length){var l0=planLv(pe[0].t);h+='<td class="pe '+cls(l0)+(kd==='pgc'&&pe.length>1&&pe.some(function(q){return planLv(q.t)!==l0})?' pc':'')+(pe.some(function(q){return q.od})?' od':'')+'"'+w27(u,w.w)+' title="'+esc(u.id+' · week '+w.w+' · planned '+pe.map(function(q){return q.t}).join(', ')+(no.length?' · '+no.map(function(q){return q.t}).join(' · '):''))+'">'+pe.map(function(q){return 'PE'+planLv(q.t)}).join('+')+'</td>'}
-        else if(no.length&&!V.lv)h+='<td class="nt" title="'+esc(u.id+' · week '+w.w+' · '+no.map(function(q){return q.t}).join(' · '))+'">'+esc(no[0].t)+'</td>';else h+='<td></td>';});
+        if(pe.length){var l0=planLv(pe[0].t);h+='<td class="pe '+cls(l0)+(kd==='pgc'&&pe.length>1&&pe.some(function(q){return planLv(q.t)!==l0})?' pc':'')+(pe.some(function(q){return q.od})?' od':'')+(qs.some(function(q){return q.man})?' man':'')+'"'+w27(u,w.w)+' title="'+esc(u.id+' · week '+w.w+' · planned '+pe.map(function(q){return q.t}).join(', ')+(no.length?' · '+no.map(function(q){return q.t}).join(' · '):''))+'">'+pe.map(function(q){return 'PE'+planLv(q.t)}).join('+')+'</td>'}
+        else if(no.length&&!V.lv)h+='<td class="nt'+(no.some(function(q){return q.man})?' man':'')+'"'+w27(u,w.w)+' title="'+esc(u.id+' · week '+w.w+' · '+no.map(function(q){return q.t}).join(' · '))+'">'+esc(no[0].t)+'</td>';else h+='<td'+(!ro()?' class="e"':'')+w27(u,w.w)+'></td>';});
       var sw=0;lv.forEach(function(l){var v=lok(l)?(c[l]||0):0;sw+=v;tP[l]=(tP[l]||0)+v;h+='<td class="sm">'+v+'</td>'});
       h+='<td class="sm b">'+sw+'</td>'+(wi===0?'<td class="sm b mo2" rowspan="'+spanW+'">'+mp+'<br><small>planned</small></td>':'')+'</tr>';});
     /* ACTUAL block — same rows as the Excel: PE / DATE / DEPOT / PWO (PGC: one block for PE30, one for PE90) */
@@ -9637,7 +9639,7 @@ function y0GridT(kd,A,units,lv,lok,pl,ac,nt,last,cls,act){var SP=V.tab==='y0'||V
   var AR=(kd==='coach'?[{lv:0,lab:'DONE'}]:[{lv:30,lab:'PE30'},{lv:90,lab:'PE90'}]).filter(function(R){return !R.lv||lok(R.lv)});
   var cols=[];for(var m=1;m<=12;m++){if(V.mo!==''&&+V.mo!==m-1)continue;var wk=A.weeks.filter(function(w){return w.m===m});if(!wk.length)continue;
     if(SP)wk.forEach(function(w){cols.push({m:m,w:w.w})});else AR.forEach(function(R){cols.push({m:m,act:1,lv:R.lv,lab:R.lab})})}
-  var w27=function(u,w){return V.tab==='plan'&&!ro()?' onclick="MP.cell(\''+esc(u.k)+'\','+w+')"':''};
+  var w27=function(u,w){return ro()?'':' onclick="MP.'+(V.tab==='plan'?'cell':'pl')+'(\''+esc(u.k)+'\','+w+')"'};
   var mpA={};A.plan.forEach(function(q){var l=planLv(q.t);if(l&&lok(l))mpA[q.m]=(mpA[q.m]||0)+1});
   var ms=monthsOf(cols),mf=function(i){return i===0||cols[i-1].m!==cols[i].m?' mf':''};
   var h='<div class="mp-wrap"><table class="mpg mpt y0"><thead><tr><th class="sl t0 r1" rowspan="2">TYPE</th><th class="sl t1 r1" rowspan="2">UNIT</th><th class="sl t2 r1" rowspan="2">STATUS</th>';
@@ -9650,10 +9652,10 @@ function y0GridT(kd,A,units,lv,lok,pl,ac,nt,last,cls,act){var SP=V.tab==='y0'||V
     h+='<tr class="'+(ui===0||units[ui-1].type!==u.type?'tf':'')+'">'+typeCell(units,ui,u)+'<td class="sl t1 un" title="'+esc(u.id)+'">'+esc(shortId(kd,u))+'</td>'
       +'<td class="sl t2 '+(sc==='AV'?'av':sc==='–'?'':'stp')+' y0st"'+(ro()?'':' onclick="MP.'+((V.tab==='plan'||V.tab==='y1a')?'pst':'st26')+'(\''+esc(u.k)+'\')"')+' title="'+esc(u.id+' · '+(u.st?stName(u.st)+(u.man?' (changed in dashboard)':' (sheet: '+u.st+')'):'no status in the sheet')+(ro()?'':' · click to change'))+'">'+esc(sc)+'</td>';
     cols.forEach(function(c,i){var ck;
-      if(!c.act){var qs=pl[u.k+'|'+c.w]||[],pe=qs.filter(function(q){var l=planLv(q.t);return l&&lok(l)}),no=qs.filter(function(q){return !planLv(q.t)});
+      if(!c.act){var qs=pl[u.k+'|'+c.w]||[],pe=qs.filter(function(q){var l=planLv(q.t);return l&&lok(l)}),no=qs.filter(function(q){return !planLv(q.t)&&q.t});
         pe.forEach(function(q){var l=planLv(q.t);cc[i][l]=(cc[i][l]||0)+1;np++});
-        if(pe.length)h+='<td class="pe '+cls(planLv(pe[0].t))+(pe.some(function(q){return q.od})?' od':'')+mf(i)+'"'+w27(u,c.w)+' title="'+esc(u.id+' · week '+c.w+' · planned '+pe.map(function(q){return q.t}).join(', ')+(no.length?' · '+no.map(function(q){return q.t}).join(' · '):''))+'">'+pe.map(function(q){return 'PE'+planLv(q.t)}).join('+')+'</td>';
-        else if(no.length&&!V.lv)h+='<td class="nt'+mf(i)+'" title="'+esc(u.id+' · week '+c.w+' · '+no.map(function(q){return q.t}).join(' · '))+'">'+esc(no[0].t)+'</td>';else h+='<td class="'+(V.tab==='plan'&&!ro()?'e':'')+mf(i)+'"'+w27(u,c.w)+'></td>';return}
+        if(pe.length)h+='<td class="pe '+cls(planLv(pe[0].t))+(pe.some(function(q){return q.od})?' od':'')+(qs.some(function(q){return q.man})?' man':'')+mf(i)+'"'+w27(u,c.w)+' title="'+esc(u.id+' · week '+c.w+' · planned '+pe.map(function(q){return q.t}).join(', ')+(no.length?' · '+no.map(function(q){return q.t}).join(' · '):''))+'">'+pe.map(function(q){return 'PE'+planLv(q.t)}).join('+')+'</td>';
+        else if(no.length&&!V.lv)h+='<td class="nt'+(no.some(function(q){return q.man})?' man':'')+mf(i)+'"'+w27(u,c.w)+' title="'+esc(u.id+' · week '+c.w+' · '+no.map(function(q){return q.t}).join(' · '))+'">'+esc(no[0].t)+'</td>';else h+='<td class="'+(!ro()?'e':'')+mf(i)+'"'+w27(u,c.w)+'></td>';return}
       var as=(ac[u.k+'|'+c.m]||[]).filter(function(q){return c.lv?q.lv===c.lv:lok(q.lv)}),no2=(nt[u.k+'|'+c.m]||[]).filter(function(q){return c.lv?(!q.lv||q.lv===c.lv):true});
       as.forEach(function(q){cc[i][q.lv]=(cc[i][q.lv]||0)+1;nd++});ck=ro()?'':' onclick="MP.act(\''+esc(u.k)+'\','+c.m+','+c.lv+')"';
       var tip=esc(u.id+' · '+MONF[c.m-1]+' actual'+(as.length?' · '+as.map(function(q){return 'PE '+q.lv+' '+(q.d?fmt(q.d):'(date unclear)')+(q.lr||q.loc?' · '+(q.lr||q.loc):'')+(q.pwo?' · '+q.pwo:'')}).join(' | '):'')+(no2.length?' · '+no2.map(function(q){return q.t}).join(' · '):'')+(ro()?'':' · click to fill in / change'));
@@ -9749,6 +9751,21 @@ window.MP={
   st26:function(k){if(ro())return;var kd=kind(),A=T().actual&&T().actual[kd];if(!A)return;var u=A.units.filter(function(x){return x.k===k})[0];if(!u)return;var cur=u.st?stCode(u.st):'';
     var bt=function(c,l){return '<button class="xbtn'+(c===cur?' p':'')+'" onclick="MP.setSt26(\''+esc(k)+'\',\''+c+'\')">'+c+' · '+l+'</button>'};
     ov('Status '+A.year+' · '+esc(u.id),'<p>Now: <b>'+esc(cur||'–')+'</b>'+(u.man?' (changed in dashboard)':' (from the Excel)')+'. Choose the '+A.year+' status.</p><p class="mp-mut">This status is also used when you rebuild the '+planYear()+' plan (AV = planned). Importing the Excel again puts back the status from the sheet.</p>',bt('AV','Available')+bt('RB','Refurbishment')+bt('STP','Stop')+bt('US','Unserviceable')+'<button class="xbtn mp-del" onclick="MP.delU(\''+esc(k)+'\')">🗑 Remove from masterplan</button><button class="xbtn" onclick="MP.close()">Cancel</button>');},
+  pl:function(k,w){if(ro())return;var kd=kind(),A=T().actual&&T().actual[kd];if(!A)return;var u=A.units.filter(function(x){return x.k===k})[0];if(!u)return;
+    var wk=(A.weeks||[]).filter(function(x){return x.w===w})[0],qs=A.plan.filter(function(q){return q.k===k&&q.w===w}),cur=qs.filter(function(q){return q.t}).map(function(q){return q.t}).join(' + ');
+    var b=function(lab,arr,p){return '<button class="xbtn'+(p?' p':'')+'" onclick="MP.plSet(\''+esc(k)+'\','+w+','+esc(JSON.stringify(arr)).replace(/"/g,'&quot;')+')">'+lab+'</button>'};
+    var pes=kd==='coach'?b('PE60',['PE 60'],1)+b('PE90',['PE 90'],1):b('PE30',['PE 30'],1)+b('PE90',['PE 90'],1)+b('PE90 + PE30',['PE 90','PE 30'],1);
+    var note=qs.filter(function(q){return !planLv(q.t)}).map(function(q){return q.t})[0]||'';
+    ov('✏️ '+esc(u.id)+' · week '+w+(wk?' · '+MONF[wk.m-1]:'')+' '+A.year,
+      '<p>Now: <b>'+(cur?esc(cur):'empty')+'</b></p><p style="margin:10px 0 4px"><b>Planned PE</b></p><div style="display:flex;gap:6px;flex-wrap:wrap">'+pes+'</div>'
+      +'<p style="margin:14px 0 4px"><b>Note</b> (e.g. major service)</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">'+['MAJOR SERVICE','MAJOR REPAIR','REFURBISHMENT','OVERHAUL'].map(function(x){return '<button class="xbtn" onclick="document.getElementById(\'mpPlN\').value=\''+x+'\'">'+x+'</button>'}).join('')+'</div>'
+      +'<input id="mpPlN" type="text" value="'+esc(note)+'" placeholder="Type a note…" style="width:100%;padding:9px 10px;border:1px solid #ccc;border-radius:9px;font:inherit;text-transform:uppercase">'
+      +'<p style="font-size:.75rem;opacity:.75;margin-top:8px">Your change is kept even if you import the Excel again. 🗑 Clear empties the cell.</p>',
+      '<button class="xbtn" onclick="MP.plSet(\''+esc(k)+'\','+w+',[])">🗑 Clear</button><button class="xbtn" onclick="MP.close()">Cancel</button><button class="xbtn p" onclick="var v=document.getElementById(\'mpPlN\').value.trim().toUpperCase();if(v)MP.plSet(\''+esc(k)+'\','+w+',[v])">💾 Save note</button>')},
+  plSet:function(k,w,arr){if(ro())return;var kd=kind(),A=T().actual&&T().actual[kd];if(!A)return;var wk=(A.weeks||[]).filter(function(x){return x.w===w})[0],m=wk?wk.m:1;
+    A.plan=A.plan.filter(function(q){return !(q.k===k&&q.w===w)});
+    if(arr.length)arr.forEach(function(t){A.plan.push({k:k,m:m,w:w,t:t,man:1})});else A.plan.push({k:k,m:m,w:w,t:'',man:1,clr:1});
+    MP.close();changed();say('Week '+w+' updated — click 💾 Save')},
   setSt26:function(k,c){if(ro())return;var kd=kind(),A=T().actual[kd],u=A.units.filter(function(x){return x.k===k})[0];if(!u)return;u.st=c;u.man=1;MP.close();changed();say(u.id+' → '+c+' ('+A.year+') — click 💾 Save');},
   delU:function(k){if(ro())return;var kd=kind();if(!confirm('Remove this unit from the masterplan (2026 and '+planYear()+' views and totals)? You can restore it in ⚙ Settings.'))return;var t=T();t.del=t.del||{};t.del[kd]=t.del[kd]||{};t.del[kd][k]=1;MP.close();changed();say('Unit removed — click 💾 Save')},
   undelU:function(kd,k){if(ro())return;var t=T();t.del=t.del||{};t.del[kd]=t.del[kd]||{};t.del[kd][k]=0;MP.close();changed();say('Unit restored in the '+(planYear()-1)+' views — 🛠 Rebuild to plan it in '+planYear()+' — click 💾 Save')},
