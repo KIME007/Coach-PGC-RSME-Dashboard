@@ -7919,7 +7919,7 @@ function buildXlsx(sheets){
   var sid=function(s){if(!s)return 0;var k=JSON.stringify(s);if(idx[k]!=null)return idx[k];
     var fo=reg(fonts,'<font>'+(s.b?'<b/>':'')+(s.u?'<u/>':'')+'<sz val="'+(s.sz||10)+'"/>'+(s.col?'<color rgb="FF'+s.col+'"/>':'')+'<name val="Calibri"/></font>');
     var fi=s.fill?reg(fills,'<fill><patternFill patternType="solid"><fgColor rgb="FF'+s.fill+'"/><bgColor indexed="64"/></patternFill></fill>'):0;
-    var bw=s.bd==='m'?'medium':s.bd?'thin':'',bc=s.bc?'<color rgb="FF'+s.bc+'"/>':'<color auto="1"/>';var bo=bw?reg(borders,'<border><left style="'+bw+'">'+bc+'</left><right style="'+bw+'">'+bc+'</right><top style="'+bw+'">'+bc+'</top><bottom style="'+bw+'">'+bc+'</bottom><diagonal/></border>'):0;
+    var bw=s.bd==='m'?'medium':s.bd?'thin':'',bc=s.bc?'<color rgb="FF'+s.bc+'"/>':'<color auto="1"/>';var sd=function(n){return '<'+n+' style="'+bw+'">'+(s.ds&&s.ds.indexOf(n.charAt(0))>=0?'<color rgb="FF222222"/>':bc)+'</'+n+'>'};var bo=bw?reg(borders,'<border>'+sd('left')+sd('right')+sd('top')+sd('bottom')+'<diagonal/></border>'):0;
     var nf=s.date?164:s.num?165:s.dmy?166:0;
     xfs.push('<xf numFmtId="'+nf+'" fontId="'+fo+'" fillId="'+fi+'" borderId="'+bo+'" xfId="0" applyFont="1"'+(fi?' applyFill="1"':'')+(bo?' applyBorder="1"':'')+(nf?' applyNumberFormat="1"':'')
       +' applyAlignment="1"><alignment horizontal="'+(s.h||'center')+'" vertical="center"'+(s.wrap?' wrapText="1"':s.shrink?' shrinkToFit="1"':'')+'/></xf>');
@@ -9337,8 +9337,9 @@ table.mpg .y0w{cursor:default}table.mpg .y0st{cursor:pointer}table.mpg td.pe.ac{
 table.mpg td.nt{font-size:.5rem;color:#7a5a00;font-style:italic;max-width:70px;overflow:hidden;text-overflow:ellipsis;background:#fdf6e3;cursor:help}
 #pMP .mp-legend .lg-nt{background:#fdf6e3;font-style:italic;font-weight:600;color:#7a5a00}
 table.mpg tr.act td{height:19px;padding:0 4px;font-size:.58rem;line-height:1.15}table.mpg tr.act.a0 td{border-top:1px solid #b9a24a}table.mpg tr.act td.ad{font-weight:600;color:#333;background:#FFF4CC;cursor:pointer}table.mpg tr.act td.ae{cursor:pointer}table.mpg tr.act td.ae:hover,table.mpg tr.act td.ad:hover{background:#ffe58a}
-table.mpg.xl td{background:#EEF3E2;height:22px;font-weight:700;font-size:.66rem;overflow:hidden;border-right:1px solid #8f8f8f;border-bottom:1px solid #8f8f8f}
-table.mpg.xl tr.act td{background:#EEF3E2;height:22px;font-size:.64rem}
+table.mpg.xl td,table.mpg.xl tr.act td,#mpOv .hc0{background:#EEF3E2}
+table.mpg.xl td{height:22px;font-weight:700;font-size:.66rem;overflow:hidden;border-right:1px solid #8f8f8f;border-bottom:1px solid #8f8f8f}
+table.mpg.xl tr.act td{height:22px;font-size:.64rem}
 table.mpg.xl td.p30{background:#FFC000}table.mpg.xl td.p90{background:#00B0F0}table.mpg.xl td.c60{background:#9DC3E6}table.mpg.xl td.c90{background:#92D050}
 table.mpg.y0 th,table.mpg.y0 td{text-align:center!important;vertical-align:middle!important}
 table.mpg.y0 td.pe,table.mpg.y0 td.ad,table.mpg.y0 td.nt{line-height:1.2}
@@ -9427,10 +9428,10 @@ table.mpf td.p30,table.mpf td.p30:hover{background:#fc0}table.mpf td.p90,table.m
 table.mpf td.a30{background:#ffc000}table.mpf td.a90{background:#00b0f0}
 @media (max-width:760px){table.mpf .s0{position:static}table.mpf thead .s0{position:sticky;left:auto;z-index:3}table.mpf .s1{left:0}}
 @media (max-width:760px){#pMP h2{font-size:1.2rem;width:100%}#pMP .mp-top .xbtn{flex:1 1 calc(50% - 6px);justify-content:center}#pMP .mp-wrap{max-height:68vh}#pMP .mp-views{gap:8px;flex-wrap:nowrap}#pMP .mp-views>.mp-seg{flex:1}#pMP .mp-views>.mp-seg button{flex:1;padding:7px 6px}#pMP .mp-seg button,#pMP .mp-ys select{height:44px}#pMP .mp-ys select{min-width:58px;padding:0 6px}}
-table.mpg.xl td.hl{cursor:pointer;color:#1b1b1b;font-weight:800;font-size:.56rem;line-height:1.15;white-space:normal;letter-spacing:0!important;padding:0 1px}table.mpg.mpr td.hl{white-space:nowrap;text-overflow:ellipsis}table.mpg.xl td.hl:hover{filter:brightness(.94)}
+table.mpg.xl td.hl{cursor:pointer;color:#000;font-weight:800;font-size:.56rem;line-height:1.15;white-space:normal;letter-spacing:0!important;padding:0 1px}table.mpg.mpr td.hl{white-space:nowrap;text-overflow:ellipsis}table.mpg.xl td.hl:hover{filter:brightness(.94)}
 table.mpg.xl td.hl.hc1,#mpOv .hc1{background:#D7BDF2}table.mpg.xl td.hl.hc2,#mpOv .hc2{background:#FFF176}table.mpg.xl td.hl.hc3,#mpOv .hc3{background:#F7B2CF}table.mpg.xl td.hl.hc4,#mpOv .hc4{background:#8FE0D2}table.mpg.xl td.hl.hc5,#mpOv .hc5{background:#CFC6B8}
-table.mpg.xl td.ad.hp,table.mpg.xl td.nt.hp,table.mpg.xl td.pe.hp{box-shadow:inset 3px 0 0 #7a3fb8,inset -3px 0 0 #7a3fb8!important}
-#mpOv .mp-hq{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#mpOv .mp-hc{display:flex;gap:10px;margin:6px 0 10px}#mpOv .mp-hc label{cursor:pointer}#mpOv .mp-hc input{position:absolute;opacity:0}#mpOv .mp-hc span{display:block;width:44px;height:28px;border-radius:7px;border:1px solid rgba(0,0,0,.3)}#mpOv .mp-hc input:checked+span{outline:3px solid var(--xc-gold);outline-offset:2px}#mpOv .mp-hc input:focus-visible+span{outline:3px solid var(--xc-ink);outline-offset:2px}
+table.mpg.xl td.hl,table.mpg.xl td.hp{border-top:0!important;border-left:0!important}table.mpg.xl td.ot{border-top:1px solid #222!important}table.mpg.xl td.ol{border-left:1px solid #222!important}table.mpg.xl td.ob{border-bottom:1px solid #222!important}table.mpg.xl td.or{border-right:1px solid #222!important}
+#mpOv .mp-hq{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#mpOv .mp-hc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 10px}#mpOv .mp-hc .hc0{width:auto;padding:0 12px;border-color:#222;color:#111;font-size:.8rem;font-weight:700;line-height:26px}#mpOv .mp-hc .xbtn{position:relative;margin:0;overflow:hidden}#mpOv .mp-hc .xbtn input{inset:0;width:100%;height:100%;padding:0;cursor:pointer}#mpOv .mp-hc .xbtn:focus-within{outline:3px solid var(--xc-gold)}#mpOv table.mp-ht i.hc0{border:1px solid #222}#mpOv .mp-hc label{cursor:pointer}#mpOv .mp-hc input{position:absolute;opacity:0}#mpOv .mp-hc span{display:block;width:44px;height:28px;border-radius:7px;border:1px solid rgba(0,0,0,.3)}#mpOv .mp-hc input:checked+span{outline:3px solid var(--xc-gold);outline-offset:2px}#mpOv .mp-hc input:focus-visible+span{outline:3px solid var(--xc-ink);outline-offset:2px}
 @media (max-width:560px){#mpOv .mp-form.mp-hf{grid-template-columns:minmax(0,1fr)}}#mpOv .mp-hf{margin-top:10px}#mpOv .mp-hw{display:flex;gap:6px}#mpOv .mp-hw select{flex:1;min-width:0}#mpOv .mp-hi{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--xc-line);padding-top:10px;margin-top:10px}#mpOv .mp-hi select{font:inherit;padding:6px 8px;border:1px solid #c9b9a0;border-radius:8px}
 #mpOv table.mp-ht{width:100%;border-collapse:collapse;font-size:.84rem}#mpOv table.mp-ht th,#mpOv table.mp-ht td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--xc-line)}#mpOv table.mp-ht i{display:inline-block;font-style:normal;color:#1b1b1b;font-weight:700;padding:1px 7px;border-radius:5px}#mpOv .mp-hs{max-height:46vh;overflow:auto;margin-top:10px}
 @media print{#pMP .mp-top,#pMP .mp-views,#pMP .mp-bar{display:none}}
@@ -9815,7 +9816,7 @@ function likeY0(us){var R=((T().actual&&T().actual.pgc&&T().actual.pgc.units)||[
 function spTip(pe){return pe.map(function(q){return q.t+(q.d?' ('+fmt(q.d)+(q.due&&q.due!==q.w?', due in week '+q.due:'')+')':'')}).join(' + ')}
 /* ---------- highlights by hand (Masterplan and Actual, Coach and PGC, every year) ----------
    T().hl[year].plan[kind] = planned period, T().hl[year].act[kind] = what really happened. Two separate lists: nothing written in one is read by the other, except by the copy button.
-   {id, k: unit, a / b: first / last week as month*100+week, t: text, c: colour 1-5, f: ids it was copied from (Actual only)}. Actual has one column / block per month, so it shows every month the period touches. */
+   {id, k: unit, a / b: first / last week as month*100+week, t: text, c: colour: 0 = table colour (the empty cells), 1-5 = fixed colours, '#rrggbb' = own colour, f: ids it was copied from (Actual only)}. Actual has one column / block per month, so it shows every month the period touches. */
 var HLT=['REFURBISHMENT','OVERHAUL','MAJOR SERVICE','MAJOR REPAIR'],HU=[],HM=null;
 function hlAct(){return V.tab==='y1a'||V.tab==='y0a'}
 function hlSrc(kd){return V.tab==='plan'||V.tab==='y1a'?a27(kd):(T().actual&&T().actual[kd])||null}
@@ -9832,15 +9833,21 @@ function hlName(kd,k){var u=hlUnits(kd).filter(function(x){return x.k===k})[0];r
 function hlPes(A,h,act){return act?A.pe.filter(function(q){return q.k===h.k&&hlIn(h,q.m)}):A.plan.filter(function(q){return q.k===h.k&&planLv(q.t)&&hlIn(h,q.m,q.w)})}
 /* cells of one highlight that hold no PE or remark become one long cell: unit|slot -> {h,n,t} first cell, 0 = part of it, {p:1,h} = cell with a PE on top */
 function hlRuns(kd,Y,act,units,slots,busy){var L=hlGet(kd,Y,act),o={},mn=act||!V.rot?1:3;if(L.length)units.forEach(function(u){var me=L.filter(function(h){return h.k===u.k}),run=null,rs=[];if(!me.length)return;
-    slots.forEach(function(s){var hs=me.filter(function(h){return hlIn(h,s.m,s.w)}),id=hs.map(function(h){return h.id}).join(),c=u.k+'|'+s.id;if(!hs.length){run=null;return}if(busy(u,s)){o[c]={h:hs,p:1};run=null;return}
-      if(run&&run.id===id){run.n++;o[c]=0}else{run=o[c]={id:id,h:hs,n:1,t:''};rs.push(run)}});
+    var G=slots.map(function(s){var hs=me.filter(function(h){return hlIn(h,s.m,s.w)});return {h:hs,id:hs.map(function(h){return h.id}).join()}});
+    slots.forEach(function(s,i){var hs=G[i].h,id=G[i].id,c=u.k+'|'+s.id,f=!i||G[i-1].id!==id,l=i===G.length-1||G[i+1].id!==id;if(!hs.length){run=null;return}if(busy(u,s)){o[c]={h:hs,p:1,f:f,l:l};run=null;return}
+      if(run&&run.id===id){run.n++;run.l=l;o[c]=0}else{run=o[c]={id:id,h:hs,n:1,t:'',f:f,l:l};rs.push(run)}});
     rs.forEach(function(r){var b=rs.filter(function(x){return x.id===r.id}).sort(function(x,y){return y.n-x.n})[0];if(r.n>=mn||r===b)r.t=r.h.map(function(h){return h.t}).filter(Boolean).join(' / ')})});return o}
-function hlTd(A,u,x,act,span,c){return '<td class="hl hc'+(x.h[0].c||1)+(c||'')+'" '+span+(ro()?'':' onclick="MP.hl(\''+x.h.map(function(h){return h.id}).join()+'\')"')+' title="'+esc(u.id+' · '+x.h.map(function(h){return (h.t||'Highlight')+', '+hlPer(A,h,act)}).join(' | ')+(ro()?'':' · click to change'))+'">'+esc(x.t)+'</td>'}
+/* black text on a light colour, white text on a dark one */
+function hlInk(c){var v=[1,3,5].map(function(i){var x=parseInt(c.substr(i,2),16)/255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]>.179?'#000000':'#ffffff'}
+function hlCl(c,k){if(/^#[0-9a-f]{6}$/i.test(c))return 'class="'+k+' hcx" data-light style="background:'+c+';color:'+hlInk(c)+'"';return 'class="'+k+' hc'+(c==null?1:+c||0)+'"'}
+/* sides of the border around the whole period; f / l = first / last cell of it */
+function hlEd(f,l){return V.rot?' ot ob'+(f?' ol':'')+(l?' or':''):' ol or'+(f?' ot':'')+(l?' ob':'')}
+function hlTd(A,u,x,act,span){return '<td '+hlCl(x.h[0].c,'hl'+hlEd(x.f,x.l))+' '+span+(ro()?'':' onclick="MP.hl(\''+x.h.map(function(h){return h.id}).join()+'\')"')+' title="'+esc(u.id+' · '+x.h.map(function(h){return (h.t||'Highlight')+', '+hlPer(A,h,act)}).join(' | ')+(ro()?'':' · click to change'))+'">'+esc(x.t)+'</td>'}
 function hlBar(kd,Y,act){if(ro())return '';var n=HU.some(function(u){return u.key===[kd,Y,act?1:0].join()});
   return '<button class="xbtn" onclick="MP.hlN()">🖍 Add highlight</button><button class="xbtn" onclick="MP.hlUndo()"'+(n?'':' disabled style="opacity:.45;cursor:default"')+' title="Undo the last highlight change in this view">↩ Undo highlight</button>'+(act?'<button class="xbtn" onclick="MP.hlCopy()">⧉ Copy from Masterplan</button>':'')}
 /* every change goes through here: one list is replaced, the step is kept for Undo, then saved at once */
 function hlPut(L,msg,pe){var kd=kind(),Y=hlSrc(kd).year,act=hlAct(),was=isD(),b=JSON.stringify(hlGet(kd,Y,act));hlSet(kd,Y,act,L);HU.push({key:[kd,Y,act?1:0].join(),b:b,a:JSON.stringify(L),pe:pe});if(HU.length>40)HU.shift();MP.close();keep(msg,was)}
-function hlDlg(h){var kd=kind(),A=hlSrc(kd),act=hlAct();if(!A)return;var us=hlUnits(kd),old=!!h.id,L=hlGet(kd,A.year,act),n=old?hlPes(A,h,act).length:0,u=us.filter(function(x){return x.k===h.k})[0];
+function hlDlg(h){var kd=kind(),A=hlSrc(kd),act=hlAct();if(!A)return;var us=hlUnits(kd),old=!!h.id,own=/^#/.test(h.c)?h.c:'',L=hlGet(kd,A.year,act),n=old?hlPes(A,h,act).length:0,u=us.filter(function(x){return x.k===h.k})[0];
   var mo=function(id,v,z){return '<select id="'+id+'"'+(act?'':' onchange="MP.hlW(\''+id+'\','+z+')"')+'>'+MONF.map(function(m,i){return '<option value="'+(i+1)+'"'+(hlM(v)===i+1?' selected':'')+'>'+m+'</option>'}).join('')+'</select>'},
     wk=function(id,v){return act?'':'<select id="'+id+'w" aria-label="Week">'+hlWkO(A,hlM(v),v%100)+'</select>'},ins='';
   if(old){var can=u&&!u.ghost,op=[];for(var m=hlM(h.a);m<=hlM(h.b);m++)if(act)(kd==='pgc'?[30,90]:[0]).forEach(function(l){op.push('<option value="'+m+'|'+l+'">'+MONF[m-1]+(l?' · PE'+l:'')+'</option>')});else hlWk(A,m).forEach(function(w){if(hlIn(h,m,w))op.push('<option value="'+w+'">Week '+w+' · '+MONF[m-1]+'</option>')});
@@ -9850,12 +9857,13 @@ function hlDlg(h){var kd=kind(),A=hlSrc(kd),act=hlAct();if(!A)return;var us=hlUn
     +'<div class="mp-form mp-hf"><label>Unit<select id="hlK">'+(h.k?'':'<option value="">Choose…</option>')+us.map(function(x){return '<option value="'+esc(x.k)+'"'+(x.k===h.k?' selected':'')+'>'+esc(x.id)+'</option>'}).join('')+'</select></label><label>Text<input id="hlT" type="text" maxlength="40" autocomplete="off" style="text-transform:uppercase" value="'+esc(h.t||'')+'"></label>'
     +'<label>From<span class="mp-hw">'+mo('hlA',h.a,0)+wk('hlA',h.a)+'</span></label><label>To<span class="mp-hw">'+mo('hlB',h.b,1)+wk('hlB',h.b)+'</span></label></div>'
     +'<div class="mp-hq">'+HLT.map(function(x){return '<button class="xbtn" onclick="document.getElementById(\'hlT\').value=\''+x+'\'">'+x+'</button>'}).join('')+'</div>'
-    +'<div class="mp-hc" role="radiogroup" aria-label="Colour">'+['Purple','Yellow','Pink','Teal','Grey'].map(function(x,i){return '<label title="'+x+'"><input type="radio" name="hlC" aria-label="'+x+'" value="'+(i+1)+'"'+((h.c||1)===i+1?' checked':'')+'><span class="hc'+(i+1)+'"></span></label>'}).join('')+'</div>'+ins,
+    +'<div class="mp-hc" role="radiogroup" aria-label="Colour">'+['Table colour','Light purple','Yellow','Pink','Mint','Beige'].map(function(x,i){return '<label title="'+x+'"><input type="radio" name="hlC" aria-label="'+x+'" value="'+i+'"'+((old&&h.c==null?1:h.c)===i?' checked':'')+'><span class="hc'+i+'">'+(i?'':x)+'</span></label>'}).join('')
+      +'<label title="Your colour" id="hlCo"'+(own?'':' style="display:none"')+'><input type="radio" name="hlC" aria-label="Your colour" value="x"'+(own?' checked':'')+'><span id="hlCs" data-light style="background:'+(own||'#ffffff')+'"></span></label><label class="xbtn">More colours<input type="color" id="hlCx" aria-label="More colours" value="'+(own||'#8ab4f8')+'" oninput="MP.hlC(this.value)" onchange="MP.hlC(this.value)"></label></div>'+ins,
     (old?'<button class="xbtn mp-del" onclick="MP.hlDel(\''+h.id+'\')">🗑 Delete highlight</button>'+(L.some(function(x){return x.k===h.k&&x.id!==h.id})?'<button class="xbtn" onclick="MP.hlMg(\''+h.id+'\')">🔗 Merge…</button>':''):'')+'<button class="xbtn" onclick="MP.close()">Cancel</button><button class="xbtn p" onclick="MP.hlSave(\''+(h.id||'')+'\')">💾 Save</button>')}
 function hlWkO(A,m,w){return hlWk(A,m).map(function(x){return '<option value="'+x+'"'+(x===w?' selected':'')+'>Week '+x+'</option>'}).join('')}
 /* the highlight as typed in the dialog; in Actual an unchanged month keeps its exact week */
 function hlRead(id){var kd=kind(),A=hlSrc(kd),act=hlAct(),o=hlGet(kd,A.year,act).filter(function(x){return x.id===id})[0],g=function(i,z){var m=+$(i).value,w=$(i+'w'),v=z?'b':'a';return w&&w.value?m*100+ +w.value:act&&o&&hlM(o[v])===m?o[v]:hlEnd(A,m,z)},c=document.querySelector('#mpOv input[name=hlC]:checked');
-  var n=Object.assign({},o||{id:hlId()},{k:$('hlK').value,a:g('hlA',0),b:g('hlB',1),t:$('hlT').value.replace(/\s+/g,' ').trim().toUpperCase(),c:c?+c.value:1});
+  var n=Object.assign({},o||{id:hlId()},{k:$('hlK').value,a:g('hlA',0),b:g('hlB',1),t:$('hlT').value.replace(/\s+/g,' ').trim().toUpperCase(),c:!c?0:c.value==='x'?$('hlCx').value.toLowerCase():+c.value});
   if(!n.k)return say('⚠ Choose the unit'),null;if(n.b<n.a)return say('⚠ “To” must be after “From”'),null;if(!n.t)return say('⚠ Type the text of the highlight'),null;return n}
 function hlId(){return 'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 /* one highlight out of several of the same unit; anything the new period covers joins too */
@@ -9866,7 +9874,7 @@ function hlMerge(n,L0){var kd=kind(),A=hlSrc(kd),act=hlAct(),all=hlGet(kd,A.year
   ov('🔗 Merge highlights · '+esc(hlName(kd,n.k)),'<p>Highlights of one unit cannot overlap. These become <b>one</b> highlight:</p>'.replace('Highlights of one unit cannot overlap. ',L0.over?'Highlights of one unit cannot overlap. ':'')+hlTab([n].concat(L).map(function(x){return [x,hlPer(A,x,act)]}))
     +'<p>New period: <b>'+hlPer(A,r,act)+'</b></p><div class="mp-form"><label>Text<input id="hlX" type="text" maxlength="40" autocomplete="off" style="text-transform:uppercase" value="'+esc(n.t)+'"></label></div>'+(tx.length>1?'<div class="mp-hq">'+tx.map(function(x){return '<button class="xbtn" onclick="document.getElementById(\'hlX\').value=this.textContent">'+esc(x)+'</button>'}).join('')+'</div>':''),
     '<button class="xbtn" onclick="MP.close()">Cancel, change nothing</button><button class="xbtn p" onclick="MP.hlMgOk()">🔗 Merge</button>')}
-function hlTab(R,h){return '<div class="mp-hs"><table class="mp-ht">'+(h?'<tr>'+h.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>':'')+R.map(function(r){return '<tr>'+(h?'<td><b>'+esc(hlName(kind(),r[0].k))+'</b></td>':'')+'<td><i class="hc'+(r[0].c||1)+'">'+esc(r[0].t)+'</i></td>'+r.slice(1).map(function(x){return '<td>'+x+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>'}
+function hlTab(R,h){return '<div class="mp-hs"><table class="mp-ht">'+(h?'<tr>'+h.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>':'')+R.map(function(r){return '<tr>'+(h?'<td><b>'+esc(hlName(kind(),r[0].k))+'</b></td>':'')+'<td><i '+hlCl(r[0].c,'')+'>'+esc(r[0].t)+'</i></td>'+r.slice(1).map(function(x){return '<td>'+x+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>'}
 /* what the copy button would do: one line per Masterplan highlight */
 function hlCopyL(k){var kd=kind(),A=hlSrc(kd),act=hlGet(kd,A.year,true).slice(),us=hlUnits(kd),ix={};us.forEach(function(u,i){ix[u.k]=i});
   return hlGet(kd,A.year,false).filter(function(h){return h.k in ix&&(!k||h.k===k)}).sort(function(a,b){return ix[a.k]-ix[b.k]||a.a-b.a}).map(function(h){var c=act.filter(function(x){return x.k===h.k&&(x.f||[]).indexOf(h.id)>=0})[0],o=act.filter(function(x){return x.k===h.k&&x.a<=h.b&&x.b>=h.a})[0];
@@ -9905,7 +9913,7 @@ function y0Html(kd){var t=T(),is27=V.tab==='plan'||V.tab==='y1a',showP=V.tab==='
   /* highlights: the cells of the table in drawing order */
   var SL=[],RA=(kd==='coach'?[0]:[30,90]).filter(function(l){return !l||lok(l)});for(var mi=1;mi<=12;mi++){if(V.mo!==''&&+V.mo!==mi-1)continue;if(showP)A.weeks.forEach(function(w){if(w.m===mi)SL.push({m:mi,w:w.w,id:mi+'|'+w.w})});else if(A.weeks.some(function(w){return w.m===mi}))RA.forEach(function(l){SL.push({m:mi,lv:l,id:mi+'|'+l})})}
   var HR=hlRuns(kd,Y,showA,units,SL,function(u,s){return showP?(pl[u.k+'|'+s.w]||[]).some(function(q){var l=planLv(q.t);return l?lok(l):q.t&&!V.lv}):(ac[u.k+'|'+s.m]||[]).some(function(q){return s.lv?q.lv===s.lv:lok(q.lv)})||(nt[u.k+'|'+s.m]||[]).some(function(q){return s.lv?(!q.lv||q.lv===s.lv):true})});
-  var hp=function(u,m,x){var r=HR[u.k+'|'+m+'|'+x];return r&&r.p?' hp':''};
+  var hp=function(u,m,x,fi){var r=HR[u.k+'|'+m+'|'+x];return r&&r.p?' hp'+hlEd(r.f&&!fi,r.l&&(fi==null||fi===3)):''};
   if(V.rot)return h+y0GridT(kd,A,units,lv,lok,pl,ac,nt,last,cls,act,HR,hp);
   var groups=[];units.forEach(function(u){if(groups.length&&groups[groups.length-1].t===u.type)groups[groups.length-1].n++;else groups.push({t:u.type,n:1})});
   var UW=kd==='pgc'?110:92,tw=78+64+units.length*UW+lv.length*54+54+76;
@@ -9938,7 +9946,7 @@ function y0Html(kd){var t=T(),is27=V.tab==='plan'||V.tab==='y1a',showP=V.tab==='
           if(fi===0)qs.forEach(function(q){c2[q.lv]=(c2[q.lv]||0)+1;ud[u.k]=(ud[u.k]||0)+1});
           var tip=esc(u.id+' · '+MONF[m-1]+' actual'+(qs.length?' · '+qs.map(function(q){return 'PE '+q.lv+' '+(q.d?fmt(q.d):'(date unclear)')+(q.lr||q.loc?' · '+(q.lr||q.loc):'')+(q.pwo?' · '+q.pwo:'')}).join(' | '):'')+(no.length?' · '+no.map(function(q){return q.t}).join(' · '):'')+(ro()||u.ghost?'':' · click to fill in / change'));
           if(qs.length){var v=qs.map(function(q){return f==='pe'?'PE'+q.lv:f==='date'?(q.d?dmy(q.d):'?'):f==='depot'?esc(q.lr||depS(q.loc)):esc(q.pwo||'')}).join('<br>');
-            h+='<td class="'+(fi===0?'pe ac '+cls(qs[0].lv)+(qs.some(function(q){return q.man})?' man':''):'ad t'+cls(qs[0].lv)+(fi===3?' alast':''))+hp(u,m,R.lv)+'"'+ck+' title="'+tip+'">'+v+'</td>'}
+            h+='<td class="'+(fi===0?'pe ac '+cls(qs[0].lv)+(qs.some(function(q){return q.man})?' man':''):'ad t'+cls(qs[0].lv)+(fi===3?' alast':''))+hp(u,m,R.lv,fi)+'"'+ck+' title="'+tip+'">'+v+'</td>'}
           else if(fi===0&&no.length){skip[u.k]=1;h+='<td class="nt ntm'+hp(u,m,R.lv)+'" rowspan="4"'+ck+' title="'+tip+'">'+esc(no[0].t)+'</td>'}
           else h+='<td class="ae"'+ck+(ro()?'':' title="'+tip+'"')+'></td>';});
         if(fi===0){var s2=0,show=rec||Object.keys(c2).length;lv.forEach(function(l){var v=lok(l)?(c2[l]||0):0;s2+=v;tD[l]=(tD[l]||0)+v;h+='<td class="sm ac2" rowspan="4">'+(show?v:'–')+'</td>'});h+='<td class="sm b ac2" rowspan="4">'+(show?s2:'–')+'</td>';if(ri===0)h+='<td class="sm b mo2" rowspan="'+spanA+'">'+(show?md+'<br><small>done'+(mp?' · '+Math.round(md/mp*100)+'%':'')+'</small>':'–')+'</td>'}
@@ -10009,7 +10017,7 @@ function y0GridT(kd,A,units,lv0,lok,pl,ac,nt,last,cls,act,HR,hp){var SP=V.tab===
     if(!ui||units[ui-1].type!==u.type){for(var n=0,j=ui;j<units.length&&units[j].type===u.type;j++)n++;var c0=TYC[u.type]||TYC.SPECIAL;tc='<th class="sl q0 gh" rowspan="'+n+'" style="background:'+c0[0]+';color:'+c0[1]+'">'+esc(u.type==='SPECIAL'?'SPECIAL COACHES':u.type)+'</th>'}
     h+='<tr>'+tc+'<th class="sl q1 un" title="'+esc(u.id)+'">'+esc(u.id)+'</th>'
       +'<th class="sl q2 '+(sc==='AV'?'av':sc==='–'?'':sc==='MNS'||sc==='MJS'?'svc':'stp')+' y0st"'+(ro()?'':' onclick="MP.'+((V.tab==='plan'||V.tab==='y1a')?'pst':'st26')+'(\''+esc(u.k)+'\')"')+' title="'+esc(u.id+' · '+(u.st?stName(u.st)+(u.w?' ('+u.w+')':u.man?' (changed in dashboard)':A.is27?'':' (sheet: '+u.st+')'):'no status in the sheet')+(ro()?'':' · click to change'))+'">'+esc(sc)+'</th>';
-    cols.forEach(function(c,i){var ck,hk=c.act?c.lv:c.w,hr=HR[u.k+'|'+c.m+'|'+hk];if(hr===0)return;if(hr&&!hr.p){h+=hlTd(A,u,hr,c.act,'colspan="'+hr.n+'"',mf(i));return}
+    cols.forEach(function(c,i){var ck,hk=c.act?c.lv:c.w,hr=HR[u.k+'|'+c.m+'|'+hk];if(hr===0)return;if(hr&&!hr.p){h+=hlTd(A,u,hr,c.act,'colspan="'+hr.n+'"');return}
       if(!c.act){var qs=pl[u.k+'|'+c.w]||[],pe=qs.filter(function(q){var l=planLv(q.t);return l&&lok(l)}),no=qs.filter(function(q){return !planLv(q.t)&&q.t});
         pe.forEach(function(q){var l=planLv(q.t);cc[i][l]=(cc[i][l]||0)+1;np++});
         if(pe.length)h+='<td class="pe '+cls(planLv(pe[0].t))+(kd==='pgc'&&pe.some(function(q){return planLv(q.t)!==planLv(pe[0].t)})?' pc':'')+(qs.some(function(q){return q.man})?' man':'')+hp(u,c.m,hk)+mf(i)+'"'+w27(u,c.w)+' title="'+esc(u.id+' · week '+c.w+' · planned '+spTip(pe)+(no.length?' · '+no.map(function(q){return q.t}).join(' · '):''))+'">'+pe.map(function(q){return 'PE'+planLv(q.t)}).join('+')+'</td>';
@@ -10040,10 +10048,10 @@ function sheetPdf(sh){var G=sh.print,s=G.scale/100,PW=1190.55,PH=841.89,pages=[]
   var date=function(v){var d=new Date(Date.UTC(1899,11,30)+v*864e5);return d.getUTCDate()+'/'+(d.getUTCMonth()+1)+'/'+d.getUTCFullYear()};
   var org={},cov={};sh.merges.forEach(function(m){var q=m.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/),a=xlNo(q[1]),b=+q[2],c=xlNo(q[3]),d=+q[4];org[a+'|'+b]=[c-a+1,d-b+1];for(var x=a;x<=c;x++)for(var y=b;y<=d;y++)if(x!==a||y!==b)cov[x+'|'+y]=1});
   var rng=function(a,b){for(var o=[];a<=b;a++)o.push(a);return o},np=G.cp.length*G.rp.length;
-  G.cp.forEach(function(cp){G.rp.forEach(function(rp){var C=rng(1,G.nc).concat(rng(cp[0],cp[1])),R=rng(G.r0,G.r0+G.nr-1).concat(rng(rp[0],rp[1])),out=[],tx=[],ln=[],X={},Y={},x,y,w=0;
+  G.cp.forEach(function(cp){G.rp.forEach(function(rp){var C=rng(1,G.nc).concat(rng(cp[0],cp[1])),R=rng(G.r0,G.r0+G.nr-1).concat(rng(rp[0],rp[1])),out=[],tx=[],ln=[],dk=[],X={},Y={},x,y,w=0;
     C.forEach(function(c){w+=G.cw(c)*s});x=(PW-w)/2;y=PH-G.mt;C.forEach(function(c){X[c]=x;x+=G.cw(c)*s});R.forEach(function(r){Y[r]=y;y-=G.rh(r)*s});
     var text=function(t,x,y,z,col){tx.push(rgb(col||'000000')+' rg BT /F1 '+g(z)+' Tf '+g(x)+' '+g(y)+' Td ('+t.replace(/[\\()]/g,'\\$&')+') Tj ET')};
-    R.forEach(function(r){C.forEach(function(c){var k=c+'|'+r,q=sh.cells[CL(c)+r];if(!q||cov[k])return;var m=org[k]||[1,1],cw=0,ch=0,i,st=q.s;for(i=0;i<m[0];i++)cw+=G.cw(c+i)*s;for(i=0;i<m[1];i++)ch+=G.rh(r+i)*s;
+    R.forEach(function(r){C.forEach(function(c){var k=c+'|'+r,q=sh.cells[CL(c)+r];if(q&&q.s&&q.s.ds){var d=q.s.ds,x1=X[c],x2=x1+G.cw(c)*s,y1=Y[r],y2=y1-G.rh(r)*s;[['t',x1,y1,x2,y1],['b',x1,y2,x2,y2],['l',x1,y1,x1,y2],['r',x2,y1,x2,y2]].forEach(function(e){if(d.indexOf(e[0])>=0)dk.push(g(e[1])+' '+g(e[2])+' m '+g(e[3])+' '+g(e[4])+' l')})}if(!q||cov[k])return;var m=org[k]||[1,1],cw=0,ch=0,i,st=q.s;for(i=0;i<m[0];i++)cw+=G.cw(c+i)*s;for(i=0;i<m[1];i++)ch+=G.rh(r+i)*s;
       if(st.fill)out.push(rgb(st.fill)+' rg '+[X[c],Y[r],cw,-ch].map(g).join(' ')+' re f');ln.push([X[c],Y[r],cw,-ch].map(g).join(' ')+' re');
       if(q.v==null||q.v==='')return;var z=st.sz*s,L=[],mx=cw-2*s;clean(st.dmy&&typeof q.v==='number'?date(q.v):q.v).split('\n').forEach(function(t){var l='';t.split(' ').forEach(function(x){var n=l?l+' '+x:x;if(l&&tw(n,z)>mx){L.push(l);l=x}else l=n});L.push(l)});
       var big=Math.max.apply(null,L.map(function(t){return tw(t,z)})),lh=1.2;if(big>mx)z*=mx/big;if(L.length*z*lh>ch-.5)z*=(ch-.5)/(L.length*z*lh);
@@ -10051,7 +10059,7 @@ function sheetPdf(sh){var G=sh.print,s=G.scale/100,PW=1190.55,PH=841.89,pages=[]
     var t=clean(sh.title);text(t,(PW-tw(t,16))/2,PH-36,16,'6B2433');
     var fy=G.mb-22,ul='____________________',rt=clean('Checked by: '+ul),rx=PW-G.ml-tw(rt,10);['Prepared by: '+ul,'Name:','Date:'].forEach(function(t,i){text(t,G.ml,fy-i*13,10)});[rt,'Name:','Date:'].forEach(function(t,i){text(t,rx,fy-i*13,10)});
     t='Page '+(pages.length+1)+' of '+np;text(t,(PW-tw(t,10))/2,fy,10);
-    pages.push(out.concat(['0.65 G 0.35 w '+ln.join(' ')+' S'],tx).join('\n'))})});
+    pages.push(out.concat(['0.65 G 0.35 w '+ln.join(' ')+' S'],dk.length?['0.13 G 0.7 w 2 J '+dk.join(' ')+' S']:[],tx).join('\n'))})});
   var ft=atob(SHF),ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids ['+pages.map(function(x,i){return (7+i*2)+' 0 R'}).join(' ')+'] /Count '+np+' >>',
     '<< /Type /Font /Subtype /TrueType /BaseFont /RSMSheet-Bold /Encoding /WinAnsiEncoding /FirstChar 32 /LastChar 126 /Widths ['+SHW.join(' ')+'] /FontDescriptor 4 0 R >>',
     '<< /Type /FontDescriptor /FontName /RSMSheet-Bold /Flags 32 /FontBBox [-501 -272 1165 1020] /ItalicAngle 0 /Ascent 952 /Descent -269 /CapHeight 648 /StemV 140 /FontFile2 5 0 R >>','<< /Length '+ft.length+' /Length1 '+ft.length+' >>\nstream\n'+ft+'\nendstream','<< /Title ('+clean(sh.title)+') >>'];
@@ -10226,7 +10234,8 @@ window.MP={
       return '<p><b>Removed units</b></p>'+(r.length?'<ul class="mp-dl">'+r.join('')+'</ul>':'<p class="mp-mut">None.</p>')})(),
     (ro()||!mpYears().length||mpHas(S)||mpYears().some(function(x){return x.y===rsYear()+1})?'':'<button class="xbtn" onclick="MP.nextY()">🛠 Build '+(rsYear()+1)+' plan</button>')+'<button class="xbtn p" onclick="MP.close()">Close</button>')},
   /* ---------- highlights ---------- */
-  hlN:function(k,w,m){if(ro())return;var kd=kind(),A=hlSrc(kd);if(!A)return;if(w){m=((A.weeks||[]).filter(function(x){return x.w===w})[0]||{m:1}).m}else if(!m)m=V.mo!==''?+V.mo+1:1;hlDlg({k:k||'',a:w?m*100+w:hlEnd(A,m,0),b:hlEnd(A,m,1),t:'',c:1})},
+  hlN:function(k,w,m){if(ro())return;var kd=kind(),A=hlSrc(kd);if(!A)return;if(w){m=((A.weeks||[]).filter(function(x){return x.w===w})[0]||{m:1}).m}else if(!m)m=V.mo!==''?+V.mo+1:1;hlDlg({k:k||'',a:w?m*100+w:hlEnd(A,m,0),b:hlEnd(A,m,1),t:'',c:0})},
+  hlC:function(v){$('hlCs').style.background=v;$('hlCo').style.display='';document.querySelector('#mpOv input[name=hlC][value=x]').checked=true},
   hl:function(ids){if(ro())return;var kd=kind(),A=hlSrc(kd),act=hlAct();ids=ids.split(',');var L=hlGet(kd,A.year,act).filter(function(x){return ids.indexOf(x.id)>=0});if(L.length===1)return hlDlg(L[0]);if(L.length)ov('Highlights · '+esc(hlName(kd,L[0].k)),'<p>Choose the highlight to change:</p>',L.map(function(x){return '<button class="xbtn" onclick="MP.hl(\''+x.id+'\')">'+esc(x.t)+' · '+hlPer(A,x,false)+'</button>'}).join('')+'<button class="xbtn" onclick="MP.close()">Cancel</button>')},
   hlW:function(id,z){var A=hlSrc(kind()),m=+$(id).value,w=hlWk(A,m);$(id+'w').innerHTML=hlWkO(A,m,w[z?w.length-1:0])},
   hlSave:function(id){if(ro())return;var n=hlRead(id);if(!n)return;var kd=kind(),L=hlGet(kd,hlSrc(kd).year,hlAct()),x=L.filter(function(h){return h.id!==n.id&&h.k===n.k&&h.a<=n.b&&h.b>=n.a});if(x.length){x.over=1;return hlMerge(n,x)}
@@ -10272,16 +10281,17 @@ function txW(t){for(var i=0,w=0;i<t.length;i++)w+=SHW[t.charCodeAt(i)-32]||507;r
 function xlNo(L){for(var n=0,i=0;i<L.length;i++)n=n*26+L.charCodeAt(i)-64;return n}
 function xlHex(c){var m=String(c||'').match(/rgba?\(\s*(\d+)[, ]+(\d+)[, ]+(\d+)(?:[,/ ]+([\d.]+))?/);if(!m||(m[4]!=null&&+m[4]<.1))return '';return [m[1],m[2],m[3]].map(function(x){return ('0'+(+x).toString(16)).slice(-2)}).join('').toUpperCase()}
 function xlText(el){var t='',walk=function(n){[].forEach.call(n.childNodes,function(c){if(c.nodeType===3)t+=c.nodeValue;else if(c.nodeType===1){if(/^(BR|HR)$/.test(c.tagName))t+='\n';else{if(c.tagName==='SMALL'&&t&&!/\s$/.test(t))t+='\n';walk(c)}}})};walk(el);return t.trim()}
-function tableSheet(tb,o){var R0=4,cells={},merges=[],occ={},cols={},rows={},W={},H={},tall=[],wide=[],memo={},GH=[],HL=[],black=/\bmpf\b/.test(tb.className),BC=black?'000000':'A6A6A6',last=0;
+function tableSheet(tb,o){var R0=4,cells={},merges=[],occ={},cols={},rows={},W={},H={},tall=[],wide=[],memo={},GH=[],HL=[],OUT=[],black=/\bmpf\b/.test(tb.className),BC=black?'000000':'A6A6A6',last=0;
   var look=function(td,tr,hi){var key=[td.tagName,tr.className,hi,td.className,td.getAttribute('style')||'',td.hasAttribute('rowspan'),td.hasAttribute('onclick')].join('|');if(memo[key])return memo[key];
     var c=getComputedStyle(td),f=xlHex(c.backgroundColor);if(!f)f=xlHex((c.backgroundImage.match(/rgba?\([^)]*\)/)||[])[0]);
     var af=getComputedStyle(td,'::after').content,bf=getComputedStyle(td,'::before').content,q=function(x){return /^".+"$/.test(x||'')?x.slice(1,-1):''};
-    var F=f&&f!=='FFFFFF'?f:(hi>=0?'F2F2F2':''),K=xlHex(c.color)||'000000',lum=function(x){return (parseInt(x.slice(0,2),16)*3+parseInt(x.slice(2,4),16)*6+parseInt(x.slice(4,6),16))/2550};if(hi>=0&&F&&!/\b(gh|av|stp|svc|y0a)\b/.test(td.className)&&lum(F)<.4){F='F1EADF';K='3B2530'}   /* dark mode: headings are printed light */
+    var F=f&&f!=='FFFFFF'?f:(hi>=0?'F2F2F2':''),K=xlHex(c.color)||'000000',lum=function(x){return (parseInt(x.slice(0,2),16)*3+parseInt(x.slice(2,4),16)*6+parseInt(x.slice(4,6),16))/2550};if((hi>=0||td.tagName==='TH')&&F&&!/\b(gh|av|stp|svc|y0a)\b/.test(td.className)&&lum(F)<.4){F='F1EADF';K='3B2530'}if(/\bhc0\b/.test(td.className))F='EEF3E2';   /* table colour: always the light one on paper. dark mode: headings are printed light */
     return memo[key]={s:{b:hi>=0||+c.fontWeight>=600?1:0,sz:hi>=0?10:9,col:K,fill:F,bd:1,bc:BC,wrap:1},up:c.textTransform==='uppercase',be:q(bf),af:q(af)}};
   [].forEach.call(tb.rows,function(tr,ri){var head=tr.parentNode.tagName==='THEAD',ci=1,r=R0+ri;
     [].forEach.call(tr.cells,function(td){while(occ[r+'|'+ci])ci++;var cs=td.colSpan||1,rs=Math.min(td.rowSpan||1,tb.rows.length-ri),L=look(td,tr,head?ri:-1),t=L.be+xlText(td)+L.af,st=L.s,v=t,m;if(L.up)v=t=t.toUpperCase();
       if(/^\d{1,9}$/.test(t))v=+t;else if((m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))){v=Math.round((Date.UTC(+m[3],+m[2]-1,+m[1])-Date.UTC(1899,11,30))/864e5);st=Object.assign({dmy:1},st)}
       for(var y=0;y<rs;y++)for(var x=0;x<cs;x++){occ[(r+y)+'|'+(ci+x)]=1;cells[xlCol(ci+x)+(r+y)]={v:!y&&!x?v:'',s:st}}
+      var oe=(td.className.match(/\bo[tblr]\b/g)||[]).join('').replace(/o/g,'');if(oe)OUT.push([r,ci,rs,cs,oe]);
       if(/\bhl\b/.test(td.className)){HL.push([r,ci,rs,cs,v,st]);ci+=cs;last=Math.max(last,ci-1);return}
       if(/\bgh\b/.test(td.className))GH.push([r,ci,rs,cs,v,st]);else if(rs>1||cs>1)merges.push(xlCol(ci)+r+':'+xlCol(ci+cs-1)+(r+rs-1));
       if(t){var lines=t.split('\n'),f=st.sz/5250,len=Math.max.apply(null,lines.map(txW)),word=Math.max.apply(null,t.split(/\s+/).map(txW));
@@ -10315,6 +10325,11 @@ function tableSheet(tb,o){var R0=4,cells={},merges=[],occ={},cols={},rows={},W={
   /* a highlight that goes on to the next page is written again there too, and never stops a page break */
   HL.forEach(function(q){var on=!!o.rot,a=on?q[1]:q[0],b=a+(on?q[3]:q[2])-1,f=q[5].sz/5250,wd=Math.max.apply(null,String(q[4]).split(/\s+/).map(txW))*f+1.3,st=!on&&q[2]>2&&wd<=cols[xlCol(q[1])]?q[5]:Object.assign({},q[5],{wrap:0,shrink:1});
     (on?cp:rp).forEach(function(p){var x=Math.max(a,p[0]),y=Math.min(b,p[1]),c;if(x>y)return;c=on?xlCol(x)+q[0]:xlCol(q[1])+x;cells[c]={v:q[4],s:st};if(y>x)merges.push(c+':'+(on?xlCol(y)+q[0]:xlCol(q[1])+y))})});
+  /* border around the whole period of a highlight, closed on every page; the cell on the other side of a line gets it too, so Excel always draws it */
+  var mk=function(c,r,d){var x=cells[xlCol(c)+r],p=x&&x.s&&x.s.ds||'';if(x&&x.s&&p.indexOf(d)<0)x.s=Object.assign({},x.s,{ds:(p+d).split('').sort().join('')})};
+  OUT.forEach(function(q){var on=!!o.rot,a=on?q[1]:q[0],b=a+(on?q[3]:q[2])-1;(on?cp:rp).forEach(function(p){var x=Math.max(a,p[0]),y=Math.min(b,p[1]),i,d=q[4];if(x>y)return;if(x===p[0])d+=on?'l':'t';if(y===p[1])d+=on?'r':'b';
+    var r1=on?q[0]:x,r2=on?q[0]+q[2]-1:y,c1=on?x:q[1],c2=on?y:q[1]+q[3]-1;
+    for(i=c1;i<=c2;i++){if(d.indexOf('t')>=0){mk(i,r1,'t');mk(i,r1-1,'b')}if(d.indexOf('b')>=0){mk(i,r2,'b');mk(i,r2+1,'t')}}for(i=r1;i<=r2;i++){if(d.indexOf('l')>=0){mk(c1,i,'l');mk(c1-1,i,'r')}if(d.indexOf('r')>=0){mk(c2,i,'r');mk(c2+1,i,'l')}}})});
   /* legend: once, under the table on the last page */
   var end=rl;if(lg.length){var c1=cp.length>1?cp[cp.length-1][0]:1,c2=c1+1,w2=cols[xlCol(c2)];while(w2<34&&c2<last)w2+=cols[xlCol(++c2)];rows[rl+1]=10;
     [{c:'CODE',t:'MEANING',h:1}].concat(lg).forEach(function(x,i){var r=rl+2+i,b={bd:1,bc:BC,sz:9};rows[r]=14;cells[xlCol(c1)+r]={v:x.c,s:x.h?Object.assign({b:1,fill:'F2F2F2'},b):x.s};for(var c=c1+1;c<=c2;c++)cells[xlCol(c)+r]={v:c===c1+1?x.t:'',s:Object.assign(x.h?{b:1,fill:'F2F2F2'}:{h:'left'},b)};if(c2>c1+1)merges.push(xlCol(c1+1)+r+':'+xlCol(c2)+r);end=r})}
