@@ -3391,17 +3391,25 @@ window.PROJ.slides=function(p,H){
 .fb-pick{background:rgba(13,202,240,.14);border:1px solid rgba(13,202,240,.5);color:#0DCAF0;border-radius:10px;padding:4px 8px}
 .fb-trash{padding:8px 16px;border-radius:10px;border:2px dashed #AB2E3C;color:#ff6b7a;font-weight:800;cursor:pointer}
 /* spare section by depot: depots top to bottom, types side by side, units one under another; words in bold capitals (user's choice) */
-.fb-dps{display:flex;flex-direction:column;gap:12px}
-.fb-dp,.fb-dpx{text-transform:uppercase;font-weight:800}
-.fb-dp{border:2px solid #3b4050;border-radius:11px;background:#1d2029;min-width:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-.fb-dp h4{grid-column:1/-1;border-bottom:1px solid #2c2e33}.fb-dp h4+.fb-ty,.fb-dp h4+.fb-ty+.fb-ty{border-top:0!important}@media(min-width:761px){.fb-dp .fb-ty{border-top:0!important}}.fb-dp h4,.fb-dpx h4{margin:0;font-size:1rem;font-weight:800;color:#fff;padding:9px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.fb-dp h4 span,.fb-dpx h4 span{font-size:.76rem;color:#a3a8c3;font-weight:800}
-.fb-col.fb-ty{border:0;border-top:1px solid #2c2e33;border-radius:0;background:transparent;min-height:0;padding:7px 12px 12px}.fb-ty+.fb-ty{border-left:1px solid #2c2e33!important}
-.fb-ty .tl,.fb-dpx .tl{display:flex;align-items:center;gap:6px;font-size:.8rem;color:#a3a8c3;min-height:26px}.fb-ty .tl b{margin-left:auto;color:#fff;font-size:.92rem}.fb-dpx .tl b{color:#fff}
-.fb-ty .tn{background:transparent;border:0;padding:2px 0;font:inherit;font-weight:800;text-transform:uppercase;text-align:left;color:#fff;cursor:pointer}.fb-ty .tn:hover{text-decoration:underline}
-.fb-ta{background:transparent;border:0;color:#a3a8c3;font-size:.95rem;line-height:1;padding:2px;cursor:pointer}
-.fb-ty .tc,.fb-dpx .tc{display:flex;flex-direction:column;gap:8px;margin-top:4px}.fb-ty .tc>i{font-style:normal;font-size:.74rem;color:#a3a8c3}
+.fb-dpx,.fb-dp .tn,.fb-dp .tc>em{text-transform:uppercase;font-weight:800}
+.fb-dpx h4{margin:0;font-size:1rem;font-weight:800;color:#fff;padding:9px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.fb-dpx h4 span{font-size:.76rem;color:#a3a8c3;font-weight:800}
+/* one card per depot, same card / boxes as the Operation section */
+.fb-dp .h,.fb-dp .h:hover{cursor:default;background:transparent}
+.fb-dp .u{padding:0;gap:0}.fb-dp .fb-ty{padding:5px 7px 8px}.fb-dp .fb-ty+.fb-ty{border-top:1px dashed #2c2e33}
+.fb-dp .tl,.fb-dpx .tl{display:flex;align-items:center;gap:3px;font-size:.7rem;color:#a3a8c3;min-height:24px}.fb-dp .tl b{margin-left:auto;color:#fff;font-size:.82rem}.fb-dpx .tl{gap:6px;font-size:.8rem}.fb-dpx .tl b{color:#fff}
+.fb-dp .tn{background:transparent;border:0;padding:2px 0;font-family:inherit;font-size:.7rem;text-align:left;color:#fff;cursor:pointer;white-space:nowrap}.fb-dp .tn:hover{text-decoration:underline}
+.fb-ta{background:transparent;border:0;color:#a3a8c3;font-size:.8rem;line-height:1;padding:2px 1px;cursor:pointer}
+.fb-add{flex:0 0 auto;width:20px;height:20px;margin-left:4px;padding:0;border:1px solid #3b4050;border-radius:6px;background:transparent;color:#a3a8c3;font-size:.9rem;font-weight:800;line-height:1;cursor:pointer}.fb-add:hover{background:#AF1763;color:#fff}
+.fb-dp .tc,.fb-dpx .tc{display:flex;flex-direction:column;gap:4px;margin-top:3px}.fb-dp .tc>em{font-style:normal;font-size:.58rem;color:#a3a8c3;text-align:center;letter-spacing:.5px}.fb-dpx .tc{width:104px}
+.fb-dp .p .tl i{width:auto;text-align:left}
+/* PE label under the number, inside the box, so it never covers it */
+#pFleet .fb-chip.sp .fb-pe{position:static;display:block;width:max-content;max-width:100%;margin:3px auto 0;font-size:.56rem;letter-spacing:0;color:#fff;text-align:center;box-shadow:none}
+.fb-chip.sp .fb-eng{top:12px}
+.fb-rm{position:absolute;right:2px;top:3px;width:18px;height:18px;padding:0;border:0;border-radius:5px;background:transparent;color:#000;font-size:.9rem;font-weight:800;line-height:1;opacity:.55;cursor:pointer}.fb-rm::before{content:"×"}.fb-rm:hover,.fb-rm:focus-visible{opacity:1;background:rgba(255,255,255,.55)}
+body.viewonly .fb-rm{display:none}
+#ovFbAdd .btn.primary{background:#702536;color:#fff}
+.fb-addmsg{margin-top:10px;font-size:.84rem;line-height:1.4;min-height:1.4em}.fb-addmsg.warn{border:2px solid #d98a00;border-radius:9px;padding:9px 11px;font-weight:700}
 .fb-dpx{margin-top:12px;border:2px dashed #3b4050;border-radius:11px;padding-bottom:10px}.fb-dpxg{display:flex;flex-wrap:wrap;gap:10px 26px;padding:0 12px}.fb-dpxg>div{min-width:150px}
-@media(max-width:760px){.fb-dp{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .fb-col.hid{display:none}.fb-dragging .fb-col.hid{display:flex}
 .fb-chip[draggable]{cursor:grab}.fb-chip[draggable]:active{cursor:grabbing}
 .fb-chip{transition:transform .15s ease,box-shadow .15s ease,filter .15s}
@@ -3521,10 +3529,10 @@ function changed(){var y=window.scrollY;if(window.PE&&PE.syncSt)PE.syncSt();   /
   if(typeof touched==='function')touched();render();window.scrollTo(0,y);
   if(autoSync()&&boards()[curDate()]){clearTimeout(_syncT);var d=curDate();_syncT=setTimeout(function(){syncDaily(d,true)},700);}}
 var PEMAP={};
-function chip(u,loc){var c=classOf(u.id),k=colr(c),sel=loc&&SEL.indexOf(loc.join('|'))>=0,pk=String(u.id).toUpperCase().replace(/\s+/g,''),pe=PEMAP[c==='PGC'?pk.replace(/\D/g,''):pk];
-  return '<span class="fb-chip'+(u.note?' n':'')+(sel?' sel':'')+'" style="background:'+k[1]+';color:'+k[2]+'" title="'+esc(u.id+' · '+c+(u.note?' — '+u.note:'')+' · drag to move · double-click: note · right-click: change number')+'"'
+function chip(u,loc,rm){var c=classOf(u.id),k=colr(c),sel=loc&&SEL.indexOf(loc.join('|'))>=0,pk=String(u.id).toUpperCase().replace(/\s+/g,''),pe=PEMAP[c==='PGC'?pk.replace(/\D/g,''):pk];
+  return '<span class="fb-chip'+(rm?' sp':'')+(u.note?' n':'')+(sel?' sel':'')+'" style="background:'+k[1]+';color:'+k[2]+'" title="'+esc(u.id+' · '+c+(u.note?' — '+u.note:'')+' · drag to move · double-click: note · right-click: change number')+'"'
     +(loc?' draggable="true" data-loc="'+loc.join('|')+'" ondragstart="FLEET.dragStart(event)" ondragend="FLEET.dragEnd(event)" onclick="FLEET.tapChip(event,this)" ondblclick="event.stopPropagation();FLEET.note(this.getAttribute(\'data-loc\'))" oncontextmenu="event.preventDefault();event.stopPropagation();FLEET.rename(this.getAttribute(\'data-loc\'))"':'')+'>'+esc(u.id)
-    +(pe?'<i class="fb-pe" title="PE planned '+esc(pe.day)+' (week '+pe.wk+')'+(pe.loc?' at '+esc(pe.loc):'')+(pe.lvl?' · '+esc(pe.lvl):'')+'">PE '+esc(pe.day.split('-').slice(0,2).join(' '))+'</i>':'')+(c==='PGC'&&loc?'<b class="fb-eng" title="Engines: click to switch 1 ⇄ 2" onclick="event.stopPropagation();FLEET.eng(\''+loc.join('|')+'\')">⚙'+(engOf(u)||'?')+'</b>':'')+'</span>';}
+    +(pe?'<i class="fb-pe" title="PE planned '+esc(pe.day)+' (week '+pe.wk+')'+(pe.loc?' at '+esc(pe.loc):'')+(pe.lvl?' · '+esc(pe.lvl):'')+'">PE '+esc(pe.day.split('-').slice(0,2).join(' '))+'</i>':'')+(c==='PGC'&&loc?'<b class="fb-eng" title="Engines: click to switch 1 ⇄ 2" onclick="event.stopPropagation();FLEET.eng(\''+loc.join('|')+'\')">⚙'+(engOf(u)||'?')+'</b>':'')+(rm?'<button type="button" class="fb-rm" title="Remove '+esc(u.id)+' from this depot" aria-label="Remove '+esc(u.id)+'" onclick="event.stopPropagation();FLEET.rmSpare(\''+loc.join('|')+'\')"></button>':'')+'</span>';}
 /* PGC engine count lives in the note as "ENGINE: n" */
 function engOf(u){var m=String(u&&u.note||'').match(/ENGINE\s*:\s*(\d+)/i);return m?+m[1]:0}
 function coaches(list){return list.filter(function(u){return classOf(u.id)!=='PGC'})}
@@ -3593,16 +3601,17 @@ function spCol(b,dk,t){var typ=function(c){var m=(String(c.name)+' '+String(c.no
   if(t==='?'||t==='OTHER')return one(function(c){return !typ(c)})||L[0]||spNew(b,dk,'');
   return one(function(c){return typ(c)===t})||one(function(c){return !typ(c)})||spNew(b,dk,t)}
 function spNew(b,dk,t){var c={name:dk,note:t==='SPECIAL'?'SPECIAL COACH':t,units:[],pgc:[]},k=-1;b.spare.forEach(function(x,i){if(spDepot(x)===dk)k=i});b.spare.splice(k<0?b.spare.length:k+1,0,c);return c}
-function spHtml(b){var v=spView(b),key=function(o){return o.loc.join('|')},chips=function(a){return a.map(function(o){return chip(o.u,o.loc)}).join('')},
+function spHtml(b){var v=spView(b),key=function(o){return o.loc.join('|')},chips=function(a){return a.map(function(o){return chip(o.u,o.loc,1)}).join('')},
     all=function(a){if(!a.length)return '';var ks=a.map(key),on=ks.every(function(k){return SEL.indexOf(k)>=0});return '<button class="fb-ta" title="Select all in this group" aria-pressed="'+on+'" onclick="event.stopPropagation();FLEET.selMany(\''+ks.join(';')+'\')">'+(on?'☑':'☐')+'</button>'},
     drop=' ondragover="FLEET.over(event)" ondragleave="FLEET.leave(event)" ondrop="FLEET.drop(event)" onclick="FLEET.tapCol(event,this)"',
     n=function(a){return a.filter(function(o){return !isEmu(o.u)}).length};
-  var h='<div class="fb-dps">'+SPD.map(function(d,di){var g=v.d[d[0]],tot=SPT.reduce(function(s,t){return s+n(g[t[0]])},0);
-    return '<section class="fb-dp"><h4>'+(di+1)+'. '+d[1]+'<span>'+tot+' coach'+(tot===1?'':'es')+(g.pgc.length?' · '+g.pgc.length+' PGC':'')+'</span></h4>'
-      +SPT.map(function(t){var a=g[t[0]];return '<div class="fb-col fb-ty'+(a.length?'':' none')+'" data-drop="spare|0|@'+d[0]+'"'+drop+'><div class="tl">'+all(a)
-          +'<button class="tn" title="Edit the numbers and notes" onclick="event.stopPropagation();FLEET.editSpare(\''+d[0]+'\',\''+t[0]+'\')">'+t[1]+'</button><b>'+n(a)+'</b></div><div class="tc">'+(a.length?chips(a):'<i>No units</i>')+'</div></div>'}).join('')
-      +(g.pgc.length?'<div class="fb-col fb-ty" data-drop="spare|0|@'+d[0]+'"'+drop+'><div class="tl">'+all(g.pgc)+'<button class="tn" title="Edit the spare PGC" onclick="event.stopPropagation();FLEET.editSpare(\''+d[0]+'\',\'PGC\')">Spare PGC</button><b>'+g.pgc.length+'</b></div><div class="tc pg">'+chips(g.pgc)+'</div></div>':'')
-      +'</section>'}).join('')+'</div>';
+  var add=function(dk,t,lab){return '<button type="button" class="fb-add" title="Add '+lab+'" aria-label="Add '+lab+'" onclick="event.stopPropagation();FLEET.addSpare(\''+dk+'\',\''+t+'\')">+</button>'};
+  var h='<div class="fb-cols fb-row fb-dps">'+SPD.map(function(d){var g=v.d[d[0]],tot=0,every=[];SPT.forEach(function(t){tot+=n(g[t[0]]);every=every.concat(g[t[0]])});every=every.concat(g.pgc);
+    return '<div class="fb-col fb-dp" data-drop="spare|0|@'+d[0]+'"'+drop+'>'+all(every).replace('fb-ta','fb-all').replace('in this group','at this depot')+'<div class="h"><b>'+d[0]+'</b></div><div class="u">'
+      +SPT.map(function(t){var a=g[t[0]];return '<div class="fb-ty"><div class="tl">'+all(a)
+          +'<button type="button" class="tn" title="Edit the numbers and notes" onclick="event.stopPropagation();FLEET.editSpare(\''+d[0]+'\',\''+t[0]+'\')">'+t[1]+'</button><b>'+n(a)+'</b>'+add(d[0],t[0],'a coach to '+t[1]+', '+d[1])+'</div><div class="tc">'+(a.length?chips(a):'<em>No units</em>')+'</div></div>'}).join('')
+      +'</div><div class="p"><div class="tl"><i>SPARE PGC</i><b>'+g.pgc.length+'</b>'+add(d[0],'PGC','a spare PGC to '+d[1])+'</div>'+(g.pgc.length?chips(g.pgc):'<i>—</i>')+'</div>'
+      +'<div class="f"><span>Spare</span><b>'+tot+'</b></div></div>'}).join('')+'</div>';
   if(v.x.length)h+='<div class="fb-dpx"><h4>Listed separately <span>not ASC, ABC, ADNS or Special, or the depot / type is not clear</span></h4><div class="fb-dpxg">'
     +v.x.map(function(x){return '<div><div class="tl">'+all(x.a)+'<b>'+esc(x.t)+'</b> '+esc(x.why)+'</div><div class="tc">'+chips(x.a)+'</div></div>'}).join('')+'</div></div>';
   return h}
@@ -3732,7 +3741,7 @@ function doMove(locs,target,remove,at){
     var co=items.filter(function(x){return !(classOf(x.u.id)==='PGC'&&target[0]!=='detained')}).map(function(x){return x.u});
     var pg=items.filter(function(x){return classOf(x.u.id)==='PGC'&&target[0]!=='detained'}).map(function(x){return x.u});
     if(co.length)ins(c.units,co);if(pg.length)ins(c.pgc=c.pgc||[],pg);}
-  SEL=[];PICK=null;changed();
+  SEL=[];PICK=null;changed();if((target&&target[0]==='spare')||locs.some(function(l){return l[0]==='spare'}))spSave();
   var ids=items.map(function(x){return x.u.id});
   if(!remove)setTimeout(function(){document.querySelectorAll('#fleetArea .fb-chip').forEach(function(el){if(ids.indexOf(el.textContent)>=0)el.classList.add('flash')});
     var el=[...document.querySelectorAll('#fleetArea .fb-chip')].find(function(x){return x.textContent===ids[0]});
@@ -3740,6 +3749,19 @@ function doMove(locs,target,remove,at){
   var what=ids.length===1?ids[0]:ids.length+' assets';
   toast(remove?what+' removed from the board':what+' moved to '+(dk||colAt(target).name||'column')+' — click 💾 Save when done',3500);
 }
+/* every place a unit has on this day's board ('ASC 2301' = '2301') */
+function unitKey(id){var t=String(id||'').toUpperCase().replace(/\s+/g,''),m=t.match(/^(?:ASC|ABC|ADNS|ADNF|AFC|PGC)(\d{3,4})$/);return m?m[1]:t}
+function placesOf(id){var b=board(),k=unitKey(id),o=[],look=function(sec,gi,c,ci,lab){['units','pgc'].forEach(function(l){(c[l]||[]).forEach(function(u,i){if(unitKey(u.id)===k)o.push({loc:[sec,gi,ci,l,i],u:u,list:c[l],lab:lab})})})};
+  b.service.forEach(function(c,i){look('service',0,c,i,'train '+c.name+(c.note?' ('+c.note+')':''))});
+  b.spare.forEach(function(c,i){look('spare',0,c,i,'spare at '+(spDepot(c)||c.name||'a depot'))});
+  b.detained.forEach(function(g,gi){g.cols.forEach(function(c,i){look('detained',gi,c,i,'detained: '+tc(g.name)+' · '+c.name)})});return o}
+function spWhere(a){return a.map(function(x){return x.lab}).filter(function(x,i,l){return l.indexOf(x)===i}).join(' and ')}
+/* a change in the spare section is saved by itself (unsaved changes are dropped when the page is opened again) */
+var _spT=null;
+function spSave(){if(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER)return;var d=curDate();clearTimeout(_spT);_spT=setTimeout(function(){if(typeof saveDashboard==='function')saveDashboard({auto:d})},1500)}
+var ADS=null;
+function addMsg(t,warn,btn){var m=document.getElementById('fbAddMsg'),b=document.getElementById('fbAddGo');if(m){m.textContent=t;m.className='fb-addmsg'+(warn?' warn':'')}if(b)b.textContent=btn||'Add'}
+function addNorm(v){v=String(v||'').toUpperCase().replace(/\s+/g,' ').trim();var k=unitKey(v),m=v.match(/^([A-Z]{2,3})\s*(\d{1,2})$/);return /^\d+$/.test(k)?k:m?m[1]+' '+m[2]:v}
 function moveOpts(){var b=board(),o='';
   var g=function(lab,list,key){o+='<optgroup label="'+lab+'">'+list.map(function(c,ci){return '<option value="'+key+'|'+ci+'">'+esc(c.name||'—')+'</option>'}).join('')+'</optgroup>'};
   g('🚆 Operation',b.service,'service|0');
@@ -3871,7 +3893,8 @@ window.FLEET={
     SEL=SEL.filter(function(k){return k!==key});
     var t=prompt('Change '+u.id+' to (e.g. AKB 3):',u.id);if(t===null){render();return;}
     t=t.replace(/\s+/g,' ').trim().toUpperCase();if(!t||t===String(u.id).toUpperCase()){render();return;}
-    var old=u.id;u.id=t;toast(old+' changed to '+t+' — click 💾 Save to keep');changed();},
+    var oth=placesOf(t).filter(function(x){return x.u!==u});if(oth.length&&(loc[0]==='spare'||oth.some(function(x){return x.loc[0]==='spare'}))){alert(t+' is already on the board: '+spWhere(oth)+'. Nothing was changed.');render();return;}
+    var old=u.id;u.id=t;if(loc[0]==='spare')spSave();toast(old+' changed to '+t+' — click 💾 Save to keep');changed();},
   note:function(key){if(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER)return;var loc=key.split('|'),u=unitAt(loc);if(!u||u.id==='?')return;
     SEL=SEL.filter(function(k){return k!==key});
     var t=prompt('Note for '+u.id+' (leave empty to remove the note):',u.note||'');if(t===null){render();return;}
@@ -3911,7 +3934,30 @@ window.FLEET={
   selMany:function(ks){var a=ks.split(';'),on=a.every(function(k){return SEL.indexOf(k)>=0});if(on)SEL=SEL.filter(function(k){return a.indexOf(k)<0});else a.forEach(function(k){if(SEL.indexOf(k)<0)SEL.push(k)});render();},
   editSpare:function(dk,t){if(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER)return;var b=board(),n=b.spare.length,c=spCol(b,dk,t),a=spView(b).d[dk][t==='PGC'?'pgc':t];
     if(a.length&&a.every(function(o){return o.loc[2]!==b.spare.indexOf(c)}))c=b.spare[a[0].loc[2]];if(b.spare.length!==n)changed();FLEET.edit('spare',0,b.spare.indexOf(c));},
-  undo:function(){if(!UNDO.length)return;boards()[curDate()]=JSON.parse(UNDO.pop());SEL=[];PICK=null;changed();toast('Last move undone');},
+  undo:function(){if(!UNDO.length)return;var s0=JSON.stringify(board().spare);boards()[curDate()]=JSON.parse(UNDO.pop());SEL=[];PICK=null;changed();toast('Last move undone');if(JSON.stringify(board().spare)!==s0)spSave();},
+  /* spare section: add one unit under a depot. Already somewhere else on the board → warned first, then moved (never in two places) */
+  addSpare:function(dk,t){if(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER)return;ADS={dk:dk,t:t,ok:''};
+    var o=document.getElementById('ovFbAdd');if(!o){o=document.createElement('div');o.className='overlay';o.id='ovFbAdd';document.body.appendChild(o);}
+    var eg={ASC:'2301',ABC:'4005',ADNS:'2629',SPECIAL:'AKB 3',PGC:'213'}[t],lab=t==='PGC'?'spare PGC':t==='SPECIAL'?'Special coach':t+' coach';
+    o.innerHTML='<div class="modal" style="max-width:440px" role="dialog" aria-modal="true" aria-labelledby="fbAddT"><div class="mhead"><h3 id="fbAddT">Add '+lab+' · '+esc(dk)+'</h3><button class="iconb" aria-label="Close" onclick="closeOv(\'ovFbAdd\')">✕</button></div>'
+      +'<div class="mbody"><div class="fb-form"><label for="fbAddId">'+(t==='PGC'?'PGC':'Coach')+' number</label><input id="fbAddId" autocomplete="off" placeholder="e.g. '+eg+'" oninput="FLEET.addType()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();FLEET.addGo()}"></div><div id="fbAddMsg" class="fb-addmsg" role="status"></div></div>'
+      +'<div class="mfoot"><button class="btn ghost" type="button" onclick="closeOv(\'ovFbAdd\')">Cancel</button><button class="btn primary" type="button" id="fbAddGo" onclick="FLEET.addGo()">Add</button></div></div>';
+    o.classList.add('show');setTimeout(function(){var i=document.getElementById('fbAddId');if(i)i.focus()},30);},
+  addType:function(){if(ADS)ADS.ok='';addMsg('')},
+  addGo:function(){if(!ADS)return;var id=addNorm(document.getElementById('fbAddId').value),k=spType(id),dk=ADS.dk;
+    if(!id)return addMsg('Type a number first.');
+    if(k==='?'||k==='OTHER'||/^(ASC|ABC|ADNS|ADNF|AFC|PGC)\b/.test(id))return addMsg(id+' is not a coach or PGC number I know. Please check it.',1);
+    var pl=placesOf(id),here=pl.filter(function(x){return x.loc[0]==='spare'&&spDepot(board().spare[x.loc[2]])===dk}),w=[],b='Add';
+    if(pl.length&&here.length===pl.length)return addMsg(id+' is already at '+dk+'.',1);
+    if(k!==ADS.t){var four=k==='PGC'||SPT.some(function(x){return x[0]===k});w.push(four?id+' is '+(k==='PGC'?'a PGC':k==='SPECIAL'?'a Special coach':'an '+k+' coach')+', so it will go under '+(k==='PGC'?'SPARE PGC':k)+'.':id+' is an '+k+' coach. It will show under “Listed separately”.');b='Add it there';}
+    if(pl.length){w.push(id+' is already on the board: '+spWhere(pl)+'. Move it to '+dk+'?');b='Move it here';}
+    if(w.length&&ADS.ok!==id){ADS.ok=id;return addMsg(w.join(' '),1,b);}
+    UNDO.push(JSON.stringify(board()));if(UNDO.length>30)UNDO.shift();
+    var u=pl.length?pl[0].u:{id:id,note:''};pl.forEach(function(x){var i=x.list.indexOf(x.u);if(i>=0)x.list.splice(i,1)});
+    var c=spCol(board(),dk,k);if(k==='PGC')(c.pgc=c.pgc||[]).push(u);else c.units.push(u);
+    SEL=[];PICK=null;closeOv('ovFbAdd');changed();spSave();toast(u.id+(pl.length?' moved to ':' added to ')+dk,3000);},
+  rmSpare:function(key){if(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER)return;var loc=key.split('|'),u=unitAt(loc);if(!u||u.id==='?')return;
+    if(confirm('Remove '+u.id+' from '+(spDepot(colAt(loc))||colAt(loc).name||'this depot')+'?\nIt will not be on the board for '+labelOf(curDate())+' any more. You can use Undo to bring it back.'))doMove([loc],null,true);},
   render:render,board:board,classOf:classOf,
   find:function(v){SEARCH=v;applySearch();if(HITS.length===1)FLEET.jump(0,true);},
   jump:function(k,soft){var x=HITS[k];if(!x)return;var row=x.el.closest('.fb-row');
@@ -3943,11 +3989,17 @@ window.FLEET={
       +(sec==='detained'?'':'<label>'+(sec==='service'?'PGC on this train':'Spare PGC at this depot')+' — one per line</label><textarea id="fbPgc" style="min-height:70px">'+esc(toLines(c.pgc))+'</textarea><div class="hint">e.g. 213 | ENGINE: 1</div>')
       +'</div>';
     document.getElementById('ovFleet').classList.add('show');},
-  saveCol:function(){var arr=colRef(),c=arr[ED.ci];
+  saveCol:function(){var arr=colRef(),c=arr[ED.ci],pe0=document.getElementById('fbPgc'),had={},dup=[],seen={};
+    c.units.concat(c.pgc||[]).forEach(function(u){had[unitKey(u.id)]=1});
+    fromLines(document.getElementById('fbUnits').value+'\n'+(pe0?pe0.value:'')).forEach(function(u){var k=unitKey(u.id);if(had[k]||seen[k])return;seen[k]=1;
+      placesOf(u.id).forEach(function(x){if(ED.sec==='spare'||x.loc[0]==='spare')dup.push(x)})});
+    if(dup.length&&!confirm(dup.map(function(x){return x.u.id+' is already on the board: '+x.lab}).join('\n')+'\n\nOK = move here\nCancel = go back and change the list'))return;
+    dup.forEach(function(x){var i=x.list.indexOf(x.u);if(i>=0)x.list.splice(i,1)});
     c.name=document.getElementById('fbName').value.trim();c.note=document.getElementById('fbNote').value.trim();
     c.units=fromLines(document.getElementById('fbUnits').value);
     var p=document.getElementById('fbPgc');if(p)c.pgc=fromLines(p.value);
-    closeOv('ovFleet');changed();toast('Column saved — click 💾 Save to send it to the cloud');},
+    if(ED.sec==='spare'){var one={},f=function(u){var k=unitKey(u.id),x=one[k]&&!had[k];one[k]=1;return !x};c.units=c.units.filter(f);c.pgc=(c.pgc||[]).filter(f);}   /* typed twice = once */
+    closeOv('ovFleet');changed();if(ED.sec==='spare'||dup.length){spSave();toast('Saved')}else toast('Column saved — click 💾 Save to send it to the cloud');},
   delCol:function(){var arr=colRef();if(!confirm('Delete column "'+(arr[ED.ci].name||'')+'"?'))return;arr.splice(ED.ci,1);closeOv('ovFleet');changed();},
   moveCol:function(d){var arr=colRef(),j=ED.ci+d;if(j<0||j>=arr.length)return;var t=arr[ED.ci];arr[ED.ci]=arr[j];arr[j]=t;ED.ci=j;changed();},
   importFile:function(inp){var f=inp.files&&inp.files[0];inp.value='';if(!f)return;
@@ -9107,12 +9159,17 @@ function changes(){if(!BASE)return null;var now=snap(),list=[];
     var nm=NAMES[k]||k,sub=(k==='fleetBoards'||k==='peWeekly'||k==='pePgcWeekly')?subKeys(k,BASE[k],now[k]):[];
     list.push(nm+(sub.length?' — '+sub.slice(0,6).map(function(x){return lbl(k,x)}).join(', ')+(sub.length>6?' +'+(sub.length-6)+' more':''):''));});
   return list;}
+/* automatic save from the Fleet board: true when nothing else is waiting to be saved — only that day's board and what follows from it (Daily Status sync, PE Schedule status) */
+function fleetOnly(iso){if(!BASE)return true;var now=snap(),noSt=function(t){try{var d=JSON.parse(t);delete d.stLog;d.groups.forEach(function(g){g.rows.forEach(function(x){delete x.st})});return JSON.stringify(d)}catch(e){return t}};
+  return Object.keys(Object.assign({},BASE,now)).every(function(k){if(BASE[k]===now[k]||k==='__daily')return true;
+    if(k==='fleetBoards')return subKeys(k,BASE[k],now[k]).every(function(x){return x===iso});
+    return k==='peSchedule'&&noSt(BASE[k])===noSt(now[k])})}
 function wrapSave(){var orig=window.saveDashboard;if(typeof orig!=='function'||orig._x)return;
   var w=function(){var self=this,args=arguments;
     if(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER)return orig.apply(self,args);
-    var list=changes();
+    var list=changes(),auto=args[0]&&args[0].auto;
     var go=function(){return Promise.resolve(orig.apply(self,args)).then(function(r){setTimeout(function(){if(!isDirty())takeBase();todayRender()},300);return r})};
-    if(!list||!list.length||lsGet('rsd_skip_review',false))return go();
+    if(!list||!list.length||lsGet('rsd_skip_review',false)||(auto&&fleetOnly(auto)))return go();
     return new Promise(function(res){
       window._xModalCancel=function(){res()};
       window._xSaveGo=function(){window._xModalCancel=null;var ov=$('xOv');if(ov)ov.classList.remove('on');go().then(res,res)};
