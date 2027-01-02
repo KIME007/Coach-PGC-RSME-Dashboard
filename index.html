@@ -9472,6 +9472,9 @@ table.mpg tr.act td.pe.ac{font-weight:800;font-size:.62rem;box-shadow:none}
 table.mpg td.mo small{display:block;font-size:.56rem;margin-top:3px;opacity:.75;letter-spacing:.04em}
 table.mpg td.y0a.lbr{font-size:.58rem;background:#f7e4a6!important;border-bottom:1px solid #e4cf86}
 table.mpg td.y0a.lbr.lb0{background:#f2c94c!important}
+#mpOv .rp-d{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}#mpOv .rp-d .xbtn{margin:0;min-width:64px;justify-content:center}#mpOv .rp-d.wk .xbtn{flex:0 0 calc((100% - 36px)/7);min-width:0;padding:6px 2px;flex-direction:column;gap:0;line-height:1.25;white-space:nowrap}#mpOv .xb>p+p:has(+.rp-d){margin-top:12px}@media(max-width:560px){#mpOv .rp-d.wk .xbtn{flex-basis:calc((100% - 18px)/4)}}#mpOv .rp-on{display:flex;gap:9px;align-items:center;font-weight:800;margin:4px 0 10px;cursor:pointer}#mpOv .rp-on input{width:19px;height:19px;margin:0;flex:none}
+#mpOv .rp-p{border:1px solid var(--xc-line);border-radius:10px;padding:10px 12px;margin:0 0 6px;font-size:.86rem}#mpOv .rp-p p{margin:0 0 7px}#mpOv .rp-p p:last-child{margin-bottom:0}#mpOv .rp-w{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#mpOv .rp-w span{border:1px solid rgba(0,0,0,.28);border-radius:7px;padding:3px 9px;text-align:center;font-weight:800;color:#111;line-height:1.25}#mpOv .rp-w small{display:block;font-size:.72rem;font-weight:700;color:#111}
+#mpOv .rp-w .l30{background:#FFC000}#mpOv .rp-w .l60{background:#9DC3E6}#mpOv .rp-w .l90{background:#92D050}#mpOv .rp-w .l90.pg{background:#00B0F0}#mpOv .rp-w.x span{background:#eee;text-decoration:line-through}
 #mpOv .mp-stb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}#mpOv .mp-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}#mpOv .mp-form label{display:flex;flex-direction:column;font-size:.8rem;font-weight:700;gap:4px}#mpOv .mp-form input,#mpOv .mp-form select{font-size:1rem;padding:8px;border:1px solid #c9b9a0;border-radius:8px}
 table.mpt .t0{left:0;min-width:58px;max-width:58px;font-size:.6rem;vertical-align:middle}table.mpt .t1{left:58px;min-width:62px;max-width:62px;background:#fff;font-weight:800}table.mpt .t2{left:120px;min-width:56px;max-width:56px;border-right:2px solid #8a8a8a}
 table.mpt thead .t0,table.mpt thead .t1,table.mpt thead .t2{background:#3b3b8f;color:#fff;height:42px}table.mpt thead th.r2{top:22px}
@@ -9736,6 +9739,10 @@ function isLv(p,l){return p.lv===l||(l===30&&!!p.a)}
 function typesOf(kd,u,mine){if(kd==='pgc')return [30,90];var o=[60,90].filter(function(l){return mine.some(function(p){return p.lv===l})});return o.length?o:[+u.iv||90]}
 /* all dates of one schedule in the year, from one date of it */
 function cycle(d,l,Y){var a=Y+'-01-01',z=Y+'-12-31',o=[];while(addD(d,-l)>=a)d=addD(d,-l);while(d<a)d=addD(d,l);for(;d<=z;d=addD(d,l))o.push(d);return o}
+/* types of a unit that has a release form: the types of the form and those with a repeat started by hand */
+function lvsOf(kd,u,mine){var rl=(u.old||{}).rel,o;if(!rl)return typesOf(kd,u,mine);o=Object.keys(rl.f).map(Number);mine.forEach(function(q){if(q.s&&o.indexOf(q.lv)<0)o.push(q.lv)});return o}
+/* last PE of a type that was chosen as the start of "Repeat until December" */
+function startOf(mine,l){var a=null;mine.forEach(function(q){if(q.s&&q.lv===l&&(!a||q.d>a.d))a=q});return a}
 /* from one date forward only */
 function ahead(d,l,Y){var z=Y+'-12-31',o=[];for(;d<=z;d=addD(d,l))o.push(d);return o}
 function lastOf(kd,u,l){return kd==='coach'?u.last||'':(l===30?u.l30:u.l90)||''}
@@ -9743,7 +9750,8 @@ function planCycle(kd,keys,fromLast){var t=T(),Y=planYear(),P=t.plan&&t.plan[kd]
   US.forEach(function(u){if(!keys||keys.indexOf(u.k)>=0)sel[u.k]=u});
   old.forEach(function(q){(by[q.k]=by[q.k]||[]).push(q);if(!sel[q.k])out.push(q)});
   US.forEach(function(u){if(!sel[u.k])return;var mine=by[u.k]||[],ol=u.old||{},rl=ol.rel;if(!u.go){if(ol.out&&ol.out.since){mine.forEach(function(q){out.push(q)});mine=[]}off.push({u:u,n:mine.length});return}n++;   /* out of service by hand: what was planned before that day stays */
-    (rl?Object.keys(rl.f).map(Number):typesOf(kd,u,mine)).forEach(function(l){var d=ST[u.k+'|'+l]||'';
+    lvsOf(kd,u,mine).forEach(function(l){var d=ST[u.k+'|'+l]||'',an=startOf(mine,l);
+      if(an){mine.forEach(function(q){if(isLv(q,l)&&q.d<an.d){var c={k:u.k,w:wkOf(q.d,Y),d:q.d,lv:l};if(q.s)c.s=1;out.push(c)}});ahead(an.d,l,Y).forEach(function(x,i){var c={k:u.k,w:wkOf(x,Y),d:x,lv:l};if(!i){c.s=1;if(an.m)c.m=1;if(an.x)c.x=1}out.push(c)});return}   /* repeated by hand from this PE: it stays the start */
       if(rl){mine.forEach(function(q){if(isLv(q,l)&&q.d<rl.since)out.push({k:u.k,w:wkOf(q.d,Y),d:q.d,lv:l})});ahead(rl.f[l],l,Y).forEach(function(x){out.push({k:u.k,w:wkOf(x,Y),d:x,lv:l})});return}   /* released: the first dates from the release form are fixed */
       if(!d)mine.forEach(function(q){if(isLv(q,l)&&parseIso(q.d)&&(!d||q.d<d))d=q.d});
       if(!d&&fromLast&&parseIso(lastOf(kd,u,l)))d=addD(lastOf(kd,u,l),l);
@@ -9755,11 +9763,11 @@ function planCycle(kd,keys,fromLast){var t=T(),Y=planYear(),P=t.plan&&t.plan[kd]
 function checkPlan(kd,pe,US,keys){var Y=planYear(),a=Y+'-01-01',z=Y+'-12-31',by={},rows=[],err=[],wk={};pe.forEach(function(q){(by[q.k]=by[q.k]||[]).push(q)});
   US.forEach(function(u){if(keys&&keys.indexOf(u.k)<0)return;var mine=by[u.k]||[];
     var ol=u.old||{},rl=ol.rel;if(!u.go){if(ol.out&&ol.out.since)mine=mine.filter(function(q){return q.d>=ol.out.since});if(mine.length)err.push({u:u,t:(u.stop&&u.now==='AV'?'planning is stopped':'status '+u.now)+', but '+mine.length+' PE planned',na:1});return}
-    (rl?Object.keys(rl.f).map(Number):typesOf(kd,u,mine)).forEach(function(l){var v=mine.filter(function(q){return isLv(q,l)}).sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0}),row={u:u,l:l,v:[]},bad=[];rows.push(row);
-      v.forEach(function(q,i){var g=i&&!(rl&&v[i-1].d<rl.since)?diff(v[i-1].d,q.d):null,e=(g!=null&&g!==l)||wkOf(q.d,Y)!==q.w||q.d<a||q.d>z;row.v.push({d:q.d,g:g,e:e});if(g!=null&&g!==l)bad.push(fmtS(v[i-1].d)+' to '+fmtS(q.d)+' = '+g+' days');else if(e)bad.push(fmtS(q.d)+' is in week '+q.w+', must be week '+wkOf(q.d,Y))});
+    lvsOf(kd,u,mine).forEach(function(l){var an=startOf(mine,l),v=mine.filter(function(q){return isLv(q,l)}).sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0}),row={u:u,l:l,v:[]},bad=[];rows.push(row);
+      v.forEach(function(q,i){var g=i&&!q.s&&!(rl&&v[i-1].d<rl.since)?diff(v[i-1].d,q.d):null,e=(g!=null&&g!==l)||wkOf(q.d,Y)!==q.w||q.d<a||q.d>z;row.v.push({d:q.d,g:i&&q.s?diff(v[i-1].d,q.d):g,e:e});if(g!=null&&g!==l)bad.push(fmtS(v[i-1].d)+' to '+fmtS(q.d)+' = '+g+' days');else if(e)bad.push(fmtS(q.d)+' is in week '+q.w+', must be week '+wkOf(q.d,Y))});
       if(!v.length){row.no=1;err.push({u:u,l:l,t:'PE'+l+': no starting date, nothing planned',ask:1});return}
-      if(rl&&!v.some(function(q){return q.d===rl.f[l]}))bad.push('first date after release must be '+fmtS(rl.f[l]));if(!rl&&addD(v[0].d,-l)>=a)bad.push('PE missing before '+fmtS(v[0].d));if(addD(v[v.length-1].d,l)<=z)bad.push('PE missing after '+fmtS(v[v.length-1].d));
-      if(kd==='pgc'&&!rl&&(l===30?v.length<12||v.length>13:v.length<4||v.length>5))bad.push(v.length+' PE in the year (must be '+(l===30?'12 or 13':'4 or 5')+')');
+      if(rl&&!an&&!v.some(function(q){return q.d===rl.f[l]}))bad.push('first date after release must be '+fmtS(rl.f[l]));if(!rl&&!v[0].s&&addD(v[0].d,-l)>=a)bad.push('PE missing before '+fmtS(v[0].d));if(addD(v[v.length-1].d,l)<=z)bad.push('PE missing after '+fmtS(v[v.length-1].d));
+      if(kd==='pgc'&&!rl&&!an&&(l===30?v.length<12||v.length>13:v.length<4||v.length>5))bad.push(v.length+' PE in the year (must be '+(l===30?'12 or 13':'4 or 5')+')');
       if(bad.length)err.push({u:u,l:l,t:'PE'+l+': '+bad.join('; ')})})});
   return {rows:rows,err:err.filter(function(x){return !x.ask&&!x.na}),no:err.filter(function(x){return x.ask}),na:err.filter(function(x){return x.na})}}
 /* the numbers in the table on the screen against the plan */
@@ -9782,7 +9790,7 @@ function dueHtml(kd,C){var g=[];C.rows.forEach(function(x){if(g.length&&g[g.leng
 function pvHtml(){var R=V.pv,kd=R.kd,nK=kd==='pgc'?'PGC':'coaches',C=R.chk,wl=[],c={},Y=planYear(),nW=weeksOf(Y).length,i,li=function(a){return a.length?'<ul>'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>':'<p>None</p>'},wd=function(n,x){return n?'<b class="mp-bad">'+n+'</b>'+(x||''):'<b>0 ✔</b>'};
   for(i=0;i<nW;i++)wl.push(0);R.pe.forEach(function(q){lvKeys(kd).forEach(function(l){if(isLv(q,l))c[l]=(c[l]||0)+1})});plotPlan(kd,R.pe,Y).forEach(function(q){wl[q.w-1]++});
   var open=R.ask.filter(function(x){return !x.d}),mx=Math.max.apply(null,wl),mn=Math.min.apply(null,wl),at=function(v){return wl.map(function(x,j){return x===v?j+1:0}).filter(Boolean).join(', ')};
-  return '<div class="mp-pv"><div class="mp-pvt"><div><b class="big">PREVIEW — not saved yet</b><br>'+(R.keys?R.keys.length+' '+nK+' planned again, the others stay the same':'New plan for '+R.act+' active '+nK)+', in exact steps of '+(kd==='pgc'?'30 and 90':'60 and 90')+' days from the first date in the current plan. Completed PE, remarks and PWO are not changed.</div>'
+  return '<div class="mp-pv"><div class="mp-pvt"><div><b class="big">PREVIEW — not saved yet</b><br>'+(R.keys?R.keys.length+' '+nK+' planned again, the others stay the same':'New plan for '+R.act+' active '+nK)+', in exact steps of '+(kd==='pgc'?'30 and 90':'60 and 90')+' days from the first date in the current plan, or from the PE you chose to repeat. Completed PE, remarks and PWO are not changed.</div>'
     +'<div class="mp-pvb"><button class="xbtn" onclick="MP.pvNo()">✕ Cancel, keep the old plan</button>'+(C.err.length?'<button class="xbtn p" disabled style="opacity:.45;cursor:not-allowed">✔ Confirm and save</button>':'<button class="xbtn p" onclick="MP.pvOk()">✔ Confirm and save</button>')+'</div></div>'
     +'<ul class="mp-ck"><li>Intervals or counts with an ERROR: '+wd(C.err.length)+'</li><li>Totals match the cells: <span id="mpTot">…</span></li><li>'+lvKeys(kd).map(function(l){return 'PE'+l+': <b>'+(c[l]||0)+'</b>'}).join(' · ')+' · PE per week: <b>'+mn+' to '+mx+'</b> (most in week '+at(mx)+(mn?'':'; none in week '+at(0))+')</li></ul>'
     +(R.ask.length?'<div class="mp-warn"><b>Starting date needed'+(open.length?' ('+open.length+')':' ✔')+'.</b> These units are AV but have no PE in the current plan. Give one date for each, or leave it empty to keep the row blank.<div class="mp-ask">'+R.ask.map(function(x){var z=lastOf(kd,x.u,x.l);return '<label><b>'+esc(x.u.id)+'</b> PE'+x.l+(z?' <small>(last '+fmt(z)+')</small>':'')+' <input type="date" min="'+Y+'-01-01" max="'+Y+'-12-31" value="'+x.d+'" onchange="MP.pvSt(\''+esc(x.u.k)+'\','+x.l+',this.value)"></label>'}).join('')+'</div></div>':'')
@@ -10197,16 +10205,62 @@ function draw(el,t){
   h+=(!P||!P[kd])?emptyHtml(kd):y0Html(kd);}
   el.innerHTML=h;}
 
+/* ---------- repeat until December ----------
+   A PE with its exact date, and every following PE of that type in exact steps of 30 / 60 / 90 days until 31 December. Only the planned PE of this unit and this type
+   after the date are replaced; earlier PE, the other type, other units, highlights and Actual are never touched.
+   RP = the dialog: {kd,u,P: the plan it was opened on, w: week, l: type, d: exact date, p: existing PE or null, on: repeat, av: unit is AV, q: next questions, ask: text above the question, wait: a save that is still running} */
+var RP=null;
+function midWk(W){var d=addD(W.sun,3);return d<W.from?W.from:d>W.to?W.to:d}
+/* a PE added before exact dates were asked got the middle of its week */
+function autoD(p){var W=weeksOf(planYear())[p.w-1];return !!(p.m&&!p.x&&!p.s&&W&&p.d===midWk(W))}
+function unjoin(P,k){P.pe.slice().forEach(function(p){if(p.a&&p.k===k){delete p.a;P.pe.push({k:k,w:p.w,d:p.d,lv:30,m:p.m})}})}   /* old joined box = two separate PE */
+/* the plan after the change, without touching the stored one: used for the preview and for saving */
+function rpSim(r){var P=r.P,Y=planYear(),l=r.l,d=r.d,k=r.u.k,rl=r.u.rel,o={rm:[],add:[],warn:[],err:''},w=wkOf(d,Y),oth=P.pe.filter(function(q){return q!==r.p&&q.k===k&&isLv(q,l)}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}),
+    bf=oth.filter(function(q){return q.d<=d}),af=oth.filter(function(q){return q.d>d}),pv=bf[bf.length-1],b=r.p?Object.assign({},r.p):{k:k,lv:l,m:1},g;
+  var same=oth.filter(function(q){return q.w===w&&(!r.on||q.d<=d)})[0];if(same){o.err=r.u.id+' already has PE'+l+' in week '+w+(r.p?'.':'. Click that PE to change or repeat it.');return o}
+  b.d=d;b.w=w;b.x=1;if(!r.p||r.p.d!==d)delete b.od;g=pv&&!(rl&&pv.d<rl.since)?diff(pv.d,d):null;
+  if(g!=null&&g!==l)o.warn.push('From the PE before ('+fmtS(pv.d)+') to '+fmtS(d)+' is '+g+' days, not '+l+'.');
+  if(r.on){var L=ahead(d,l,Y).slice(1),have={};if(!(g===l)&&(pv||rl||addD(d,-l)>=Y+'-01-01'))b.s=1;else delete b.s;
+    af.forEach(function(q){if(L.indexOf(q.d)>=0&&!have[q.d])have[q.d]=q;else o.rm.push(q)});L.forEach(function(x){if(!have[x])o.add.push({k:k,w:wkOf(x,Y),d:x,lv:l})})}
+  else if(af[0]&&diff(d,af[0].d)!==l&&!af[0].s)o.warn.push('From '+fmtS(d)+' to the next PE ('+fmtS(af[0].d)+') is '+diff(d,af[0].d)+' days, not '+l+'.');
+  o.pe=P.pe.filter(function(q){return q!==r.p&&o.rm.indexOf(q)<0}).map(function(q){if(r.on&&q.s&&af.indexOf(q)>=0){q=Object.assign({},q);delete q.s}return q}).concat(b,o.add);o.base=b;
+  o.same=!!r.p&&r.p.d===d&&!o.rm.length&&!o.add.length;return o}
+/* boxes of one unit as they are drawn */
+function rpWk(kd,k,pe){return plotPlan(kd,pe.filter(function(q){return q.k===k}),planYear())}
+function rpPrev(r){var t='PE'+r.l,S0,a,b,h,mv;if(!r.l)return '<p>Choose the PE type.</p>';if(!r.d)return '<p>Choose the exact date. The next '+t+' are counted from it.</p>';
+  S0=rpSim(r);if(S0.err)return '<p class="mp-bad"><b>'+esc(S0.err)+'</b></p>';if(r.on&&S0.same)return '<p><b>'+t+' is already planned until December from this PE.</b> Nothing to add.</p>';
+  a=rpWk(r.kd,r.u.k,r.P.pe);b=rpWk(r.kd,r.u.k,S0.pe);
+  h='<p><b>'+(r.on?t+' will be planned in these weeks:':'Only this '+t+' will be planned:')+'</b></p><div class="rp-w">'+b.filter(function(q){return q.lv===r.l&&(r.on?q.d>=r.d:q.d===r.d)}).sort(function(x,y){return x.d<y.d?-1:1}).map(function(q){return '<span class="l'+r.l+(r.kd==='pgc'?' pg':'')+'" data-light>Week '+q.w+'<small>'+fmtS(q.d)+(q.w!==q.due?' (due week '+q.due+')':'')+'</small></span>'}).join('')+'</div>';
+  if(S0.rm.length)h+='<p><b>'+S0.rm.length+' planned '+t+' after this date '+(S0.rm.length===1?'is':'are')+' replaced</b>, because the dates are different:</p><div class="rp-w x">'+S0.rm.map(function(q){return '<span data-light>Week '+q.w+'<small>'+fmtS(q.d)+'</small></span>'}).join('')+'</div>';
+  mv=b.filter(function(q){return q.lv!==r.l&&q.w!==q.due&&!a.some(function(x){return x.lv===q.lv&&x.d===q.d&&x.w===q.w})});if(mv.length)h+='<p>One box holds one PE, so '+mv.map(function(q){return 'PE'+q.lv+' of week '+q.due+' is shown in week '+q.w}).join(', ')+'. Its due date stays the same.</p>';
+  S0.warn.forEach(function(x){h+='<p class="mp-bad"><b>⚠ '+esc(x)+'</b></p>'});return h}
+function rpDlg(f){var r=RP,Y=planYear(),W=weeksOf(Y)[r.w-1],ds=[],x,t=r.l?'PE'+r.l:'PE',h='',sm=r.l&&r.d?rpSim(r):null,ok=sm&&!sm.err&&!(r.on&&sm.same),bt=function(k,v,on,l){return '<button type="button" class="xbtn'+(on?' p':'')+'" aria-pressed="'+!!on+'" data-f="'+k+v+'" onclick="MP.rp(\''+k+'\',\''+v+'\')">'+l+'</button>'};
+  for(x=W.from;x<=W.to;x=addD(x,1))ds.push(x);if(r.ask)h+=r.ask;
+  h+='<p>'+(r.p?'<b>'+esc(r.u.id)+'</b> · '+t+' · ':'')+'Week '+r.w+' ('+fmtS(W.from)+' – '+fmtS(W.to)+')</p>';
+  if(!r.p){h+='<p><b>PE type</b></p><div class="rp-d">'+r.ty.map(function(l){return bt('l',l,r.l===l,'PE '+l)}).join('')+'</div>'}
+  h+='<p><b>'+(r.p&&autoD(r.p)?'This PE has no exact date yet. On which day is it?':'Exact PE date')+'</b></p><div class="rp-d wk">'+ds.map(function(y){return bt('d',y,r.d===y,['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][parseIso(y).getDay()]+'<span>'+fmtS(y)+'</span>')}).join('')+'</div>';
+  if(!r.p)h+=r.av?'<label class="rp-on"><input type="checkbox" data-f="on"'+(r.on?' checked':'')+' onchange="MP.rp(\'on\',this.checked)"> Repeat until December'+(r.l?' (every '+r.l+' days)':'')+'</label>':'<p class="mp-mut">The status of this unit is '+esc(stOf(r.kd,r.u.k))+'. Only AV units can repeat, so this adds one PE.</p>';
+  h+='<div class="rp-p" aria-live="polite">'+rpPrev(r)+'</div>';
+  ov(r.ask?'Repeat this PE until December?':r.p?'🔁 Repeat until December · '+esc(r.u.id)+' · '+t:'➕ Add PE · '+esc(r.u.id),h,
+    (r.p||r.l0?'':'<button class="xbtn" onclick="MP.hlN(\''+esc(r.u.k)+'\','+r.w+')">🖍 Highlight</button>')+(r.ask?'<button class="xbtn" onclick="MP.rpNo()">No, keep the plan as it is</button>':'<button class="xbtn" onclick="MP.close()">Cancel</button>')
+    +'<button class="xbtn p" id="rpOk" onclick="MP.rpOk()"'+(ok?'':' disabled style="opacity:.45;cursor:not-allowed"')+'>'+(r.ask?'✔ Yes, repeat':'💾 Save')+'</button>');
+  if(f){x=document.querySelector('#mpOv [data-f="'+f+'"]');if(x)x.focus()}}
+function rpOpen(k,w,l,p,m){var kd=kind(),P=T().plan[kd],u=unitOf(kd,k);if(!u)return;var ty=kd==='pgc'?[30,90]:[+u.iv||90],av=stOf(kd,k)==='AV';
+  RP=Object.assign({kd:kd,u:u,P:P,w:w,ty:ty,l0:l,l:l||(ty.length===1?ty[0]:0),d:p&&!autoD(p)?p.d:'',p:p||null,on:av,av:av},m||{});rpDlg()}
+/* planned PE of a unit that do not go on until December: the last one of each type */
+function rpNeed(kd,k){var P=T().plan[kd],z=planYear()+'-12-31',f=function(){return lvKeys(kd).map(function(l){var q=P.pe.filter(function(q){return q.k===k&&isLv(q,l)}).sort(function(a,b){return a.d<b.d?1:-1})[0];return q&&addD(q.d,l)<=z?q:null}).filter(Boolean)},L=f();if(!L.length)return L;unjoin(P,k);return f()}
+function rpNext(r){if(!r.q||!r.q.length)return MP.close();var p=r.q[0];rpOpen(p.k,p.w,p.lv,p,{ask:r.ask,q:r.q.slice(1),wait:r.wait})}
+
 /* ---------- edit dialog ---------- */
 function ov(title,body,foot){var o=$('mpOv');if(!o){o=document.createElement('div');o.id='mpOv';o.className='xov';document.body.appendChild(o);o.addEventListener('click',function(e){if(e.target===o)MP.close()})}
   o.innerHTML='<div class="xmodal mp-dlg" role="dialog" aria-modal="true"><div class="xh"><h3>'+title+'</h3><button aria-label="Close" onclick="MP.close()">✕</button></div><div class="xb">'+body+'</div>'+(foot?'<div class="xf">'+foot+'</div>':'')+'</div>';o.classList.add('on')}
 function unitOf(kd,k){var P=T().plan[kd];for(var i=0;i<P.units.length;i++)if(P.units[i].k===k)return P.units[i];return null}
 function editDlg(kd,i){var P=T().plan[kd],p=P.pe[i],u=unitOf(kd,p.k),Y=T().plan.year,W=weeksOf(Y)[p.w-1];if(!u)return;
   var ch=chains(kd,u,P.pe.filter(function(q){return q.k===u.k})),info='';
-  ch.forEach(function(c){var j=c.l.indexOf(p);if(j<0)return;var prev=j?c.l[j-1].d:c.last,next=j<c.l.length-1?c.l[j+1].d:'';
+  ch.forEach(function(c){var j=c.l.indexOf(p);if(j<0)return;var prev=j?c.l[j-1].d:c.last,nx=c.l[j+1],next=nx?nx.d:'';
     var g1=prev?diff(prev,p.d):null,g2=next?diff(p.d,next):null,ok=function(g,a,b){return g==null?'':u.rel&&a<u.rel.since?' (out of service in between)':g!==c.iv?' <b class="mp-bad">⚠ must be '+c.iv+' days</b>':' ✔'};
-    info+='<p>'+(ch.length>1?'<b>'+'PE '+c.iv+'</b><br>':'')+'Previous PE: '+(prev?fmt(prev)+' → gap <b>'+g1+' days</b>'+(j?ok(g1,prev,p.d):''):'none')+'<br>Next PE: '+(next?fmt(next)+' → gap <b>'+g2+' days</b>'+ok(g2,p.d,next):'none in '+Y)+'</p>';});
-  var b='<p><b>'+esc(u.id)+'</b> · '+cellTxt(kd,p)+' · week '+p.w+' ('+fmtS(W.from)+' – '+fmtS(W.to)+')<br>Planned date: <b>'+fmt(p.d)+'</b>'+plotPlan(kd,P.pe,Y).filter(function(q){return q.i===i&&q.w!==q.due}).map(function(q){return '<br>Shown in week '+q.w+', because another PE is due in week '+q.due+'. The due date stays the same.'}).join('')+(p.es?' · no last PE date (estimated)':'')+'</p>'+info;
+    info+='<p>'+(ch.length>1?'<b>'+'PE '+c.iv+'</b><br>':'')+'Previous PE: '+(prev?fmt(prev)+' → gap <b>'+g1+' days</b>'+(j?(p.s?' (the repeat starts here)':ok(g1,prev,p.d)):''):'none')+'<br>Next PE: '+(next?fmt(next)+' → gap <b>'+g2+' days</b>'+(nx.s?' (the repeat starts there)':ok(g2,p.d,next)):'none in '+Y)+'</p>';});
+  var b='<p><b>'+esc(u.id)+'</b> · '+cellTxt(kd,p)+' · week '+p.w+' ('+fmtS(W.from)+' – '+fmtS(W.to)+')<br>Planned date: <b>'+(autoD(p)?'no exact date yet</b> (the middle of the week was used)':fmt(p.d)+'</b>')+plotPlan(kd,P.pe,Y).filter(function(q){return q.i===i&&q.w!==q.due}).map(function(q){return '<br>Shown in week '+q.w+', because another PE is due in week '+q.due+'. The due date stays the same.'}).join('')+(p.es?' · no last PE date (estimated)':'')+'</p>'+info+(stOf(kd,p.k)==='AV'?'<p><button class="xbtn p" onclick="MP.rep('+i+')">🔁 Repeat until December from this PE</button></p>':'<p class="mp-mut">Status '+esc(stOf(kd,p.k))+': only AV units can repeat until December.</p>');
   var oth=kd==='pgc'?[30,90].filter(function(l){return !P.pe.some(function(q){return q.k===p.k&&q.w===p.w&&isLv(q,l)})})[0]:0;if(oth)b+='<p><button class="xbtn" onclick="MP.add(\''+esc(p.k)+'\','+p.w+','+oth+')">➕ Add PE '+oth+' in this week too</button></p>';
   if(kd==='pgc')b+='<p>Type: <button class="xbtn'+(p.lv===30&&!p.a?' p':'')+'" onclick="MP.lvl('+i+',30)">PE 30</button><button class="xbtn'+(p.lv===90&&!p.a?' p':'')+'" onclick="MP.lvl('+i+',90)">PE 90</button></p>'+'<p><label>Move to week <select onchange="MP.mvw('+i+',+this.value)">'+weeksOf(Y).map(function(x){return '<option value="'+x.n+'"'+(x.n===p.w?' selected':'')+'>'+x.n+' ('+fmtS(x.from)+' – '+fmtS(x.to)+')</option>'}).join('')+'</select></label></p>';
   ov('✏️ '+esc(u.id)+' · '+cellTxt(kd,p),b,'<button class="xbtn" onclick="MP.mv('+i+',-7)">◀ 1 week earlier</button><button class="xbtn" onclick="MP.mv('+i+',7)">1 week later ▶</button><button class="xbtn" onclick="MP.mv('+i+',-1)">− 1 day</button><button class="xbtn" onclick="MP.mv('+i+',1)">+ 1 day</button><button class="xbtn mp-del" onclick="MP.rm('+i+')">🗑 Remove</button><button class="xbtn p" onclick="MP.close()">Done</button>');}
@@ -10221,7 +10275,10 @@ function putSt(kd,u,c){var t=T();V.pv=null;if(!t.mst||!t.mst[kd]){var m0=snapSt(
 /* show at once and save to the cloud; when other changes were still waiting (was), the usual list asks first */
 function keep(m,was){changed();say(m);if(typeof saveDashboard==='function')return saveDashboard(was?undefined:{mp:1})}
 function relTypes(kd,u,mine){return kd==='pgc'?[30,90]:typesOf(kd,u,mine)}
-function relKeep(kd,u,n){var was=isD();u=unitOf(kd,u.k)||addU(kd,u.k);back30(T().plan[kd],u);putSt(kd,u,'AV');keep(u.id+' → AV',was);ov('Status · '+esc(u.id),'<p><b>'+esc(u.id)+'</b> is now <b>AV</b>.</p><p>Out of service for '+n+' days, less than 30, so the existing plan is kept.</p>','<button class="xbtn p" onclick="MP.close()">Close</button>')}
+function relKeep(kd,u,n){var was=isD();u=unitOf(kd,u.k)||addU(kd,u.k);back30(T().plan[kd],u);putSt(kd,u,'AV');var sv=keep(u.id+' → AV',was),tx='<p><b>'+esc(u.id)+'</b> is now <b>AV</b>.</p><p>Out of service for '+n+' days, less than 30, so the existing plan is kept.</p>',L=rpNeed(kd,u.k);
+  if(L.length)return rpNext({q:L,ask:tx,wait:sv});ov('Status · '+esc(u.id),tx,'<button class="xbtn p" onclick="MP.close()">Close</button>')}
+/* a PE that is already planned after the release: first one of a type */
+function relHas(kd,k,l,from){return T().plan[kd].pe.filter(function(q){return q.k===k&&isLv(q,l)&&q.d>=from}).sort(function(a,b){return a.d<b.d?-1:1})[0]}
 window.MP={
   open:function(){document.querySelectorAll('nav.tabs .tab').forEach(function(t){t.classList.remove('on')});
     document.querySelectorAll('main > section.panel').forEach(function(p){if(p.id!=='pMP')p.style.display='none'});
@@ -10251,18 +10308,24 @@ window.MP={
     ov('📋 Due dates · '+(kd==='pgc'?'PGC':'Coach')+' '+planYear(),'<p>'+(e.length?'<b class="mp-bad">'+C.err.length+' ERROR</b>'+(C.no.length?' · '+C.no.length+' without a starting date':'')+(C.na.length?' · '+C.na.length+' not AV but planned':''):'<b>All intervals are exact ✔</b>')+(c?' · Totals match the cells: <b>'+(c.ok?'yes ✔':'NO')+'</b> ('+c.tx+')':'')+'</p>'
       +(e.length?'<ul class="mp-ck">'+e.slice(0,40).map(function(x){return '<li><b>'+esc(x.u.id)+'</b> '+esc(x.t)+'</li>'}).join('')+(e.length>40?'<li>… and '+(e.length-40)+' more</li>':'')+'</ul>':'')+movedHtml(kd,P.pe,liveUnits(kd))+dueHtml(kd,C),'<button class="xbtn p" onclick="MP.close()">Close</button>');$('mpOv').querySelector('.mp-dlg').style.maxWidth='min(1200px,96vw)';$('mpOv').querySelector('.mp-dlg').style.width='auto'},
   cell:function(k,w,i){if(ro())return;if(i!=null)return editDlg(kind(),i);var kd=kind(),P=T().plan[kd],ix=-1;
-    P.pe.slice().forEach(function(p){if(p.a&&p.k===k){delete p.a;P.pe.push({k:k,w:p.w,d:p.d,lv:30,m:p.m})}});   /* old joined box = two separate PE */
+    unjoin(P,k);
     plotPlan(kd,P.pe,planYear()).forEach(function(q){if(q.k===k&&q.w===w&&lvOk(kd,{lv:q.lv}))ix=q.i});   /* the PE drawn in this cell */
-    if(ix>=0)return editDlg(kd,ix);var u=unitOf(kd,k),Y=T().plan.year,W=weeksOf(Y)[w-1];if(!u)return;
-    ov('➕ Add PE · '+esc(u.id),'<p>Week '+w+' ('+fmtS(W.from)+' – '+fmtS(W.to)+')</p>',(kd==='coach'?'<button class="xbtn p" onclick="MP.add(\''+esc(k)+'\','+w+','+u.iv+')">➕ PE '+u.iv+'</button>':'<button class="xbtn p" onclick="MP.add(\''+esc(k)+'\','+w+',30)">➕ PE 30</button><button class="xbtn p" onclick="MP.add(\''+esc(k)+'\','+w+',90)">➕ PE 90</button>')+'<button class="xbtn" onclick="MP.hlN(\''+esc(k)+'\','+w+')">🖍 Highlight</button><button class="xbtn" onclick="MP.close()">Cancel</button>');},
-  add:function(k,w,lv){var kd=kind(),P=T().plan[kd],Y=T().plan.year,W=weeksOf(Y)[w-1],d=addD(W.sun,3);if(d<W.from)d=W.from;if(d>W.to)d=W.to;if(!mayEdit(kd,k,-1,{w:w,d:d,lv:+lv}))return;
-    var p={k:k,w:w,d:d,lv:+lv,m:1};P.pe.push(p);changed();editDlg(kd,P.pe.length-1);},
+    if(ix>=0)return editDlg(kd,ix);rpOpen(k,w)},
+  add:function(k,w,lv){if(ro())return;rpOpen(k,w,+lv)},
+  /* repeat from a PE that is already planned */
+  rep:function(i){var p=T().plan[kind()].pe[i];if(ro()||!p||stOf(kind(),p.k)!=='AV')return;unjoin(T().plan[kind()],p.k);rpOpen(p.k,p.w,p.lv,p,{on:true})},
+  rp:function(f,v){if(!RP)return;RP[f]=f==='l'?+v:f==='on'?!!v:v;rpDlg(f==='on'?'on':f+v)},
+  rpNo:function(){rpNext(RP||{})},
+  rpOk:function(){var r=RP,t=T();if(ro()||!r||!r.l||!r.d)return;if(!t.plan||t.plan[r.kd]!==r.P||(r.p&&r.P.pe.indexOf(r.p)<0)){MP.close();render();return say('The plan changed in the meantime. Please click the box again.')}
+    var n=rpSim(r),was=isD();if(n.err||(r.on&&n.same))return;r.P.pe=n.pe;var ws=rpWk(r.kd,r.u.k,n.pe).filter(function(q){return q.lv===r.l&&(r.on?q.d>=r.d:q.d===r.d)}).map(function(q){return q.w}).sort(function(a,b){return a-b}),m=r.u.id+': PE'+r.l+' planned in week'+(ws.length>1?'s ':' ')+ws.join(', ');
+    if(r.q&&r.q.length){changed();say(m);return rpNext(r)}
+    MP.close();if(!r.wait)return keep(m,was);changed();say(m);return Promise.resolve(r.wait).then(function(){return keep(m,false)})},
   mv:function(i,n){var kd=kind(),P=T().plan[kd],p=P.pe[i],Y=T().plan.year,d=addD(p.d,n);if(d<Y+'-01-01'||d>Y+'-12-31'){say('Stays inside '+Y);return}
-    var w=wkOf(d,Y);if(!mayEdit(kd,p.k,i,{w:w,d:d}))return editDlg(kd,i);p.d=d;p.w=w;p.m=1;delete p.od;changed();editDlg(kd,i);},
+    var w=wkOf(d,Y);if(!mayEdit(kd,p.k,i,{w:w,d:d}))return editDlg(kd,i);p.d=d;p.w=w;p.m=1;if(n===1||n===-1)p.x=1;delete p.od;changed();editDlg(kd,i);},
   mvw:function(i,w){var P=T().plan.pgc,p=P.pe[i],Y=T().plan.year,W=weeksOf(Y)[w-1],d;if(ro()||!W||w===p.w)return;
     d=addD(p.d,7*(w-p.w));if(d<W.from)d=W.from;if(d>W.to)d=W.to;if(!mayEdit('pgc',p.k,i,{w:w,d:d}))return editDlg('pgc',i);p.d=d;p.w=w;p.m=1;delete p.od;changed();editDlg('pgc',i)},
   rm:function(i){var kd=kind(),p=T().plan[kd].pe[i];if(!p||!mayEdit(kd,p.k,i,null))return;T().plan[kd].pe.splice(i,1);MP.close();changed();say('PE removed — click 💾 Save')},
-  lvl:function(i,l){var kd=kind(),p=T().plan[kd].pe[i];if(p.lv===l&&!p.a)return;if(!mayEdit(kd,p.k,i,{w:p.w,d:p.d,lv:l}))return;p.lv=l;delete p.a;p.m=1;changed();editDlg(kd,i);},
+  lvl:function(i,l){var kd=kind(),p=T().plan[kd].pe[i];if(p.lv===l&&!p.a)return;if(!mayEdit(kd,p.k,i,{w:p.w,d:p.d,lv:l}))return;p.lv=l;delete p.a;delete p.s;p.m=1;changed();editDlg(kd,i);},
   /* ---------- status by hand. Out of service: PE from that day on are put aside in u.out.pe. Back to AV: under 30 days they return, otherwise the release form asks for the first dates (u.rel) ---------- */
   pst:function(k){var t=T();if(ro()||!t.plan||!t.plan[kind()])return;var kd=kind(),u=unitOf(kd,k)||newU(kd,k);if(!u)return;var cur=stOf(kd,k),x=u.out||{},td=isoOf(new Date()),n=(x.pe||[]).length;
     var bt=function(c,l){return '<button class="xbtn'+(c===cur?' p':'')+'" onclick="MP.setSt(\''+esc(k)+'\',\''+c+'\')">'+c+' · '+l+'</button>'};
@@ -10284,10 +10347,11 @@ window.MP={
     var ty=relTypes(kd,u,mine),Y=planYear();
     ov('🔓 Release form · '+esc(u.id),'<p>'+'The status becomes <b>AV</b> only after you save this form.</p>'
       +'<div class="mp-form"><label>Out of service since<input type="date" id="mpRs" max="'+td+'" value="'+(x.since||'')+'" onchange="MP.relDays(\''+esc(k)+'\')"></label><label>Release date<input type="date" id="mpRd" max="'+td+'" value="'+td+'" onchange="MP.relDays(\''+esc(k)+'\')"></label></div>'
-      +'<p id="mpRt"></p><div class="mp-form" id="mpRf">'+ty.map(function(l){return '<label>First PE'+l+' after release<input type="date" id="mpR'+l+'" min="'+Y+'-01-01" max="'+Y+'-12-31"></label>'}).join('')+'</div>',
+      +'<p id="mpRt"></p><div class="mp-form" id="mpRf">'+ty.map(function(l){var q=relHas(kd,k,l,td);return '<label>First PE'+l+' after release<input type="date" id="mpR'+l+'" min="'+Y+'-01-01" max="'+Y+'-12-31" value="'+(q&&!autoD(q)?q.d:'')+'" onchange="MP.relDays(\''+esc(k)+'\')">'+(q?'<small>'+(autoD(q)?'PE'+l+' is planned in week '+q.w+' without an exact date. Fill in the date.':'Already planned in week '+q.w+'.')+' <b>Repeat this PE until December?</b></small>':'')+'</label>'}).join('')+'</div><div id="mpRw"></div>',
       '<button class="xbtn" onclick="MP.close()">Cancel, keep the status</button><button class="xbtn p" onclick="MP.relSave(\''+esc(k)+'\')">💾 Save and plot PE</button>');MP.relDays(k)},
   relDays:function(k){var kd=kind(),u=unitOf(kd,k)||{},a=$('mpRs').value,b=$('mpRd').value,n=a&&b?diff(a,b):null,has=T().plan[kd].pe.some(function(p){return p.k===k})||!!(u.out&&u.out.pe&&u.out.pe.length),kp=n!=null&&n<30&&has;
-    $('mpRf').style.display=kp?'none':'';$('mpRt').innerHTML=n==null?'Fill in the out of service date.':n<0?'<b class="mp-bad">The release date is before the out of service date.</b>':'Out of service: <b>'+n+' days</b>. '+(kp?'Less than 30 days, so the existing plan is kept.':'PE are plotted from these first dates, in exact steps until 31 December.')},
+    $('mpRf').style.display=kp?'none':'';$('mpRt').innerHTML=n==null?'Fill in the out of service date.':n<0?'<b class="mp-bad">The release date is before the out of service date.</b>':'Out of service: <b>'+n+' days</b>. '+(kp?'Less than 30 days, so the existing plan is kept.':'PE are plotted from these first dates, in exact steps until 31 December, after you save.');
+    var Y=planYear();$('mpRw').innerHTML=kp?'':[].map.call(document.querySelectorAll('#mpRf input'),function(e){var l=+e.id.slice(3);return parseIso(e.value)&&e.value.slice(0,4)===String(Y)?'<div class="rp-w">'+ahead(e.value,l,Y).map(function(x){return '<span class="l'+l+(kd==='pgc'?' pg':'')+'" data-light>PE'+l+' week '+wkOf(x,Y)+'<small>'+fmtS(x)+'</small></span>'}).join('')+'</div>':''}).join('')},
   relSave:function(k){if(ro())return;var kd=kind(),t=T(),Y=planYear(),a=$('mpRs').value,b=$('mpRd').value,td=isoOf(new Date());if(!parseIso(a))return say('⚠ Fill in the out of service date');if(!parseIso(b)||b<a||b>td)return say('⚠ The release date must be between the out of service date and today');
     var u0=unitOf(kd,k)||newU(kd,k),n=diff(a,b),P=t.plan[kd],mine=P.pe.filter(function(p){return p.k===k}).concat((u0.out&&u0.out.pe)||[]);if(n<30&&mine.length)return relKeep(kd,u0,n);
     var f={},bad=relTypes(kd,u0,mine).filter(function(l){var v=$('mpR'+l).value;f[l]=v;return !parseIso(v)||v<b||v.slice(0,4)!==String(Y)});if(bad.length)return say('⚠ First PE'+bad[0]+': choose a date in '+Y+', on or after the release date');
