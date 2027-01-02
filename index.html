@@ -9816,7 +9816,9 @@ function addCount(kd,o,p){if(kd==='coach')o[p.lv]=(o[p.lv]||0)+1;else{if(p.lv===
 function lvOk(kd,p){if(!V.lv)return true;var l=+V.lv;return kd==='coach'?p.lv===l:(l===30?(p.lv===30||!!p.a):p.lv===90)}
 function planMonthly(kd,P){var W=weeksOf(P.year),m={};lvKeys(kd).forEach(function(l){m[l]=Array(12).fill(0)});P[kd].pe.forEach(function(p){var o={};addCount(kd,o,p);Object.keys(o).forEach(function(l){m[l][W[p.w-1].m]+=o[l]})});return m}
 /* units removed from the masterplan (S.masterplan.del[kind][key]); a duplicate column from the Excel (e.g. a second “PGC 208”) is removed by default */
-function gone(kd,k){var d=T().del&&T().del[kd];if(d&&(k in d))return !!d[k];return /#\d+$/.test(String(k))}
+/* deleted for good at the owner's request (2 Jan 2027): AFC 1413, ASC 2164, AKB 2 — no PE in 2026 or 2027 */
+var GONE={coach:{'1413':1,'2164':1,'AKB2':1},pgc:{}};
+function gone(kd,k){var d=T().del&&T().del[kd];if(d&&(k in d))return !!d[k];return !!GONE[kd][k]||/#\d+$/.test(String(k))}
 function purge(){var t=T(),P=t.plan;if(!P)return;['coach','pgc'].forEach(function(kd){var K=P[kd];if(!K)return;
   if(K.units.some(function(u){return gone(kd,u.k)})){K.units=K.units.filter(function(u){return !gone(kd,u.k)});K.pe=K.pe.filter(function(p){return !gone(kd,p.k)})}})}
 function actMonthly(kd){var A=T().actual&&T().actual[kd];if(!A)return null;var m={},last=-1;lvKeys(kd).forEach(function(l){m[l]=Array(12).fill(0)});
