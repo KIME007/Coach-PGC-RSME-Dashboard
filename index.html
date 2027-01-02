@@ -7352,7 +7352,6 @@ body.viewonly #pPE .wk-x,body.viewonly #pPE .wg-x,body.viewonly #pPE .wg-add,bod
 #pPE .wg-hint{font-size:.7rem;color:#a3a8c3;font-weight:700;margin:0 0 6px}
 #pPE table.wg-ed td:not(.loc){position:relative;padding-bottom:22px;transition:background .12s}
 #pPE table.wg-ed td.ov{background:rgba(175,23,99,.22)!important;outline:2px dashed #AF1763;outline-offset:-3px}
-#pPE .loc-mk{margin-left:5px;font-size:.8rem;cursor:help}
 #pPE .go-fleet{cursor:pointer;display:inline-block}#pPE .go-fleet:hover{filter:brightness(1.1);outline:2px solid #B59A73;outline-offset:2px;border-radius:7px}
 #pPE .wg-it{position:relative;display:block;cursor:grab}
 #pPE table.wkg td.wg-off{background:repeating-linear-gradient(135deg,#23262f 0 8px,#1b1d24 8px 16px)}#pPE .wg-offl{display:block;color:#8a8fa6;font-weight:800;font-size:.72rem;letter-spacing:.08em;text-align:center;margin:4px 0}
@@ -7566,8 +7565,7 @@ function workDay(loc,iso,sun){var sat=addDays(sun,6),d=iso;if(!offDay(loc,d))ret
 var WXLOCS=['GEMAS','KUALA LIPIS'];function curOf(x){return x?(x.cur!=null&&x.cur!==''?x.cur:x.loc||''):''}
 var TRAINLOCS=['T26','T27'];
 function locSel(fn,i,k,val,locs,man){var L=selLocs(locs);if(k==='cur')L=L.concat(TRAINLOCS.filter(function(t){return L.indexOf(t)<0}));if(val&&L.indexOf(val)<0)L=L.concat([val]);
-  return '<select onchange="PE.'+fn+'('+i+',\''+k+'\',this.value)">'+L.map(function(l){return '<option'+(l===val?' selected':'')+'>'+esc(l)+'</option>'}).join('')+(val?'':'<option selected value="">—</option>')+(man!=null?'<option value="__FLEET__">↺ Follow Fleet Deployment</option>':'')+'</select>'
-    +(man!=null?(man?'<span class="loc-mk" title="Chosen by hand — pick ↺ Follow Fleet Deployment to sync again">✋</span>':'<span class="loc-mk" title="Follows the latest Fleet Deployment board">🚆</span>'):'')}
+  return '<select onchange="PE.'+fn+'('+i+',\''+k+'\',this.value)">'+L.map(function(l){return '<option'+(l===val?' selected':'')+'>'+esc(l)+'</option>'}).join('')+(val?'':'<option selected value="">—</option>')+(man!=null?'<option value="__FLEET__">↺ Follow Fleet Deployment</option>':'')+'</select>'}
 function selLocs(l){return l.concat(WXLOCS.filter(function(x){return l.indexOf(x)<0}))}
 var WDN=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
 function W(){if(!S.peWeekly)S.peWeekly={prep:'',weeks:{}};if(!S.peWeekly.weeks)S.peWeekly.weeks={};return S.peWeekly}
