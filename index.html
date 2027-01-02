@@ -10012,17 +10012,6 @@ function tableSheet(tb,o){var R0=4,cells={},merges=[],occ={},cols={},rows={},W={
   cells.A1={v:o.title,s:{b:1,sz:16,h:'left',col:'6B2433'}};cells.A2={v:o.sub,s:{sz:10,h:'left',col:'595959'}};rows[1]=26;rows[2]=18;rows[3]=6;
   var hr=tb.tHead.rows.length,fx=[].filter.call(tb.tHead.rows[0].cells,function(x){return /\bsl\b/.test(x.className)}).length;
   return {name:o.name,cells:cells,merges:merges,cols:cols,rows:rows,freeze:{x:fx,y:R0-1+hr},titles:R0+':'+(R0-1+hr),land:1,paper:8,foot:'&L'+o.title+'&RPage &P of &N'}}
-function summarySheet(P,Y,made){var c={},rows={1:26,2:18,3:6},M=[],HD={b:1,bd:1,bc:'A6A6A6',fill:'6B2433',col:'FFFFFF',sz:10},T={bd:1,bc:'A6A6A6',sz:10},B={b:1,bd:1,bc:'A6A6A6',sz:10,fill:'D8E4BC'},L=function(s){return Object.assign({},s,{h:'left'})},C={60:'9DC3E6'};
-  c.A1={v:'PE MASTERPLAN '+Y+' — SUMMARY',s:{b:1,sz:16,h:'left',col:'6B2433'}};c.A2={v:made,s:{sz:10,h:'left',col:'595959'}};
-  ['coach','pgc'].filter(function(kd){return P[kd]}).forEach(function(kd,k){var x=1+k*5,lv=lvKeys(kd),pm=planMonthly(kd,P),tot={},put=function(i,r,v,s){c[xlCol(x+i)+r]={v:v,s:s}};
-    for(var i=0;i<4;i++)put(i,4,i?'':(kd==='coach'?'COACH':'PGC'),HD);M.push(xlCol(x)+'4:'+xlCol(x+3)+'4');
-    put(0,5,'MONTH',L(B));lv.forEach(function(l,j){put(j+1,5,'PE '+l,Object.assign({},B,{fill:kd==='coach'?(l===60?'9DC3E6':'92D050'):(l===30?'FFC000':'00B0F0')}))});put(3,5,'TOTAL',B);
-    for(var m=0;m<12;m++){var s=0;put(0,6+m,MONF[m],L(T));lv.forEach(function(l,j){var v=pm[l][m];s+=v;tot[l]=(tot[l]||0)+v;put(j+1,6+m,v,T)});put(3,6+m,s,Object.assign({},T,{b:1}))}
-    put(0,18,'TOTAL '+Y,L(B));lv.forEach(function(l,j){put(j+1,18,tot[l],B)});put(3,18,tot[lv[0]]+tot[lv[1]],B)});
-  c.A20={v:'STATUS CODES',s:{b:1,sz:11,h:'left'}};
-  [['AV / AVL','Available — PE planned'],['RB','Refurbishment'],['OH','Overhaul'],['MNS','Minor service'],['MJS','Major service'],['STP','Stop'],['US','Unserviceable']].forEach(function(q,i){c['A'+(21+i)]={v:q[0],s:{b:1,bd:1,bc:'A6A6A6',sz:10}};
-    ['B','C','D'].forEach(function(a,j){c[a+(21+i)]={v:j?'':q[1],s:{bd:1,bc:'A6A6A6',sz:10,h:'left'}}});M.push('B'+(21+i)+':D'+(21+i))});
-  return {name:'SUMMARY',cells:c,merges:M,rows:rows,cols:{A:16,B:12,C:12,D:12,E:4,F:16,G:12,H:12,I:12},freeze:{x:0,y:5},titles:'4:5',land:1,foot:'&LPE MASTERPLAN '+Y+'&RPage &P of &N'}}
 function exportXlsx(){if(!window.PE||!PE._xlsx||typeof JSZip==='undefined'){say('Excel tool not loaded');return}
   var t=T(),P=t.plan,plan=V.tab==='plan'||V.tab==='y1a',Y=plan?P.year:planYear()-1,keep=Object.assign({},V),sheets=[],cur=0,box=document.createElement('div'),d=new Date(),made='Downloaded '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+(plan&&P.at?' · plan made '+dmy(String(P.at).slice(0,10)):'');
   box.style.cssText='position:absolute;left:-99999px;top:0;width:1400px;height:10px;overflow:hidden';$('pMP').appendChild(box);
@@ -10031,10 +10020,10 @@ function exportXlsx(){if(!window.PE||!PE._xlsx||typeof JSZip==='undefined'){say(
       var here=kd===kind()&&tab===keep.tab;if(act&&!here&&!((plan?(t.act27&&t.act27[kd]):t.actual[kd].pe)||[]).length)return;
       box.innerHTML=y0Html(kd);var tb=box.querySelector('table');if(!tb)return;if(window.rsdFixText)window.rsdFixText(tb);   /* same readable text colours as on screen */var nt=[].filter.call(box.querySelectorAll('.mp-note'),function(x){return /^\d+ boxes have/.test(x.textContent)})[0];
       var nm=(act?'ACTUAL ':'MASTERPLAN ')+(kd==='coach'?'COACH ':'PGC ')+Y;if(here)cur=sheets.length;
-      sheets.push(tableSheet(tb,{name:nm,title:(act?'PE ACTUAL ':'PE MASTERPLAN ')+Y+' — '+(kd==='coach'?'COACH':'PGC'),sub:made+(nt?' · '+nt.textContent.replace(/ The totals above count both\./,' The SUMMARY sheet counts both.'):'')}))})});
+      sheets.push(tableSheet(tb,{name:nm,title:(act?'PE ACTUAL ':'PE MASTERPLAN ')+Y+' — '+(kd==='coach'?'COACH':'PGC'),sub:made+(nt?' · '+nt.textContent.replace(/ The totals above count both\./,''):'')}))})});
   }finally{Object.assign(V,keep);box.remove()}
   if(!sheets.length){say('Nothing to download for '+Y);return}
-  if(plan)sheets.push(summarySheet(P,Y,made));sheets.active=cur;
+  sheets.active=cur;
   return PE._xlsx(sheets).then(function(b){window.rsdDownload(b,'PE MASTERPLAN '+Y+'.xlsx');say('Excel downloaded ✔')}).catch(function(e){console.error(e);say('Excel download failed: '+e.message)})}
 
 /* ---------- mount ---------- */
