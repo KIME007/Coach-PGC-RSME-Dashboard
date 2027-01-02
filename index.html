@@ -3505,7 +3505,8 @@ function classOf(id){
 function colr(c){if(c==='PGC')return PGCC;for(var i=0;i<CLS.length;i++)if(CLS[i][0]===c)return CLS[i];return ['OTHER','#6c7293','#fff']}
 function board(){return boards()[curDate()]||emptyLike(null)}
 var FLASH=null;
-function changed(){var y=window.scrollY;if(typeof touched==='function')touched();render();window.scrollTo(0,y);
+function changed(){var y=window.scrollY;if(window.PE&&PE.syncSt)PE.syncSt();   /* PE 60 & PE 90 status follows the board */
+  if(typeof touched==='function')touched();render();window.scrollTo(0,y);
   if(autoSync()&&boards()[curDate()]){clearTimeout(_syncT);var d=curDate();_syncT=setTimeout(function(){syncDaily(d,true)},700);}}
 var PEMAP={};
 function chip(u,loc){var c=classOf(u.id),k=colr(c),sel=loc&&SEL.indexOf(loc.join('|'))>=0,pk=String(u.id).toUpperCase().replace(/\s+/g,''),pe=PEMAP[c==='PGC'?pk.replace(/\D/g,''):pk];
@@ -3784,6 +3785,13 @@ window.FLEET={
     b.spare.forEach(function(c){(c.units||[]).concat(c.pgc||[]).forEach(function(u){out.push({id:String(u.id),where:'Spare '+depotOf(c.name)})})});
     b.detained.forEach(function(g){g.cols.forEach(function(c){(c.units||[]).forEach(function(u){out.push({id:String(u.id),where:tc(g.name)+' · '+c.name})})})});
     return out;},
+  /* every coach on the latest board: key → {id, cat: Operation / Spare / Detained, grp: detained group, where} — PE Schedule takes its status from this */
+  coachMap:function(){var t=isoOf(new Date()),d=dates().filter(function(x){return x<=t}).pop()||dates().pop();if(!d)return null;var b=boards()[d],m={},n=0,
+      put=function(u,cat,grp,where){var k=String(u.id).toUpperCase().replace(/\s+/g,'');if(!/[A-Z0-9]/.test(k)||classOf(u.id)==='PGC'||isEmu(u)||m[k])return;m[k]={id:String(u.id),cat:cat,grp:grp,where:where};n++;};
+    b.service.forEach(function(c){(c.units||[]).forEach(function(u){put(u,'Operation','',c.name+(c.note?' ('+c.note+')':''))})});
+    b.spare.forEach(function(c){(c.units||[]).forEach(function(u){put(u,'Spare','','Spare '+depotOf(c.name))})});
+    b.detained.forEach(function(g){g.cols.forEach(function(c){(c.units||[]).forEach(function(u){put(u,'Detained',String(g.name||'').toUpperCase(),tc(g.name)+' · '+c.name)})})});
+    return {date:d,label:labelOf(d),m:m,n:n};},
   /* latest recorded board (today or before) — used by the Report */
   snapshot:function(){var t=isoOf(new Date()),d=dates().filter(function(x){return x<=t}).pop()||dates().pop();if(!d)return null;var b=boards()[d],av=[];
     b.service.concat(b.spare).forEach(function(c){av=av.concat(c.pgc||[],pgcs(c.units))});
@@ -7337,6 +7345,9 @@ body.viewonly #pPE .wk-x,body.viewonly #pPE .wg-x,body.viewonly #pPE .wg-add,bod
 #pPE .wk-col .f{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-top:1px solid #2c2e33;font-size:.7rem;color:#a3a8c3;font-weight:700}
 #pPE .wk-col .f b{color:#fff;font-size:.86rem}
 #pPE .fb-sec>h3{flex-wrap:wrap}
+#pPE .pe-sy{margin:0 0 10px}#pPE .pe-syg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 24px;margin-top:10px}
+#pPE .pe-syg h4{margin:0 0 6px;font-size:.8rem}#pPE .pe-syg h4 span{color:#a3a8c3}#pPE .pe-syg ul{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;font-size:.78rem}
+#pPE .pe-syg li{padding:4px 0;border-bottom:1px solid #2c2e33}#pPE .pe-syg small{display:block;color:#a3a8c3}#pPE .pe-syg p{margin:0;font-size:.78rem;color:#a3a8c3}@media print{#pPE .pe-sy{display:none}}
 #pPE .wk-nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 #pPE .wk-empty{color:#a3a8c3;font-size:.82rem;font-weight:600;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 #pPE .wk-empty span{font-size:.74rem;color:#6c7293}
@@ -7477,9 +7488,9 @@ body.viewonly #pPE .hin{pointer-events:none;opacity:.7}
 (function(){
 'use strict';
 var SEED={"title":"COACHES PERIODICAL EXAMINATION (PE 60 & PE 90)","sub":"ROLLING STOCK AND ENGINEERING (RSM COACH)","year":"JAN - DEC 2026","groups":[{"name":"ABC COACHES","rows":[]},{"name":"ADNS COACHES","rows":[]},{"name":"ASC COACHES","rows":[]},{"name":"AFC COACHES","rows":[]},{"name":"SPECIAL COACHES","rows":[]}]}; /* empty — the schedule is imported from Excel and kept in the cloud only */
-var STS=['IN OPERATIONS','PARTIAL OVERHAUL','MAINTENANCE','REFURBISHMENT','UNSERVICEABLE'];
+var STS=['IN OPERATIONS','MINOR SERVICES','MAJOR SERVICES','PARTIAL OVERHAUL','MAINTENANCE','REFURBISHMENT','UNSERVICEABLE'];
 /* same meaning as the Excel colours, toned for the dark dashboard */
-var STC={'IN OPERATIONS':'#3ddc84','UNSERVICEABLE':'#ff5b62','MAINTENANCE':'#ffd60a','PARTIAL OVERHAUL':'#ffa63d','REFURBISHMENT':'#c08a6a'};
+var STC={'IN OPERATIONS':'#3ddc84','UNSERVICEABLE':'#ff5b62','MAINTENANCE':'#ffd60a','PARTIAL OVERHAUL':'#ffa63d','REFURBISHMENT':'#c08a6a','MINOR SERVICES':'#ffd60a','MAJOR SERVICES':'#ffa63d'};
 var PSC={'OVERDUE':'#ff5b62','PLAN FOR PE':'#ffa63d','OKAY':'#3ddc84','-':'#c08a6a'};
 var LOCS=['KL SENTRAL','TUMPAT','KEMPAS BARU','PADU SEDIA'];
 var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -7500,8 +7511,29 @@ function data(){
   if(typeof S==='undefined'||!S)return null;
   if(!S.peSchedule){
     S.peSchedule={title:SEED.title,sub:SEED.sub,year:'JAN - DEC '+(typeof RS_YEAR==='undefined'?2026:RS_YEAR),groups:SEED.groups.map(function(g){return {name:g.name,rows:[]}})};}
+  /* once per moment is enough; Fleet edits call syncSt themselves */
+  if(!_SY){_SY=1;setTimeout(function(){_SY=0},0);syncSt();}
   return S.peSchedule;
 }
+/* STATUS follows the latest Fleet Deployment board (source of truth), matched by unit number: on a train or spare = IN OPERATIONS (active);
+   Minor / Major services as on the board; any other detained group = REFURBISHMENT. Not on the board → the status is left alone.
+   Only r.st is written. Each change is noted in S.peSchedule.stLog (newest first) for the list under the table title. */
+var _SY=0,STOPEN=false;
+function fleetSt(f){return f.cat!=='Detained'?'IN OPERATIONS':/MINOR/.test(f.grp)?'MINOR SERVICES':/MAJOR/.test(f.grp)?'MAJOR SERVICES':'REFURBISHMENT'}
+function syncSt(){if(typeof S==='undefined'||!S||!S.peSchedule||!S.peSchedule.groups||!window.FLEET||!FLEET.coachMap)return 0;var D=S.peSchedule,n=0,F;
+  if(!D.groups.some(function(g){return g.rows.length})||!(F=FLEET.coachMap())||!F.n)return 0;
+  D.groups.forEach(function(g){g.rows.forEach(function(r){var f=F.m[fleetKey(r.id)];if(!f)return;var st=fleetSt(f);if(r.st===st)return;
+    (D.stLog=D.stLog||[]).unshift({id:r.id,from:r.st||'',to:st,w:f.where,d:F.date});r.st=st;n++;});});
+  if(D.stLog&&D.stLog.length>300)D.stLog.length=300;return n}
+function syncHtml(D){var F=window.FLEET&&FLEET.coachMap?FLEET.coachMap():null;if(!F||!F.n)return '';var have={},off=[],na=0,log=D.stLog||[];
+  D.groups.forEach(function(g){g.rows.forEach(function(r){var k=fleetKey(r.id);have[k]=1;if(!F.m[k])off.push(r);if(r.st!=='IN OPERATIONS')na++;})});
+  var extra=Object.keys(F.m).filter(function(k){return !have[k]}).map(function(k){return F.m[k]});
+  var h='<div class="pe-sy"><button class="fb-btn" aria-expanded="'+STOPEN+'" onclick="PE.stList()">'+(STOPEN?'▾':'▸')+' Status follows Fleet Deployment ('+esc(F.label)+') · '+log.length+' changed · '+off.length+' not on Fleet · '+extra.length+' not in this schedule</button>';
+  if(STOPEN){var box=function(t,a){return '<div><h4>'+t+' <span>'+a.length+'</span></h4>'+(a.length?'<ul>'+a.join('')+'</ul>':'<p>None</p>')+'</div>'};
+    h+='<div class="pe-syg">'+box('Status changed',log.map(function(x){return '<li><b>'+esc(x.id)+'</b> '+esc(x.from||'no status')+' → '+esc(x.to)+'<small>'+esc(x.w)+' · board '+fmt(x.d)+'</small></li>'}))
+      +box('In this schedule, not on Fleet (status not changed)',off.map(function(r){return '<li><b>'+esc(r.id)+'</b> '+esc(r.st||'no status')+'</li>'}))
+      +box('On Fleet, not in this schedule',extra.map(function(f){return '<li><b>'+esc(f.id)+'</b> '+esc(f.where)+'</li>'}))+'</div>';}
+  return h+'</div>'}
 function changed(){if(typeof touched==='function')touched();render();}
 /* coach id on the Fleet board: 'ASC 2148' → '2148', 'AKC2' → 'AKC2' */
 function fleetKey(id){var t=String(id).toUpperCase().replace(/\s+/g,''),m=t.match(/^[A-Z]+(\d{4})$/)||t.match(/^PGC(\d+)$/);return m?m[1]:t}
@@ -7842,7 +7874,7 @@ function scheduleSheet(){
     if(r>a){dataRefs.push([a,r-1]);}});
   var rng=function(L){return dataRefs.map(function(p){return L+p[0]+':'+L+p[1]}).join(' ')},f0=dataRefs.length?dataRefs[0][0]:8;
   var cf=dataRefs.length?[
-    {ref:rng('H'),rules:[['IN OPERATIONS','00FA00'],['UNSERVICEABLE','FF2600'],['MAINTENANCE','FFFC00'],['PARTIAL OVERHAUL','FF9300'],['REFURBISHMENT','AF5D3B']].map(function(p){return {f:'H'+f0+'="'+p[0]+'"',fill:p[1]}})},
+    {ref:rng('H'),rules:[['IN OPERATIONS','00FA00'],['UNSERVICEABLE','FF2600'],['MAINTENANCE','FFFC00'],['PARTIAL OVERHAUL','FF9300'],['REFURBISHMENT','AF5D3B'],['MINOR SERVICES','FFFC00'],['MAJOR SERVICES','FF9300']].map(function(p){return {f:'H'+f0+'="'+p[0]+'"',fill:p[1]}})},
     {ref:rng('I'),rules:[{f:'I'+f0+'="OVERDUE"',fill:'FF2600'},{f:'I'+f0+'="PLAN FOR PE"',fill:'FF9300'},{f:'I'+f0+'="OKAY"',fill:'00FA00'},{f:'I'+f0+'="-"',fill:'AF5D3B'}]},
     {ref:rng('J'),rules:[{f:'J'+f0+'="-"',fill:'AF5D3B'},{f:'AND(ISNUMBER(J'+f0+'),J'+f0+'<=0)',fill:'FF2600'},{f:'AND(ISNUMBER(J'+f0+'),J'+f0+'<=13)',fill:'FF9300'},{f:'AND(ISNUMBER(J'+f0+'),J'+f0+'<=20)',fill:'FFFC00'},{f:'ISNUMBER(J'+f0+')',fill:'00FA00'}]}]:[];
   return {name:String(D.year).match(/\d{4}/)?String(D.year).match(/\d{4}/)[0]:'PE',cells:c,merges:M,cols:{A:3,B:3,C:6,D:16,E:13,F:15,G:13,H:19,I:14,J:11,K:16,L:17,M:42},rows:{2:44},cf:cf,land:1};
@@ -8172,7 +8204,7 @@ function pgcForecastDoc(sun,ed){autoFill(1,sun);addOverdue(1,sun);addDue(1,sun);
 function render(){
   var el=document.getElementById('peArea');if(!el)return;MODE=curMode();
   if(MODE==='pgc'&&typeof S!=='undefined'&&S){renderPgc(el);return;}
-  var D=data();if(!D){el.innerHTML='';return;}
+  syncSt();var D=data();if(!D){el.innerHTML='';return;}
   var c=counts(),total=c.all;
   var k=function(cls,key,v,l){return '<div class="fb-k '+cls+(PS===key&&key?' on':'')+'" onclick="PE.ps(\''+key+'\')"><div class="v">'+v+'</div><div class="l">'+l+'</div></div>'};
   var h=modeBar()+'<div class="fb-top"><div><h2>🛠️ Coaches PE Schedule — PE 60 &amp; PE 90</h2><small>'+esc(D.sub)+' · Year '+esc(D.year)+' · days due count from today</small></div>'
@@ -8196,6 +8228,7 @@ function render(){
   if(total)h+=forecastHtml()+planHtml();
   h+='<div id="peWkPrint"></div>';
   h+='<div class="fb-sec pe-sheet"><h3>📋 PE 60 &amp; PE 90 Schedule <span class="ct">'+(PS||TY||Q||STF||FN?'filtered · ':'')+'click a coach to edit</span></h3>'
+    +(total?syncHtml(D):'')
     +'<div class="pe-print-h">'+esc(D.title)+'<br>'+esc(D.sub)+'<br>YEAR : '+esc(D.year)+'</div>'
     +'<div class="pe-tw"><table class="pe"><thead><tr><th>No.</th><th>Coach number</th><th>Last PE date</th><th>PE location</th><th>Next PE date</th><th>Status</th><th>PE status</th><th>Days due</th>'
     +'<th>Year of refurb.</th><th>Refurbishment by</th><th>Remarks</th></tr></thead><tbody>';
@@ -8220,6 +8253,7 @@ function render(){
 function opt(list,v){return list.map(function(x){return '<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>'}).join('')}
 function form(r,isNew){
   var D=data();
+  var fm=!isNew&&window.FLEET&&FLEET.coachMap?FLEET.coachMap():null,onF=!!(fm&&fm.m[fleetKey(r.id)]);
   document.getElementById('peEdT').textContent=isNew?'Add coach':'Edit '+r.id;
   document.getElementById('peDel').style.display=isNew?'none':'';
   document.getElementById('peForm').innerHTML=
@@ -8229,7 +8263,7 @@ function form(r,isNew){
     +'<div><label>Last PE date</label><input type="date" id="peLast" value="'+(parseIso(r.last)?r.last:'')+'"></div>'
     +'<div style="display:flex;align-items:flex-end"><button class="btn" type="button" onclick="document.getElementById(\'peLast\').value=\''+isoOf(today())+'\'">✔ PE done today</button></div>'
     +'<div><label>PE location</label><input id="peLoc" list="peLocs" value="'+esc(r.loc)+'"><datalist id="peLocs">'+opt(LOCS,'')+'</datalist></div>'
-    +'<div><label>Status</label><select id="peSt">'+opt(STS.indexOf(r.st)<0&&r.st?STS.concat([r.st]):STS,r.st||'IN OPERATIONS')+'</select></div>'
+    +'<div><label>Status'+(onF?' — from Fleet Deployment':'')+'</label><select id="peSt"'+(onF?' disabled title="Move the coach on Fleet Deployment to change its status"':'')+'>'+opt(STS.indexOf(r.st)<0&&r.st?STS.concat([r.st]):STS,r.st||'IN OPERATIONS')+'</select></div>'
     +'<div><label>Year of refurbishment</label><input id="peRy" value="'+esc(r.ry)+'"></div>'
     +'<div><label>Refurbishment by</label><input id="peBy" value="'+esc(r.by)+'"></div>'
     +'<div class="full"><label>Remarks</label><input id="peRem" value="'+esc(r.rem)+'"></div>'
@@ -8275,6 +8309,7 @@ function mount(){
   window.addEventListener('rsd-backup-applied',function(){if(visible())setTimeout(render,0)});
 }
 window.PE={
+  syncSt:syncSt,stList:function(){STOPEN=!STOPEN;render();},
   /* one unit's PE facts (coach or PGC) — used by search and the coach card */
   info:function(id){var k=fleetKey(id),out=null;
     data().groups.forEach(function(g){g.rows.forEach(function(r){if(out||fleetKey(r.id)!==k)return;var c=calc(r);
@@ -8482,6 +8517,7 @@ window.PE={
     if(!fileHl){var old={};data().groups.forEach(function(g){g.rows.forEach(function(r){if(r.hl)old[r.id]=1})});
       nd.groups.forEach(function(g){g.rows.forEach(function(r){if(old[r.id])r.hl=1})});}
     if(!confirm('Load the PE 60 & PE 90 schedule — '+n+' coaches from '+name+'?'))return true;
+    if(S.peSchedule&&S.peSchedule.stLog)nd.stLog=S.peSchedule.stLog;
     S.peSchedule=nd;if(typeof touched==='function')touched();PE.mode('coach');PE.open();
     toast('✔ PE schedule loaded: '+n+' coaches — click 💾 Save to keep it',6000);return true;},
   render:render
@@ -9293,7 +9329,7 @@ function typeOfCoach(id){var t=String(id).toUpperCase().replace(/\s+/g,''),l=(t.
 function normType(g){var w=String(g||'').trim().toUpperCase().split(/\s+/)[0];return TYPES.indexOf(w)>=0?w:'SPECIAL'}
 function dispId(raw,type){raw=String(raw).trim();return /^\d{4}$/.test(raw)&&TYPES.indexOf(type)>=0&&type!=='SPECIAL'?type+' '+raw:raw}
 function normLoc(v){var s=String(v==null?'':v).toUpperCase();return /KLSD|KL\s*SENTRAL|^\s*KL\s*$/.test(s)?'KL SENTRAL':/KEM/.test(s)?'KEMPAS BARU':/TUM/.test(s)?'TUMPAT':/PADU/.test(s)?'PADU SEDIA':''}
-function coachRows(){var o=[];try{((S.peSchedule&&S.peSchedule.groups)||[]).forEach(function(g){(g.rows||[]).forEach(function(r){o.push(r)})})}catch(e){}return o}
+function coachRows(){var o=[];try{if(window.PE&&PE.syncSt)PE.syncSt();((S.peSchedule&&S.peSchedule.groups)||[]).forEach(function(g){(g.rows||[]).forEach(function(r){o.push(r)})})}catch(e){}return o}
 function pgcRows(){try{return (S.pePgc&&S.pePgc.rows)||[]}catch(e){return []}}
 
 /* ---------- import of last year's masterplan Excel (ACTUAL rows) ---------- */
