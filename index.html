@@ -7572,7 +7572,12 @@ function selLocs(l){return l.concat(WXLOCS.filter(function(x){return l.indexOf(x
 var WDN=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
 function W(){if(!S.peWeekly)S.peWeekly={prep:'',weeks:{}};if(!S.peWeekly.weeks)S.peWeekly.weeks={};return S.peWeekly}
 function sunOf(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-x.getDay());return isoOf(x)}
-function weekNo(iso){var d=parseIso(iso),j=new Date(d.getFullYear(),0,1);return Math.floor((Math.round((d-j)/864e5)+j.getDay())/7)+1}
+/* week numbers (Coach & PGC weekly PE): from 2027, week 1 = the first full Sunday–Saturday week of the year (3–9 Jan 2027);
+   the days before it belong to the last week of the year before. 2026 and earlier keep the old numbers (week 1 holds 1 Jan). */
+function week1(y){var j=new Date(y,0,1);return y>=2027?addDays(isoOf(j),(7-j.getDay())%7):sunOf(j)}
+function weekNo(iso){var s=sunOf(parseIso(iso)),y=+String(iso).slice(0,4);if(y>=2027&&s<week1(y))y--;
+  return Math.round((parseIso(s)-parseIso(week1(y)))/6048e5)+1}
+function wkYear(sun){var y=+sun.slice(0,4);return sunOf(new Date(y+1,0,1))===sun&&y+1<2027?y+1:y}
 function curSun(){var t=today();t.setDate(t.getDate()+WK*7);return sunOf(t)}
 function keyOf(id){return String(id||'').toUpperCase().replace(/\s+/g,'')}
 function findRow(id){var k=keyOf(id),D=data(),hit=null;D.groups.forEach(function(g,gi){g.rows.forEach(function(r,i){if(!hit&&keyOf(r.id)===k)hit={r:r,gi:gi,i:i}})});return hit}
@@ -7656,7 +7661,7 @@ function forecastHtml(){
   autoFill(0,curSun());addOverdue(0,curSun());addDue(0,curSun());pruneDone();syncLoc(W());overFirst(W());fixOff(W());
   var sun=curSun(),sat=addDays(sun,6),wn=weekNo(sun),wk=W().weeks[sun]||{items:[]},items=wk.items,cands=wkCands(sun),must=cands.filter(function(c){return c.must});
   var label=WK===0?'This week':WK===1?'Next week':WK===-1?'Last week':(WK>0?'In '+WK+' weeks':Math.abs(WK)+' weeks ago');
-  var h='<div class="fb-sec pe-wk"><h3>🗓 Weekly PE Forecast — Week '+wn+' <span class="ct">'+label+' · '+fmt(sun)+' – '+fmt(sat)+' · '+items.length+' coach'+(items.length===1?'':'es')+' planned</span>'
+  var h='<div class="fb-sec pe-wk"><h3>🗓 Weekly PE Forecast — Week '+wn+' · '+wkYear(sun)+' <span class="ct">'+label+' · '+fmt(sun)+' – '+fmt(sat)+' · '+items.length+' coach'+(items.length===1?'':'es')+' planned</span>'
     +'<span class="wk-nav"><button class="fb-btn" onclick="PE.wk(-1)">‹ Prev</button><button class="fb-btn'+(WK===0?' p':'')+'" onclick="PE.wk(0)">This week</button><button class="fb-btn" onclick="PE.wk(1)">Next ›</button>'
     +'<button class="fb-btn'+(WSHEET?' p':'')+'" onclick="PE.wsheet()">'+(WSHEET?'✏️ Edit view':'📄 Sheet view')+'</button><button class="fb-btn" onclick="PE.wprint()" title="Save as PDF / print — same page as the PDF sent to the team">⬇ PDF / Print</button><button class="fb-btn" onclick="PE.shareWeek(0)" title="Send this week’s plan to WhatsApp">📤 Share</button><button class="fb-btn" onclick="PE.matchFleet(0)" title="Reset every hand-picked location of this week to the Fleet Deployment board">↺ Match all to Fleet</button><button class="fb-btn" onclick="PE.xlsW()" title="All weeks, one sheet per week">⬇ Weekly Excel</button></span></h3>';
   if(WSHEET)return h+'<div class="wd-hint">✏️ Click any cell on the page to change it · type a coach number in an empty row to add it · clear the number to remove it · Enter = done</div><div class="wd-wrap" data-kind="coach" onfocusout="PE.cell(event)" onkeydown="PE.cellKey(event)">'+forecastDoc(sun,1)+'</div></div>';
@@ -7859,7 +7864,9 @@ function weekSheet(sun){autoFill(0,sun);addOverdue(0,sun);addDue(0,sun);pruneDon
 function serialIso(x){if(x instanceof Date)return isoOf(new Date(x.getTime()+12*36e5));if(typeof x==='number'&&x>20000){var d=XLSX.SSF.parse_date_code(x);return d.y+'-'+p2(d.m)+'-'+p2(d.d)}
   var m=String(x||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[0]:''}
 /* Sunday of Excel week n (WEEKNUM, weeks start on Sunday, week 1 holds 1 January) */
-function sunOfWeek(y,n){var j=new Date(y,0,1);j.setDate(j.getDate()-j.getDay()+(n-1)*7);return isoOf(j)}
+function sunOfWeek(y,n){return addDays(week1(y),(n-1)*7)}
+/* imported 2027+ sheets: when every planning date sits in one week, the dates win over the sheet's number (old files count one week more) */
+function sunByDates(sun,pls){if(!pls.length||pls[0]<'2027')return sun;var a=sunOf(parseIso(pls[0]));return pls[pls.length-1]<=addDays(a,6)?a:sun}
 function parseWeeks(wb){var out={},prep='';
   wb.SheetNames.filter(function(n){return /^WEEK\s*\d+/i.test(n)}).forEach(function(n){var ws=wb.Sheets[n];if(!ws||!ws['!ref'])return;
     var ref=XLSX.utils.decode_range(ws['!ref']);ref.s.c=0;ref.s.r=0;var R=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,range:ref});
@@ -7877,6 +7884,7 @@ function parseWeeks(wb){var out={},prep='';
     if(!items.length)return;
     var wn=+n.match(/\d+/)[0],yr=+items.map(function(x){return x.plan}).sort()[0].slice(0,4),sun=sunOfWeek(yr,wn);
     if(Math.abs((parseIso(items[0].plan)-parseIso(sun))/864e5)>40)sun=sunOf(parseIso(items.map(function(x){return x.plan}).sort()[0]));   /* name does not fit the dates */
+    sun=sunByDates(sun,items.map(function(x){return x.plan}).sort());
     out[sun]={items:items};});
   return {weeks:out,prep:prep};}
 
@@ -7980,7 +7988,7 @@ function estTxt(e){if(!e)return '–';var a=[];if(e.e1!=null)a.push('E1 '+e.e1+'
 function pgcForecastHtml(){autoFill(1,curSunP());addOverdue(1,curSunP());addDue(1,curSunP());syncLoc(WP(),1);overFirst(WP(),1);fixOff(WP());
   var sun=curSunP(),sat=addDays(sun,6),wn=weekNo(sun),items=(WP().weeks[sun]||{items:[]}).items,cands=pgcCands(sun),must=cands.filter(function(c){return c.must});
   var label=PWK===0?'This week':PWK===1?'Next week':PWK===-1?'Last week':(PWK>0?'In '+PWK+' weeks':Math.abs(PWK)+' weeks ago');
-  var h='<div class="fb-sec pe-wk"><h3>🗓 PGC Weekly PE Forecast — Week '+wn+' <span class="ct">'+label+' · '+fmt(sun)+' – '+fmt(sat)+' · '+items.length+' PE planned</span>'
+  var h='<div class="fb-sec pe-wk"><h3>🗓 PGC Weekly PE Forecast — Week '+wn+' · '+wkYear(sun)+' <span class="ct">'+label+' · '+fmt(sun)+' – '+fmt(sat)+' · '+items.length+' PE planned</span>'
     +'<span class="wk-nav"><button class="fb-btn" onclick="PE.pwk(-1)">‹ Prev</button><button class="fb-btn'+(PWK===0?' p':'')+'" onclick="PE.pwk(0)">This week</button><button class="fb-btn" onclick="PE.pwk(1)">Next ›</button>'
     +'<button class="fb-btn'+(WSHEET?' p':'')+'" onclick="PE.wsheet()">'+(WSHEET?'✏️ Edit view':'📄 Sheet view')+'</button><button class="fb-btn" onclick="PE.shareWeek(1)" title="Send this week’s plan to WhatsApp">📤 Share</button><button class="fb-btn" onclick="PE.matchFleet(1)" title="Reset every hand-picked location of this week to the Fleet Deployment board">↺ Match all to Fleet</button><button class="fb-btn" onclick="PE.pwprint()" title="Save as PDF / print — same page as the PDF sent to the team">⬇ PDF / Print</button><button class="fb-btn" onclick="PE.xlsPW()">⬇ Weekly Excel</button></span></h3>';
   if(WSHEET)return h+'<div class="wd-hint">✏️ Click any cell on the page to change it · type e.g. PGC 213 in an empty row to add it · clear the number to remove it · Enter = done</div><div class="wd-wrap" data-kind="pgc" onfocusout="PE.cell(event)" onkeydown="PE.cellKey(event)">'+pgcForecastDoc(sun,1)+'</div></div>';
@@ -8089,6 +8097,7 @@ function parsePgcWeeks(wb){var out={},prep='';
     if(!items.length)return;var wn=+n.match(/\d+/)[0],pls=items.map(function(x){return x.plan}).filter(Boolean).sort(),
       yr=pls.length?+pls[0].slice(0,4):(loc>=0&&serialIso((R[loc+1]||[])[2])?+serialIso((R[loc+1]||[])[2]).slice(0,4):(typeof RS_YEAR==='undefined'?2026:RS_YEAR)),sun=sunOfWeek(yr,wn);
     if(pls.length&&Math.abs((parseIso(pls[0])-parseIso(sun))/864e5)>40)sun=sunOf(parseIso(pls[0]));
+    sun=sunByDates(sun,pls);
     out[sun]={items:items};});
   return {weeks:out,prep:prep};}
 /* ---------- PGC Excel ---------- */
@@ -9255,7 +9264,7 @@ function say(m){if(typeof toast==='function')toast(m)}
 function changed(){if(typeof touched==='function')touched();render()}
 function visible(){var p=$('pMP');return !!p&&p.style.display!=='none'}
 
-/* ---------- weeks: same numbering as the weekly PE plan (Sunday weeks, week 1 holds 1 Jan) ---------- */
+/* ---------- weeks: same numbering as the MASTERPLAN Excel (Sunday weeks, week 1 holds 1 Jan; the weekly PE plan counts differently from 2027) ---------- */
 var WKC={};
 function weeksOf(y){if(WKC[y])return WKC[y];var j=new Date(y,0,1),end=new Date(y,11,31),s=new Date(y,0,1-j.getDay()),out=[],n=1;
   while(s<=end){var e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+6),th=new Date(s.getFullYear(),s.getMonth(),s.getDate()+4);
