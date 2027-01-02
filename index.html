@@ -7353,7 +7353,6 @@ body.viewonly #pPE .wk-x,body.viewonly #pPE .wg-x,body.viewonly #pPE .wg-add,bod
 #pPE table.wg-ed td:not(.loc){position:relative;padding-bottom:22px;transition:background .12s}
 #pPE table.wg-ed td.ov{background:rgba(175,23,99,.22)!important;outline:2px dashed #AF1763;outline-offset:-3px}
 #pPE .loc-mk{margin-left:5px;font-size:.8rem;cursor:help}
-#pPE .fl-line{font-size:.66rem;font-weight:700;color:#7A6A58;margin-top:4px;line-height:1.25;max-width:260px}#pPE .fl-line.warn b{color:#b8501a}
 #pPE .go-fleet{cursor:pointer;display:inline-block}#pPE .go-fleet:hover{filter:brightness(1.1);outline:2px solid #B59A73;outline-offset:2px;border-radius:7px}
 #pPE .wg-it{position:relative;display:block;cursor:grab}
 #pPE table.wkg td.wg-off{background:repeating-linear-gradient(135deg,#23262f 0 8px,#1b1d24 8px 16px)}#pPE .wg-offl{display:block;color:#8a8fa6;font-weight:800;font-size:.72rem;letter-spacing:.08em;text-align:center;margin:4px 0}
@@ -7602,10 +7601,8 @@ function overFirst(st,pgc){var t=isoOf(today());Object.keys(st.weeks||{}).forEac
 /* keep this week onwards in line with the Fleet board: current location always; PE location unless you picked one */
 /* current location: the train (T26 / T27) when the coach is running on one, else its depot */
 function curOfNow(r){var w=nowOf(r).w||'',m=w.match(/^(T\s*\d+)\b/i);return m?m[1].replace(/\s+/g,'').toUpperCase():depotOfNow(r)}
-/* what the latest Fleet board says about a unit, shown under the location boxes */
-function fleetLine(x,r){if(!r)return '';var w=nowOf(r).w,c=curOfNow(r),d=depotOfNow(r),warn='';
-  if(x.curSet&&c&&curOf(x)!==c)warn+=' · current is '+esc(c);if(x.locSet&&d&&x.loc!==d)warn+=' · PE depot is '+esc(d);
-  return '<div class="fl-line'+(warn?' warn':'')+'" title="From the latest Fleet Deployment board">🚆 Fleet: '+(w?esc(w):'not on the board')+(warn?' <b>⚠ hand-picked — Fleet says'+warn+'</b>':'')+'</div>';}
+/* what the latest Fleet board says about a unit — only as a hover tip on the current location (the line under the box was removed at the user's request) */
+function fleetTip(r){if(!r)return '';var w=nowOf(r).w;return ' title="Fleet: '+(w?esc(w):'not on the board')+'"'}
 function syncLoc(st,pgc){var t=isoOf(today());Object.keys(st.weeks||{}).forEach(function(sun){if(addDays(sun,6)<t)return;
   (st.weeks[sun].items||[]).forEach(function(x){var f=pgc?pRow(x.id):findRow(x.id),r=f&&f.r,d=r?depotOfNow(r):'',c=r?curOfNow(r):'';
     if(c&&!x.curSet)x.cur=c;if(d&&!x.locSet)x.loc=d;})});}
@@ -7673,7 +7670,7 @@ function forecastHtml(){
       h+='<tr><td class="n">'+(i+1)+'</td><td class="id"><span class="go-fleet" title="Show on Fleet Deployment" onclick="PE.goFleet(\''+esc(x.id)+'\')">'+(r?chipOf(r):esc(x.id))+'</span></td>'
         +'<td>'+(lv&&lv!=='-'?pill(lv,lv==='PE 60'?'#96f28e':'#5aa9ff'):'–')+'</td><td>'+(la?fmt(la):'–')+'</td>'
         +'<td><input type="date" value="'+esc(x.plan)+'" min="'+sun+'" max="'+sat+'" onchange="PE.wset('+i+',\'plan\',this.value)"></td>'
-        +'<td>'+locSel('wset',i,'cur',curOf(x),locs,!!x.curSet)+fleetLine(x,r)+'</td><td>'+locSel('wset',i,'loc',x.loc,locs,!!x.locSet)+'</td>'
+        +'<td'+fleetTip(r)+'>'+locSel('wset',i,'cur',curOf(x),locs,!!x.curSet)+'</td><td>'+locSel('wset',i,'loc',x.loc,locs,!!x.locSet)+'</td>'
         +'<td>'+(st?pill(st,STC[st]||'#a3a8c3'):'–')+'</td><td>'+(k?ddHtml(k.days):'–')+'</td>'
         +'<td class="rem">'+(wDone(x,r)?doneTag(x,r):over?'<b style="color:#ff5b62">OVERDUE</b> ':'')+'<input value="'+esc(x.rem)+'" placeholder="remark" onchange="PE.wset('+i+',\'rem\',this.value)"></td>'
         +'<td><button class="wk-x" title="Remove from this week" onclick="PE.wdel('+i+')">✕</button></td></tr>';});
@@ -7993,7 +7990,7 @@ function pgcForecastHtml(){autoFill(1,curSunP());addOverdue(1,curSunP());addDue(
     h+='<div class="pe-tw"><table class="pe wkt"><thead><tr><th>No.</th><th>PGC no.</th><th>PE level</th><th>Last PE date</th><th>Planning date</th><th>Current location</th><th>PE planning location</th><th>Status</th><th>Estimate due (E1 h · days · E2 h)</th><th>Remarks</th><th></th></tr></thead><tbody>'
       +items.map(function(x,i){var pr=pRow(x.id);return '<tr><td class="n">'+(i+1)+'</td><td class="id"><span class="go-fleet" title="Show on Fleet Deployment" onclick="PE.goFleet(\''+esc(x.id)+'\')">'+pgcChip(x.id)+'</span></td><td>'+pill(x.lvl,x.lvl==='PE 30'?'#ff7e79':'#d5fc79')+'</td><td>'+(x.last?fmt(x.last):'–')+'</td>'
         +'<td><input type="date" value="'+esc(x.plan)+'" min="'+sun+'" max="'+sat+'" onchange="PE.pwset('+i+',\'plan\',this.value)"></td>'
-        +'<td>'+locSel('pwset',i,'cur',curOf(x),locs,!!x.curSet)+fleetLine(x,pr&&pr.r)+'</td><td>'+locSel('pwset',i,'loc',x.loc,locs,!!x.locSet)+'</td>'
+        +'<td'+fleetTip(pr&&pr.r)+'>'+locSel('pwset',i,'cur',curOf(x),locs,!!x.curSet)+'</td><td>'+locSel('pwset',i,'loc',x.loc,locs,!!x.locSet)+'</td>'
         +'<td>'+pill(x.st||'IN OPERATIONS',STC[x.st||'IN OPERATIONS']||'#a3a8c3')+'</td><td>'+estTxt(x.est)+'</td>'
         +'<td class="rem"><input value="'+esc(x.rem)+'" placeholder="remark" onchange="PE.pwset('+i+',\'rem\',this.value)"></td>'
         +'<td><button class="wk-x" onclick="PE.pwdel('+i+')">✕</button></td></tr>'}).join('')+'</tbody></table></div>';
