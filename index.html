@@ -3612,10 +3612,10 @@ function spHtml(b){var v=spView(b),key=function(o){return o.loc.join('|')},chips
     n=function(a){return a.filter(function(o){return !isEmu(o.u)}).length};
   var add=function(dk,t,lab){return '<button type="button" class="fb-add" title="Add '+lab+'" aria-label="Add '+lab+'" onclick="event.stopPropagation();FLEET.addSpare(\''+dk+'\',\''+t+'\')">+</button>'};
   var col=function(d,k,lab,a,c){return '<div class="fb-ty" data-type="'+k+'"><div class="tl">'+all(a)
-      +'<button type="button" class="tn" title="Edit the numbers and notes" onclick="event.stopPropagation();FLEET.editSpare(\''+d[0]+'\',\''+k+'\')">'+lab+'</button><b>'+c+'</b>'+add(d[0],k,(k==='PGC'?'a spare PGC to ':'a coach to '+lab+', ')+d[1])+'</div><div class="tc">'+(a.length?chips(a):'<em>No units</em>')+'</div></div>'};
+      +'<button type="button" class="tn" title="Edit the numbers and notes" onclick="event.stopPropagation();FLEET.editSpare(\''+d[0]+'\',\''+k+'\')">'+lab+'</button><b>'+c+'</b>'+add(d[0],k,(k==='PGC'?'a PGC to ':'a coach to '+lab+', ')+d[1])+'</div><div class="tc">'+(a.length?chips(a):'<em>No units</em>')+'</div></div>'};
   var h='<div class="fb-dps"><div class="fb-dpl">'+SPD.map(function(d){var g=v.d[d[0]],tot=0,every=[];SPT.forEach(function(t){tot+=n(g[t[0]]);every=every.concat(g[t[0]])});every=every.concat(g.pgc);
     return '<div class="fb-col fb-dp" data-drop="spare|0|@'+d[0]+'"'+drop+'><div class="h">'+all(every).replace('in this group','at this depot')+'<b>'+d[0]+'</b><span class="tt">Spare coaches <b>'+tot+'</b></span></div><div class="u">'
-      +SPT.map(function(t){return col(d,t[0],t[1],g[t[0]],n(g[t[0]]))}).join('')+col(d,'PGC','Spare PGC',g.pgc,g.pgc.length)+'</div></div>'}).join('')+'</div></div>';
+      +SPT.map(function(t){return col(d,t[0],t[1],g[t[0]],n(g[t[0]]))}).join('')+col(d,'PGC','PGC',g.pgc,g.pgc.length)+'</div></div>'}).join('')+'</div></div>';
   if(v.x.length)h+='<div class="fb-dpx"><h4>Listed separately <span>not ASC, ABC, ADNS, AFC or Special, or the depot / type is not clear</span></h4><div class="fb-dpxg">'
     +v.x.map(function(x){return '<div><div class="tl">'+all(x.a)+'<b>'+esc(x.t)+'</b> '+esc(x.why)+'</div><div class="tc">'+chips(x.a)+'</div></div>'}).join('')+'</div></div>';
   return h}
@@ -3942,7 +3942,7 @@ window.FLEET={
   /* spare section: add one unit under a depot. Already somewhere else on the board → warned first, then moved (never in two places) */
   addSpare:function(dk,t){if(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER)return;ADS={dk:dk,t:t,ok:''};
     var o=document.getElementById('ovFbAdd');if(!o){o=document.createElement('div');o.className='overlay';o.id='ovFbAdd';document.body.appendChild(o);}
-    var eg={ASC:'2301',ABC:'4005',ADNS:'2629',AFC:'1417',SPECIAL:'AKB 3',PGC:'213'}[t],lab=t==='PGC'?'spare PGC':t==='SPECIAL'?'Special coach':t+' coach';
+    var eg={ASC:'2301',ABC:'4005',ADNS:'2629',AFC:'1417',SPECIAL:'AKB 3',PGC:'213'}[t],lab=t==='PGC'?'PGC':t==='SPECIAL'?'Special coach':t+' coach';
     o.innerHTML='<div class="modal" style="max-width:440px" role="dialog" aria-modal="true" aria-labelledby="fbAddT"><div class="mhead"><h3 id="fbAddT">Add '+lab+' · '+esc(dk)+'</h3><button class="iconb" aria-label="Close" onclick="closeOv(\'ovFbAdd\')">✕</button></div>'
       +'<div class="mbody"><div class="fb-form"><label for="fbAddId">'+(t==='PGC'?'PGC':'Coach')+' number</label><input id="fbAddId" autocomplete="off" placeholder="e.g. '+eg+'" oninput="FLEET.addType()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();FLEET.addGo()}"></div><div id="fbAddMsg" class="fb-addmsg" role="status"></div></div>'
       +'<div class="mfoot"><button class="btn ghost" type="button" onclick="closeOv(\'ovFbAdd\')">Cancel</button><button class="btn primary" type="button" id="fbAddGo" onclick="FLEET.addGo()">Add</button></div></div>';
@@ -3953,7 +3953,7 @@ window.FLEET={
     if(k==='?'||k==='OTHER'||/^(ASC|ABC|ADNS|ADNF|AFC|PGC)\b/.test(id))return addMsg(id+' is not a coach or PGC number I know. Please check it.',1);
     var pl=placesOf(id),here=pl.filter(function(x){return x.loc[0]==='spare'&&spDepot(board().spare[x.loc[2]])===dk}),w=[],b='Add';
     if(pl.length&&here.length===pl.length)return addMsg(id+' is already at '+dk+'.',1);
-    if(k!==ADS.t){var four=k==='PGC'||SPT.some(function(x){return x[0]===k});w.push(four?id+' is '+(k==='PGC'?'a PGC':k==='SPECIAL'?'a Special coach':'an '+k+' coach')+', so it will go under '+(k==='PGC'?'SPARE PGC':k)+'.':id+' is an '+k+' coach. It will show under “Listed separately”.');b='Add it there';}
+    if(k!==ADS.t){var four=k==='PGC'||SPT.some(function(x){return x[0]===k});w.push(four?id+' is '+(k==='PGC'?'a PGC':k==='SPECIAL'?'a Special coach':'an '+k+' coach')+', so it will go under '+k+'.':id+' is an '+k+' coach. It will show under “Listed separately”.');b='Add it there';}
     if(pl.length){w.push(id+' is already on the board: '+spWhere(pl)+'. Move it to '+dk+'?');b='Move it here';}
     if(w.length&&ADS.ok!==id){ADS.ok=id;return addMsg(w.join(' '),1,b);}
     UNDO.push(JSON.stringify(board()));if(UNDO.length>30)UNDO.shift();
