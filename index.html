@@ -466,11 +466,16 @@ const KASSET={logo:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaUAAACJCAYAAA
   </div>
   <input type="file" id="fileIn" accept=".xlsx" style="display:none" onchange="importExcel(this)">
 </header>
-<script>/* sm-w = window 768px or wider, scroll bar included (the width in @media leaves the scroll bar out, so it would flip from page to page) */
-(function(){var R=document.documentElement;function w(){R.classList.toggle('sm-w',Math.max(innerWidth,R.clientWidth)>=768)}w();addEventListener('resize',w);try{if(localStorage.getItem('rsd_menu_pin')==='1')R.classList.add('sm-pin')}catch(e){}})()</script>
+<script>/* phm = phone layout: window narrower than 768px (scroll bar included; the width in @media leaves the scroll bar out, so it would flip from page to page), or a phone held sideways. sm-w = all other screens */
+(function(){var R=document.documentElement,P=/iPhone|iPod|Android.+Mobile/i.test(navigator.userAgent||'')||(navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=500);
+  function w(){var p=P||Math.max(innerWidth,R.clientWidth)<768,c=R.classList.contains('phm')!==p;R.classList.toggle('phm',p);R.classList.toggle('sm-w',!p);if(c)dispatchEvent(new Event('rsd-phm'))}w();addEventListener('resize',w);try{if(localStorage.getItem('rsd_menu_pin')==='1')R.classList.add('sm-pin')}catch(e){}})()</script>
 <button class="smh" id="smH" type="button" tabindex="0" aria-label="Open the menu" aria-controls="smP" aria-expanded="false"><i></i></button>
 <div class="smb" id="smB"></div>
 <nav class="smw" id="smP" aria-label="Pages"><div class="smx"><div class="sml"><div role="group" aria-label="Daily"><button type="button" tabindex="0" class="smi" data-t="tabToday"><svg class="ic" aria-hidden="true"><use href="#sm-today"/></svg><span>Today</span></button><button type="button" tabindex="0" class="smi" data-t="tabDaily"><svg class="ic" aria-hidden="true"><use href="#sm-daily"/></svg><span>Daily Status</span></button><button type="button" tabindex="0" class="smi" data-t="tabFleet"><svg class="ic" aria-hidden="true"><use href="#sm-fleet"/></svg><span>Fleet Deployment</span></button><button type="button" tabindex="0" class="smi" data-t="tabIncidents"><svg class="ic" aria-hidden="true"><use href="#hi-warn"/></svg><span>Incident Reports</span></button></div><div role="group" aria-label="Maintenance"><button type="button" tabindex="0" class="smi" data-t="tabPE"><svg class="ic" aria-hidden="true"><use href="#sm-pe"/></svg><span>PE Schedule</span></button><button type="button" tabindex="0" class="smi" data-t="tabMP"><svg class="ic" aria-hidden="true"><use href="#sm-mp"/></svg><span>Masterplan</span></button><button type="button" tabindex="0" class="smi" data-t="tabProj"><svg class="ic" aria-hidden="true"><use href="#sm-proj"/></svg><span>Project Status</span></button></div><div role="group" aria-label="Reports"><button type="button" tabindex="0" class="smi" data-t="tabOverview"><svg class="ic" aria-hidden="true"><use href="#sm-over"/></svg><span>Overview</span></button><button type="button" tabindex="0" class="smi" data-t="tabReport"><svg class="ic" aria-hidden="true"><use href="#sm-rep"/></svg><span>Report</span></button></div><div role="group" aria-label="Data"><button type="button" tabindex="0" class="smi" data-t="tabData"><svg class="ic" aria-hidden="true"><use href="#sm-data"/></svg><span>Data Manager</span></button></div></div><button type="button" tabindex="0" class="smi smpin" id="smPin" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#sm-pin"/></svg><span>Pin menu</span></button></div></nav>
+<nav class="phm-bar" id="phmBar" aria-label="Main pages"><button type="button" data-t="tabToday"><svg class="ic" aria-hidden="true"><use href="#sm-today"/></svg>Today</button><button type="button" data-t="tabFleet"><svg class="ic" aria-hidden="true"><use href="#sm-fleet"/></svg>Fleet</button><button type="button" data-t="tabMP"><svg class="ic" aria-hidden="true"><use href="#sm-mp"/></svg>Masterplan</button><button type="button" data-t="tabDaily"><svg class="ic" aria-hidden="true"><use href="#sm-daily"/></svg>Daily Status</button><button type="button" id="phmM" aria-haspopup="dialog" aria-expanded="false" aria-controls="phmMore"><svg class="ic" aria-hidden="true"><use href="#hi-more"/></svg>More</button></nav>
+<div class="phm-more" id="phmMore"><div class="phm-mp" role="dialog" aria-label="More"><div class="phm-mh"><h2>More</h2><button type="button" class="phm-x" aria-label="Close">✕</button></div><div id="phmQ"></div>
+<div class="phm-rest"><div class="phm-pg"><button type="button" class="phm-i" data-t="tabPE"><svg class="ic" aria-hidden="true"><use href="#sm-pe"/></svg><span>PE Schedule</span></button><button type="button" class="phm-i" data-t="tabIncidents"><svg class="ic" aria-hidden="true"><use href="#hi-warn"/></svg><span>Incident Reports</span></button><button type="button" class="phm-i" data-t="tabProj"><svg class="ic" aria-hidden="true"><use href="#sm-proj"/></svg><span>Project Status</span></button><button type="button" class="phm-i" data-t="tabOverview"><svg class="ic" aria-hidden="true"><use href="#sm-over"/></svg><span>Overview</span></button><button type="button" class="phm-i" data-t="tabReport"><svg class="ic" aria-hidden="true"><use href="#sm-rep"/></svg><span>Report</span></button><button type="button" class="phm-i" data-t="tabData"><svg class="ic" aria-hidden="true"><use href="#sm-data"/></svg><span>Data Manager</span></button></div><hr>
+<label class="phm-i"><svg class="ic" aria-hidden="true"><use href="#hi-cal"/></svg><span>Year</span><select id="phmYr" aria-label="Reporting year"></select></label><button type="button" class="phm-i" id="phmTh"><svg class="ic" aria-hidden="true"><use data-themeico href="#hi-moon"/></svg><span>Dark mode</span></button><button type="button" class="phm-i" id="phmPr"><svg class="ic" aria-hidden="true"><use href="#hi-present"/></svg><span>Present</span></button><button type="button" class="phm-i" id="phmF" aria-expanded="false" aria-controls="phmFl"><svg class="ic" aria-hidden="true"><use href="#hi-folder"/></svg><span>Files</span><svg class="ic c" aria-hidden="true"><use href="#hi-chev"/></svg></button><div class="phm-fl" id="phmFl"></div><p class="phm-by" id="phmBy"></p></div></div></div>
 
 
 <div class="strip">
@@ -3849,7 +3854,7 @@ var _fbStickOn=false;
 function fbStick(){var f=document.querySelector('#fleetArea .fb-freeze'),sn=document.querySelector('#fleetArea .fb-sent');if(!f||!sn)return;
   var top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stickTop'))||0,pn=document.getElementById('pFleet');
   if(!f.style.background){var bg=pn?getComputedStyle(pn).backgroundColor:'';f.style.background=(bg&&bg!=='rgba(0, 0, 0, 0)')?bg:'#1b1d24';}
-  f.classList.toggle('stuck',sn.getBoundingClientRect().top<top-2);
+  f.classList.toggle('stuck',!document.documentElement.classList.contains('phm')&&sn.getBoundingClientRect().top<top-2);   /* a phone has no room for a bar that stays */
   if(!_fbStickOn){_fbStickOn=true;addEventListener('scroll',function(){if(visible())fbStick()},{passive:true});addEventListener('resize',fbStick);}}
 /* highlight matches, dim the rest, list where they are */
 var HITS=[];
@@ -9255,6 +9260,7 @@ function todayRender(){var el=$('pToday');if(!el||el.style.display==='none')retu
   var st=chkState(),done=0;
   var chk=CHK.map(function(x,i){var a=x.auto?x.auto():null,on=a===true||!!st[x.id];if(on)done++;
     return '<div class="chk'+(on?' done':'')+'"><input type="checkbox" '+(on?'checked':'')+(a===true?' disabled':'')+' onchange="rsdX.chk(\''+x.id+'\',this.checked)"><span class="t">'+esc(x.t)+(x.auto?' <span class="auto">'+(a?'✓ auto':'(auto-ticks)')+'</span>':'')+'</span><button class="xbtn" onclick="rsdX.chkGo('+i+')">'+x.go+'</button></div>'}).join('');
+  if(document.documentElement.classList.contains('phm')){el.innerHTML=todayPhone({F:F,n:n,D:D,dirty:dirtyNow,c:c,g:g,wi:wi,past:past,cy:cy,inc:inc,open:open,late:late,bk:bkDays,st:st,done:done});return}
   var h1='<div class="td-hi"><h2>'+hi+(who?', '+esc(who):'')+'</h2><span>'+now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</span></div><div class="td-grid">';
   /* save status */
   h1+='<div class="td-card"><h3>💾 Save status</h3>'+(dirtyNow?'<div class="td-row"><span class="warn">⚠ Changes not saved yet</span></div><button class="td-btn p" onclick="saveDashboard()">💾 Save now</button>'
@@ -9291,6 +9297,33 @@ function todayRender(){var el=$('pToday');if(!el||el.style.display==='none')retu
      +'<button class="td-btn" onclick="rsdX.backup()">⬇ Download backup</button><button class="td-btn" onclick="rsdX.history()">🕘 Version history</button></div>';
   h1+='</div>';el.innerHTML=h1;}
 window.tabClick_=tabClick;
+/* Today on a phone: what needs attention, the checklist, the fleet numbers, then the rest. It shows the figures worked out above and calls the same functions */
+function todayPhone(d){var F=d.F,n=d.n,D=d.D,c=d.c,g=d.g,wi=d.wi,A=[],s=function(x){return x>1?'s':''},
+    add=function(bad,t,sub,num,go){A.push('<button type="button" class="pht-r'+(bad?' bad':'')+'" onclick="'+go+'"><i></i><span>'+t+(sub?'<small>'+sub+'</small>':'')+'</span>'+(num?'<b>'+num+'</b>':'')+'<svg class="ic" aria-hidden="true"><use href="#hi-chev"/></svg></button>')},
+    err=typeof _cloudErr!=='undefined'&&_cloudErr,V=typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER,tab=function(t){return "tabClick_('"+t+"')"},
+    box=function(t,r,b,k){return '<section class="pht-c'+(k||'')+'"><h3>'+t+(r?' <span>'+r+'</span>':'')+'</h3>'+b+'</section>'},
+    num=function(v,t,k){return '<div><b'+(k?' class="'+k+'"':'')+'>'+v+'</b>'+t+'</div>'};
+  if(!V){if(err)add(1,'Not saved to the cloud','Check the internet, then tap to save again','','saveDashboard()');else if(d.dirty)add(1,'Changes not saved yet','Tap to save','','saveDashboard()')}
+  if(c.OVERDUE)add(1,'Coach PE overdue','PE Schedule',c.OVERDUE,tab('tabPE'));
+  if(g.o30||g.o90)add(1,'PGC PE overdue','PE30: '+(g.o30||0)+' · PE90: '+(g.o90||0),(g.o30||0)+(g.o90||0),tab('tabPE'));
+  if(d.open.length)add(1,'Open incident'+s(d.open.length),'Not rectified, '+RS_YEAR,d.open.length,tab('tabIncidents'));
+  if(c['PLAN FOR PE'])add(0,'Coaches to plan for PE','Due within 15 days',c['PLAN FOR PE'],tab('tabPE'));
+  if(!d.past){if(!F.today)add(0,'Today’s Fleet board not started',V?'':'Tap to start it','',V?tab('tabFleet'):'rsdX.chkGo(0)');
+    if(!D.has)add(0,'Today’s Daily Status not started','','',tab('tabDaily'));else if(F.today&&!D.synced)add(0,'Daily Status not synced from Fleet',V?'':'Tap to sync','',V?tab('tabDaily'):'rsdX.chkGo(2)')}
+  if(d.bk==null||d.bk>7)add(0,'Backup file '+(d.bk==null?'never downloaded':'is '+d.bk+' days old'),'Once a week is good. Tap to download','','rsdX.backup()');
+  var h='<p class="pht-d">'+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</p>'
+    +box('Needs attention',A.length||'',A.length?A.join(''):'<p class="pht-ok">Nothing needs attention now</p>',' pht-a');
+  if(d.past)h+=box('Reporting year '+RS_YEAR,'','<p class="pht-w">You are looking at '+RS_YEAR+'. Today’s checklist, board and Daily Status are in '+d.cy+'.</p><div class="pht-b"><button class="xbtn p" onclick="setYear('+d.cy+')">Go to '+d.cy+'</button></div>');
+  else h+=box('Daily checklist',d.done+' of '+CHK.length,CHK.map(function(x,i){var a=x.auto?x.auto():null,on=a===true||!!d.st[x.id];
+    return '<div class="pht-k'+(on?' done':'')+'"><label><input type="checkbox"'+(on?' checked':'')+(a===true?' disabled':'')+' onchange="rsdX.chk(\''+x.id+'\',this.checked)"><span>'+esc(x.t)+(x.auto?'<small>'+(a?'Done automatically':'Ticks by itself')+'</small>':'')+'</span></label><button class="xbtn" onclick="rsdX.chkGo('+i+')">'+x.go.replace(/^[^A-Za-z]+/,'')+'</button></div>'}).join(''));
+  h+=box('Fleet numbers',F.snap?esc(F.snap.label):'',(F.today||d.past?'':'<p class="pht-w warn">Last recorded board. Today’s is not started yet.</p>')
+    +(n?'<div class="pht-n">'+num(n.opC,'Coach in operation')+num(n.spC,'Coach spare')+num(n.opC+n.spC,'Coach available')+num(n.detC,'Coach detained')+num(n.opP,'PGC in operation')+num(n.spP,'PGC spare')+'</div>':'<p class="pht-w">No board yet</p>')
+    +'<div class="pht-b"><button class="xbtn p" onclick="'+(d.past?tab('tabFleet'):'rsdX.chkGo(1)')+'">Open Fleet Deployment</button></div>');
+  h+=box('PE Schedule','Week '+(wi.thisWk||''),'<div class="pht-n">'+num(wi.coachThis||0,'Coach planned this week')+num(wi.coachNext||0,'Coach planned next week')+num(c.OVERDUE||0,'Coach overdue',c.OVERDUE?'bad':'ok')+num((g.o30||0)+' / '+(g.o90||0),'PGC overdue PE30 / PE90',g.o30||g.o90?'bad':'ok')+'</div><div class="pht-b"><button class="xbtn p" onclick="rsdX.chkGo(5)">Open PE Schedule</button></div>');
+  if(!d.past)h+=box('Daily Status','','<p class="pht-w">Today’s entry: '+(D.has?'started':'not yet')+'. Synced from Fleet: '+(D.synced?'yes':'no')+'.</p><div class="pht-b"><button class="xbtn p" onclick="'+tab('tabDaily')+'">Open Daily Status</button><button class="xbtn" onclick="rsdX.chkGo(4)">WhatsApp</button></div>');
+  h+=box('Latest incidents',d.inc.length+' in '+RS_YEAR,(d.late.length?'<ul class="pht-l">'+d.late.map(function(i){return '<li><small>'+esc(i.date||'—')+' · '+esc(i.unit||'—')+'</small>'+esc(String(i.failure||'').slice(0,90))+'</li>'}).join('')+'</ul>':'<p class="pht-w">None recorded</p>')+'<div class="pht-b"><button class="xbtn p" onclick="'+tab('tabIncidents')+'">Open Incident Reports</button></div>');
+  h+=box('Save and backup','','<p class="pht-w">'+(err?'The last save did not reach the cloud.':d.dirty?'There are changes not saved yet.':'Everything is saved.')+' Every save keeps a copy (last 30). Backup file: '+(d.bk==null?'never downloaded':d.bk===0?'downloaded today':'downloaded '+d.bk+' day'+s(d.bk)+' ago')+'.</p><div class="pht-b"><button class="xbtn" onclick="rsdX.history()">Version history</button><button class="xbtn" onclick="rsdX.backup()">Download backup</button></div>');
+  return h}
 
 /* =================== 2+3. search + coach card =================== */
 function searchIndex(){var m={};
@@ -9439,7 +9472,7 @@ function mount(){var nav=document.querySelector('nav.tabs'),main=document.queryS
   setTimeout(function(){if(!isDirty())takeBase()},3500);
   /* open on Today the first time the page shows */
   setTimeout(function(){var ov=$('pOverview');if(!ov||ov.style.display!=='none')todayOpen();},400);
-  window.addEventListener('rsd-year',todayRender);
+  window.addEventListener('rsd-year',todayRender);window.addEventListener('rsd-phm',todayRender);
   setInterval(todayRender,60000);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
@@ -11121,6 +11154,155 @@ html:not(.theme-light) .usp-bar{background:linear-gradient(180deg,#4A1C29,#39152
 @media(max-width:600px){.usp-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.usp-b.w{display:none}#uspOv .usp-sel{flex:1 1 100%}#uspOv .xf .xbtn{flex:1;height:44px}}
 @media(prefers-reduced-motion:reduce){.usp-o{transition:none}}
 </style>
+<style id="phmCss" data-keep>
+/* ===== PHONE LAYOUT =====
+   Everything here is inside "screen" and starts with html.phm, so laptops, print, PDF and Excel never see it.
+   phm is set at the top of the page: narrower than 768px, or a phone in any position. Names here start with phm- / pht- */
+.phm-bar,.phm-more{display:none}
+@media screen{
+html.phm{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);
+ --ph:56px;--pb:58px;--pg:#8A6212;--pgl:#C9A25E;font-size:16px;scroll-padding:calc(var(--ph) + var(--sat) + 8px) 0 calc(var(--pb) + var(--sab) + 8px)}
+html.phm:not(.theme-light){--pg:#F0CF8E}
+/* ---------- general rules ---------- */
+html.phm body{padding-bottom:calc(var(--pb) + var(--sab) + 12px)!important}
+html.phm main{padding:0 calc(12px + var(--sar)) 12px calc(12px + var(--sal))!important;margin-left:0!important}
+html.phm :is(main,.xov,.overlay,.loginov,.livenote,.idlewarn,#yrBar) :is(button,select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file])){min-height:44px}
+html.phm :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select,textarea){font-size:16px!important}
+html.phm :is(.kpis,.dly-kpis,#pMP .mp-kpis){grid-template-columns:repeat(2,minmax(0,1fr))}
+html.phm .pj-inc{grid-template-columns:minmax(0,1fr)}
+html.phm :is(.mnav,#mobFab,.smw,.smh,.smb,.smm,.strip){display:none!important}
+html.phm .pj-fab{bottom:calc(var(--pb) + var(--sab) + 14px);right:calc(14px + var(--sar))}
+html.phm .toast{left:calc(12px + var(--sal));right:calc(12px + var(--sar));bottom:calc(var(--pb) + var(--sab) + 12px);font-size:15px;text-align:center;z-index:650}
+html.phm :is(.livenote,.idlewarn){box-sizing:border-box;top:calc(var(--ph) + var(--sat) + 8px);width:calc(100% - 24px - var(--sal) - var(--sar));max-width:560px;font-size:15px;visibility:hidden}
+html.phm :is(.livenote,.idlewarn).show{visibility:visible}
+html.phm body.viewonly::after{bottom:calc(var(--pb) + var(--sab) + 8px);z-index:89;font-size:14px;letter-spacing:0;white-space:nowrap}
+html.phm body.viewonly{padding-bottom:calc(var(--pb) + var(--sab) + 48px)!important}html.phm body.viewonly .toast{bottom:calc(var(--pb) + var(--sab) + 50px)}
+html.phm .logincard label{color:#5A2432!important}html.phm .loginfoot b{color:#702536!important}html.phm .loginfoot{color:#4A4F63!important}html.phm .logincard .sub{color:#7A5A1E!important;-webkit-text-fill-color:#7A5A1E!important}
+html.phm #yrBar{margin:10px calc(12px + var(--sar)) 0 calc(12px + var(--sal))}
+html.phm main select{max-width:100%;min-width:0}
+/* small letters written in the page itself */
+html.phm :is(main,.xov,.overlay) :is([style*="font-size:.5"],[style*="font-size: .5"],[style*="font-size:.6"],[style*="font-size: .6"],[style*="font-size:.7"],[style*="font-size: .7"],[style*="font-size:.8"],[style*="font-size: .8"],[style*="font-size:0.5"],[style*="font-size: 0.5"],[style*="font-size:0.6"],[style*="font-size: 0.6"],[style*="font-size:0.7"],[style*="font-size: 0.7"],[style*="font-size:0.8"],[style*="font-size: 0.8"],[style*="font-size:8px"],[style*="font-size: 8px"],[style*="font-size:9px"],[style*="font-size: 9px"],[style*="font-size:10px"],[style*="font-size: 10px"],[style*="font-size:11px"],[style*="font-size: 11px"],[style*="font-size:12px"],[style*="font-size: 12px"],[style*="font-size:13px"],[style*="font-size: 13px"]):not(#pMP .mp-wrap *){font-size:14px!important}
+html.phm #pIncidents .itbl{min-width:0;width:100%}html.phm:not(.theme-light) #pIncidents .itbl tr{background:var(--xc-card)!important;border-color:var(--xc-line)}html.phm:not(.theme-light) #pIncidents .itbl td{color:var(--xc-ink)}
+html.phm #pFleet .fb-freeze{position:static;box-shadow:none}html.phm .fb-kbox .fb-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* page name: part of the page, scrolls away */
+html.phm .smt{position:static;padding:12px calc(14px + var(--sar)) 8px calc(14px + var(--sal));box-shadow:none}
+html.phm .smt h2{font-size:22px}
+/* ---------- header: one row ---------- */
+html.phm .hx{--st:0px;top:0;display:flex;justify-content:flex-start;gap:8px;height:calc(var(--ph) + var(--sat));padding:var(--sat) calc(10px + var(--sar)) 0 calc(10px + var(--sal))}
+html.phm :is(.hxstrip,.hclock),html.phm .hx :is(.hxyr,.hxs,#xFiles,#btnTheme,#btnFull,#btnPresent,.hxd,h1,.hxbrand small){display:none!important}
+html.phm .hxbrand{display:flex;flex:none}html.phm .hxlogo img{width:36px;height:36px}
+html.phm .hxmid{flex:none}html.phm .hxr{flex:1;gap:10px;justify-content:flex-end}
+html.phm .hx .hxseg{width:144px;height:44px;padding:0;border:0;box-shadow:inset 0 0 0 1px var(--ln)}html.phm .hx .hxseg button{font-size:14px;letter-spacing:.3px}
+html.phm .hx .hxsave{display:inline-flex;width:auto;min-width:100px;height:44px;padding:0 9px;gap:7px;font-size:14px;letter-spacing:0}html.phm .hx .hxsave span{display:inline}
+html.phm .hx [data-tip]::after{display:none!important}
+html.phm #userBox .usp-c::before{content:"";position:absolute;inset:-6px;border-radius:50%}
+html.phm #userBox .hxp{top:calc(100% + 14px);min-width:220px;max-height:calc(100vh - 140px)}
+html.phm .hx .hxi{height:48px;font-size:15px}html.phm .hx .hxid small,html.phm .hx .hxv{font-size:14px}
+/* ---------- bottom bar ---------- */
+html.phm .phm-bar{position:fixed;left:0;right:0;bottom:0;z-index:90;box-sizing:border-box;display:flex;height:calc(var(--pb) + var(--sab));padding:0 calc(3px + var(--sar)) var(--sab) calc(3px + var(--sal));background:#5A1B2A;border-top:1px solid #D2B376;box-shadow:0 -4px 16px rgba(40,12,20,.22)}
+html.phm:not(.theme-light) .phm-bar{background:#32111B;box-shadow:0 -4px 16px rgba(0,0,0,.4)}
+.phm-bar button{position:relative;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:44px;height:100%;margin:0;padding:0;border:0;background:none;color:#EDDDD3;font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.2px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.phm-bar .ic,.phm-more .ic{display:block;flex:none;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.phm-bar button.on{color:#F5D394}
+.phm-bar button.on::before{content:"";position:absolute;top:-1px;left:50%;width:34px;height:3px;margin-left:-17px;border-radius:0 0 3px 3px;background:#E3BC74}
+.phm-bar button:focus-visible{outline:2px solid #F0CF8E;outline-offset:-3px}
+html.phm.phm-kb .phm-bar{display:none}
+/* ---------- More: a panel from the bottom ---------- */
+html.phm .phm-more{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,6,10,.55);visibility:hidden;opacity:0;transition:opacity .18s,visibility 0s .18s}
+html.phm .phm-more.on{visibility:visible;opacity:1;transition:opacity .18s}
+.phm-mp{box-sizing:border-box;width:100%;max-height:calc(100% - var(--sat) - 18px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 calc(14px + var(--sar)) calc(14px + var(--sab)) calc(14px + var(--sal));border-radius:20px 20px 0 0;border-top:1px solid var(--pgl);background:var(--xc-card);color:var(--xc-ink);transform:translateY(40px);transition:transform .2s cubic-bezier(.2,.8,.3,1)}
+.phm-more.on .phm-mp{transform:none}
+.phm-mh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:8px 0 6px 4px;background:var(--xc-card)}
+.phm-mh h2{margin:0;font:800 20px/1.2 "Playfair Display",Georgia,"Times New Roman",serif;color:var(--xc-ink)}
+.phm-x{width:44px;height:44px;margin:0 -6px 0 0;padding:0;border:0;background:none;color:var(--xc-mut);font-size:20px;cursor:pointer}
+.phm-i{display:flex;align-items:center;gap:14px;box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:0 10px;border:0;border-radius:12px;background:none;color:var(--xc-ink);font:600 16px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.phm .phm-i{min-height:48px}.phm-i>span{flex:1;min-width:0}.phm-i>.ic{color:var(--xc-mut)}.phm-i:active{background:var(--xc-soft)}
+.phm-i.on{background:var(--xc-soft);color:var(--pg);box-shadow:inset 3px 0 0 var(--pgl)}.phm-i.on>.ic{color:var(--pg)}
+.phm-i:focus-visible,.phm-x:focus-visible{outline:2px solid var(--pgl);outline-offset:-2px}
+.phm-rest hr{border:0;border-top:1px solid var(--xc-line);margin:8px 4px}
+.phm-rest select{flex:none;width:108px;height:44px;margin:0;padding:0 30px 0 14px;border:1px solid var(--xc-line);border-radius:10px;background-color:var(--xc-soft);color:var(--xc-ink);font-weight:700}
+.phm-i .ic.c{width:18px;height:18px;transition:transform .15s}.phm-i[aria-expanded=true] .ic.c{transform:rotate(180deg)}
+.phm-fl{display:none;padding-left:14px}.phm-fl.on{display:block}
+.phm-by{margin:10px 10px 0;color:var(--xc-mut);font:500 14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+/* search box: the header's own search, moved in here on phones */
+html.phm .phm-more .hxs{position:static;width:100%;height:auto;margin:2px 0 8px}html.phm .phm-more .hxs::before{display:none}
+html.phm .phm-more .hxs .hxs-in{position:relative;inset:auto;height:auto;border:0;background:none;box-shadow:none}
+html.phm .phm-more .hxs .hxs-in>.ic{left:13px;top:13px;width:20px;height:20px;color:var(--xc-mut)}
+html.phm .phm-more .hxs input{box-sizing:border-box;width:100%;height:46px;margin:0;padding:0 12px 0 42px;border:1px solid var(--xc-line)!important;border-radius:12px;background:var(--xc-soft)!important;color:var(--xc-ink)!important;font-weight:600;opacity:1;-webkit-appearance:none;appearance:none}
+html.phm .phm-more .hxs input::placeholder{color:var(--xc-mut)!important;opacity:1}
+html.phm .phm-more .hxs .xres{position:static;min-width:0;max-height:none;margin-top:8px;border-radius:12px;box-shadow:none}
+html.phm .phm-more .xres .it{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:3px 10px;min-height:56px;box-sizing:border-box;font-size:15px}html.phm .phm-more .xres .it>:nth-child(2){grid-row:2;grid-column:1/3}
+.phm-mp:has(.xres.on) .phm-rest{display:none}
+/* ---------- forms and popups: a panel from the bottom, its title and its buttons always in view ---------- */
+html.phm .xov{align-items:flex-end;padding:0}
+html.phm .overlay{align-items:flex-end;padding:0;background:rgba(20,6,10,.55);overflow:hidden;height:auto;z-index:130}
+html.phm .phm-more,html.phm .xov,html.phm .overlay{touch-action:none}
+html.phm .phm-mp,html.phm .xmodal,html.phm .modal{touch-action:pan-x pan-y pinch-zoom;overscroll-behavior:contain}
+html.phm .xmodal{box-sizing:border-box;width:100%;max-width:none!important;max-height:calc(100% - var(--sat) - 14px);border-radius:20px 20px 0 0;border-width:1px 0 0;padding:0 var(--sar) 0 var(--sal)}
+html.phm .xmodal .xh{position:sticky;top:0;z-index:5;padding:8px 8px 8px 18px;background:var(--xc-card)}html.phm .xmodal .xh h3{font-size:18px}
+html.phm .xmodal .xh button{min-width:44px;min-height:44px}
+html.phm .xmodal .xf{position:sticky;bottom:0;z-index:5;padding:10px 16px calc(10px + var(--sab));background:var(--xc-card)}
+html.phm .xmodal .xf .xbtn{flex:1 1 auto;min-height:48px;justify-content:center;font-size:16px}
+html.phm .xmodal>.xb:last-child{padding-bottom:calc(18px + var(--sab))}
+html.phm .xbtn{min-height:44px;font-size:15px;justify-content:center}
+html.phm .xmodal .kv{grid-template-columns:minmax(104px,36%) minmax(0,1fr)}
+html.phm .modal{display:flex;flex-direction:column;width:100%;max-width:none!important;min-height:0;max-height:calc(100% - var(--sat) - 14px);border-radius:20px 20px 0 0;padding:0 var(--sar) 0 var(--sal);box-sizing:border-box;overflow:hidden}
+html.phm .mhead,html.phm .mfoot{position:static;flex:none}html.phm .mhead{padding:8px 8px 8px 18px}html.phm .mhead h3{font-size:18px}html.phm .mhead .iconb{min-width:44px;min-height:44px}
+html.phm .mbody{flex:1 1 auto;min-height:0;max-height:none;padding:14px 16px;overflow:auto;overscroll-behavior:contain}
+html.phm .mfoot{padding:10px 16px calc(10px + var(--sab));flex-wrap:wrap}html.phm .mfoot .btn{flex:1 1 auto;min-height:48px;justify-content:center;font-size:16px}
+/* a short message goes to the top while a panel is open, so it never covers Save and Cancel */
+html.phm:has(.xov.on,.overlay.show,.phm-more.on) .toast{top:calc(var(--sat) + 10px);bottom:auto}
+/* keyboard open: the panel ends above the keyboard (size written by phmJs) */
+html.phm.phm-kb :is(.xov,.overlay,.phm-more){top:var(--vt,0px);bottom:auto;height:var(--vhh,100%)}
+html.phm.phm-kb .xmodal .xf,html.phm.phm-kb .mfoot{padding-bottom:10px}
+html.phm:has(.xov.on,.overlay.show,.phm-more.on){overflow:hidden}
+/* profile picture window */
+html.phm .usp-h,html.phm .usp-o{font-size:14px}html.phm .usp-sel{font-size:15px}html.phm .usp-g{gap:10px}
+html.phm .usp-b{display:none}html.phm .usp-b.w:not(.g){display:inline-flex;height:44px;font-size:14px}
+/* ---------- Today ---------- */
+html.phm #pToday{padding:0!important;border:0;background:none;box-shadow:none}
+.pht-d{margin:-4px 2px 12px;color:var(--xc-mut);font:600 15px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif}
+.pht-c{margin:0 0 12px;padding:14px;border:1px solid var(--xc-line);border-radius:16px;background:var(--xc-card);color:var(--xc-ink)}
+.pht-c>h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;font:800 17px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none;color:var(--xc-ink)}
+.pht-c>h3 span{font-weight:600;font-size:14px;color:var(--xc-mut);white-space:nowrap}
+.pht-a{border-color:var(--pgl);box-shadow:inset 0 3px 0 var(--pgl)}
+.pht-r{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:56px;margin:0;padding:8px 0;border:0;border-top:1px solid var(--xc-line);background:none;color:var(--xc-ink);font:600 16px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+h3+.pht-r{border-top:0}
+.pht-r>i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--xc-warn)}.pht-r.bad>i{background:var(--xc-bad)}
+.pht-r>span{flex:1;min-width:0}.pht-r small{display:block;margin-top:2px;font-size:14px;font-weight:500;color:var(--xc-mut)}
+.pht-r>b{flex:none;font-size:20px;font-weight:800;color:var(--xc-warn);font-variant-numeric:tabular-nums}.pht-r.bad>b{color:var(--xc-bad)}
+.pht-r>.ic{flex:none;width:18px;height:18px;fill:none;stroke:var(--xc-mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-90deg)}
+.pht-ok{margin:4px 0 2px;font:600 16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--xc-ok)}
+.pht-k{display:flex;align-items:center;gap:10px;border-top:1px solid var(--xc-line)}h3+.pht-k{border-top:0}
+.pht-k label{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0;box-sizing:border-box;font:600 16px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}
+.pht-k input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--xc-acc)}
+.pht-k small{display:block;margin-top:2px;font-size:14px;font-weight:500;color:var(--xc-mut)}.pht-k.done label>span{color:var(--xc-mut)}
+html.phm .pht-k .xbtn{flex:none;width:72px;margin:0;padding:0 6px}
+.pht-n{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pht-n>div{padding:10px 12px;border-radius:12px;background:var(--xc-soft);font:600 14px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--xc-mut)}
+.pht-n b{display:block;margin-bottom:2px;font-size:24px;line-height:1.15;font-weight:800;color:var(--xc-ink);font-variant-numeric:tabular-nums}.pht-n b.bad{color:var(--xc-bad)}.pht-n b.warn{color:var(--xc-warn)}.pht-n b.ok{color:var(--xc-ok)}
+.pht-w{margin:0 0 10px;font:600 15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--xc-mut)}.pht-w.warn{color:var(--xc-warn)}
+.pht-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}html.phm .pht-b .xbtn{flex:1 1 auto;margin:0;min-height:46px}
+.pht-l{margin:0;padding:0;list-style:none}.pht-l li{padding:9px 0;border-top:1px solid var(--xc-line);font:500 15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}.pht-l li:first-child{border-top:0;padding-top:2px}
+.pht-l small{display:block;font-size:14px;font-weight:600;color:var(--xc-mut)}
+}
+/* phone held sideways: thinner header and bar, pages in two columns */
+@media screen and (orientation:landscape){
+html.phm{--ph:50px;--pb:48px}
+html.phm .phm-bar button{flex-direction:row;gap:9px;font-size:15px}
+html.phm .smt{padding-top:8px;padding-bottom:6px}
+html.phm .phm-pg,html.phm .phm-fl.on{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+/* login: picture and name on the left, the boxes on the right, so Log in is in view */
+html.phm .loginov{padding:10px calc(14px + var(--sar)) calc(10px + var(--sab)) calc(14px + var(--sal))}
+html.phm .logincard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:30px;align-items:center;box-sizing:border-box;width:100%;max-width:700px;margin:auto;padding:14px 26px}
+html.phm .logincard>*{grid-column:2}html.phm .logincard>:is(.loginlogo,h2,.sub,.loginfoot){grid-column:1}
+html.phm .logincard>label:first-of-type{grid-row:1}html.phm .logincard>.lfield:nth-of-type(1){grid-row:2}html.phm .logincard>label:nth-of-type(2){grid-row:3}html.phm .logincard>.lfield:nth-of-type(2){grid-row:4}html.phm .logincard>.loginerr{grid-row:5;margin-top:6px}html.phm .logincard>button[type=submit]{grid-row:6;margin-top:4px}
+html.phm .logincard>.loginlogo{grid-row:1/3;height:72px!important;width:72px!important;margin:4px auto}html.phm .logincard>h2{grid-row:3/5;font-size:22px!important}html.phm .logincard>.sub{grid-row:5;margin:0!important}html.phm .logincard>.loginfoot{grid-row:6;margin:0;padding-top:8px}html.phm .logincard label{margin:6px 0 4px}
+html.phm .usp-g{grid-template-columns:repeat(6,minmax(0,1fr))}html.phm .usp-c:not(.usp-s):not(.hxuser){width:60px;height:60px}
+}
+@media(prefers-reduced-motion:reduce){.phm-more,.phm-mp{transition:none!important}}
+@media print{.phm-bar,.phm-more{display:none!important}}
+</style>
 <script id="clkJs" data-keep>
 /* digital clock in the header (24-hour, seven-segment numbers drawn as shapes): follows this computer's clock */
 (function(){var $=function(i){return document.getElementById(i)},p=function(n){return String(n).padStart(2,'0')},L='',
@@ -11188,6 +11370,66 @@ tick();})();
   K.addEventListener('click',press);M.addEventListener('click',press);B.addEventListener('click',function(){close()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&on()){e.preventDefault();e.stopPropagation();close(true)}},true);
   P.addEventListener('focusout',function(e){if(on()&&how==='key'&&e.relatedTarget&&!P.contains(e.relatedTarget))close()});
+})();
+</script>
+<script id="phmJs" data-keep>
+/* phone layout: bottom bar, More panel, smallest letter 14px, panels that stay above the keyboard.
+   Like the side menu it only presses the page's own buttons, so a phone opens, edits and saves exactly what a laptop does */
+(function(){var $=function(i){return document.getElementById(i)},R=document.documentElement,N=document.querySelector('nav.tabs'),B=$('phmBar'),S=$('phmMore');if(!N||!B||!S)return;
+  var seen={},all=function(e,q){return [].slice.call(e.querySelectorAll(q))},on=function(){return R.classList.contains('phm')},open=function(){return S.classList.contains('on')};
+  /* page that is open now: gold in the bar, or in the More list */
+  function sync(){var t=N.querySelector('.tab.on'),id=t&&t.id,hit=false;if(id)seen[id]=1;
+    all(document,'#phmBar [data-t],#phmMore [data-t]').forEach(function(b){var x=$(b.getAttribute('data-t')),y=!!id&&b.getAttribute('data-t')===id;if(y&&B.contains(b))hit=true;
+      b.classList.toggle('on',y);if(y)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');if(S.contains(b))b.style.display=x&&getComputedStyle(x).display!=='none'?'':'none'});
+    $('phmM').classList.toggle('on',!!id&&!hit);fonts()}
+  new MutationObserver(sync).observe(N,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+  function go(id){var t=$(id);if(!t)return;if(t.classList.contains('on')){scrollTo({top:0,behavior:'smooth'});return}
+    var first=!seen[id];t.click();if(first)scrollTo(0,0)}
+  function close(){if(!open())return;S.classList.remove('on');$('phmM').setAttribute('aria-expanded','false');if(S.contains(document.activeElement))document.activeElement.blur();
+    var q=$('xQ');if(q&&q.value){q.value='';q.dispatchEvent(new Event('input'))}}
+  function show(){var y=$('yrSel'),Y=$('phmYr'),th=document.querySelector('[data-themelab]'),F=$('phmFl');
+    Y.innerHTML=y.innerHTML;Y.value=y.value;$('phmTh').lastElementChild.textContent=th?th.textContent:'Dark or light mode';
+    F.classList.remove('on');$('phmF').setAttribute('aria-expanded','false');F.innerHTML='';
+    /* Files: the same rows as the Files menu in the header; a row that is hidden there (view-only) is left out here */
+    all(document,'#xFiles .hxi:not(.slim):not(.tiny),.strip .linkbtn').forEach(function(o){if(getComputedStyle(o).display==='none')return;
+      var b=document.createElement('button');b.type='button';b.className='phm-i';var u=o.querySelector('use');
+      b.innerHTML='<svg class="ic" aria-hidden="true"><use href="'+(u?u.getAttribute('href'):'#hi-undo')+'"/></svg><span></span>';b.lastChild.textContent=o.textContent.trim();
+      b.onclick=function(){close();o.click()};F.appendChild(b)});
+    var l=$('lastBy'),t=l&&l.style.display!=='none'?l.textContent.replace(/^[^A-Za-z]+/,''):'';$('phmBy').textContent=t;
+    S.classList.add('on');$('phmM').setAttribute('aria-expanded','true');S.firstElementChild.scrollTop=0;sync()}
+  B.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.id==='phmM'){if(open())close();else show();return}close();go(b.getAttribute('data-t'))});
+  S.addEventListener('click',function(e){if(e.target===S||e.target.closest('.phm-x')){close();return}
+    var b=e.target.closest('[data-t]');if(b){close();go(b.getAttribute('data-t'));return}
+    if(e.target.closest('.xres .it')){close();return}
+    b=e.target.closest('.phm-i');if(!b)return;
+    if(b.id==='phmF'){var v=$('phmFl').classList.toggle('on');b.setAttribute('aria-expanded',v);if(v)b.scrollIntoView({block:'start',behavior:'smooth'})}
+    else if(b.id==='phmTh')rsdTheme();else if(b.id==='phmPr'){close();generatePpt()}});
+  $('phmYr').onchange=function(){var y=$('yrSel');y.value=this.value;close();setYear(this.value)};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&open()){e.preventDefault();e.stopPropagation();close();$('phmM').focus()}},true);
+  /* the one search box lives in the header on a laptop and in More on a phone */
+  function place(){var s=$('hxS'),m=document.querySelector('.hxmid'),q=$('phmQ');if(!s||!m)return;if(on()){if(s.parentNode!==q)q.appendChild(s)}else{close();if(s.parentNode!==m)m.appendChild(s)}fonts();kb()}
+  /* smallest letter on a phone = 14px: every font size in the page is repeated for phones with that minimum. The masterplan table keeps its own small letters */
+  var FS=null,DONE={};   /* DONE = style blocks already read; Daily Status brings its own block when it is first opened */
+  function pre(s){return s.split(/,(?![^(]*\))/).map(function(x){x=x.trim();return /^html(?![\w-])/.test(x)?'html.phm'+x.slice(4):/^(:root|\.(dev|br|is|or|sm|theme|ov|kb)-)/.test(x)?'html.phm'+x.replace(/^:root/,''):'html.phm '+x}).join(',')}
+  function fonts(){if(!on())return;var o=[],L0=[];
+    [].forEach.call(document.styleSheets,function(s){var n=s.ownerNode;if(!n||n===FS||n.id==='phmCss')return;var k=n.id+'|'+n.textContent.length;if(DONE[k])return;try{L0=L0.concat([].slice.call(s.cssRules));DONE[k]=1}catch(e){}});
+    if(!L0.length)return;
+    (function walk(L,w){[].forEach.call(L,function(r){
+      if(r.type===4){if(!/print/.test(r.media.mediaText))walk(r.cssRules,r.media.mediaText==='screen'?w:w.concat('@media '+r.media.mediaText));return}
+      if(r.type===12){walk(r.cssRules,w.concat('@supports '+r.conditionText));return}
+      var f=r.type===1&&r.style.fontSize;if(!f||/phm|pht-/.test(r.selectorText))return;
+      var keep=/\.mpg|\.mp-wrap|\.hx|\.hb\b|\.hclock|\.usp-/.test(r.selectorText)||/^(inherit|0(px)?$)/.test(f);
+      o.push(w.map(function(m){return m+'{'}).join('')+pre(r.selectorText)+'{font-size:'+(keep?f:'max(14px,'+f+')')+(r.style.getPropertyPriority('font-size')?'!important':'')+'}'+w.map(function(){return '}'}).join(''))})
+    })(L0,[]);if(!o.length)return;
+    if(!FS){FS=document.createElement('style');FS.setAttribute('data-keep','');FS.textContent='@media screen{html.phm small{font-size:max(14px,.85em)}}\n';var c=$('phmCss');c.parentNode.insertBefore(FS,c)}
+    FS.appendChild(document.createTextNode('@media screen{\n'+o.join('\n')+'\n}\n'))}
+  /* keyboard: the part of the screen above it */
+  var V=window.visualViewport,H={};
+  function kb(){if(!V)return;var k=innerWidth>innerHeight?'l':'p',a=document.activeElement,t=a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!/^(checkbox|radio|file|range|button)$/.test(a.type);H[k]=Math.max(H[k]||0,innerHeight,V.height);
+    var up=on()&&!!t&&V.scale<1.05&&V.height<Math.max(H[k],innerHeight)-120;R.classList.toggle('phm-kb',up);
+    if(up){R.style.setProperty('--vt',Math.max(0,V.offsetTop)+'px');R.style.setProperty('--vhh',V.height+'px');if(a.closest('.xov,.overlay,.phm-more'))a.scrollIntoView({block:'nearest'})}}
+  if(V){V.addEventListener('resize',kb);V.addEventListener('scroll',kb)}document.addEventListener('focusin',kb);document.addEventListener('focusout',function(){setTimeout(kb,60)});
+  addEventListener('rsd-phm',place);place();sync();
 })();
 </script>
 </body>
