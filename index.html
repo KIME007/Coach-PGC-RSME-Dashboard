@@ -625,7 +625,52 @@ const LSY="rsd_years_v1", LSYSEL="rsd_year_sel_v1";
 const BASE_YEAR=2026;
 let RS_YEAR=BASE_YEAR;
 function yrLoadAll(){try{return JSON.parse(localStorage.getItem(LSY)||"{}")||{}}catch(e){return{}}}
-function yrSaveAll(o){try{localStorage.setItem(LSY,JSON.stringify(o))}catch(e){console.warn("year store full",e)}}
+function yrSaveAll(o){try{localStorage.setItem(LSY,JSON.stringify(o));return true}catch(e){console.warn("year store full",e);return false}}
+/* the dashboard opens on the current year; after that only the Reporting Year box (or opening a day of another year) changes it */
+function yrNow(){return Math.max(BASE_YEAR,new Date().getFullYear())}
+/* year of a yyyy-mm-dd date; null = no clear date */
+function yrOf(d){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(d==null?"":d).trim());if(!m||+m[2]<1||+m[2]>12||+m[3]<1||+m[3]>31)return null;const y=+m[1];return y>=2000&&y<=2100?y:null}
+/* incidents of one year only (a record without a clear date stays where it was saved) */
+function yrInc(a,y){return (a||[]).filter(i=>{const t=yrOf(i&&i.date);return t===null||t===(y||RS_YEAR)})}
+/* ---- running schedules are kept once for every reporting year: PE Schedule + weekly plans and Project Status (the Masterplan has its own year selector and its own storage).
+   They stay stored with the year that holds them (YR_HOME) and are the same live data whichever Reporting Year is selected. ---- */
+const YR_ROWS=v=>!!(v&&v.rows&&v.rows.length), YR_WEEKS=v=>!!(v&&v.weeks&&Object.values(v.weeks).some(w=>w&&w.items&&w.items.length));
+const YR_FULL={peSchedule:v=>!!(v&&v.groups&&v.groups.some(YR_ROWS)),pePgc:YR_ROWS,peWeekly:YR_WEEKS,pePgcWeekly:YR_WEEKS,
+  projects:v=>!!(v&&((v.list&&v.list.length)||(v.incoming&&v.incoming.length))),
+  masterplan:v=>!!(v&&((v.plan&&(v.plan.coach||v.plan.pgc))||(v.actual&&(v.actual.coach||v.actual.pgc))))};
+const YR_GROUPS=[["peSchedule","peWeekly","pePgc","pePgcWeekly"],["projects"]];
+let YR_HOME={};
+function yrShareIn(all){
+  YR_HOME={};
+  const ys=Object.keys(all).filter(y=>+y!==RS_YEAR&&all[y]&&all[y].data).sort((a,b)=>(+b===BASE_YEAR)-(+a===BASE_YEAR)||a-b);
+  YR_GROUPS.forEach(g=>{if(g.some(k=>YR_FULL[k](S[k])))return;
+    const h=ys.find(y=>g.some(k=>YR_FULL[k](all[y].data[k])));if(!h)return;
+    g.forEach(k=>{YR_HOME[k]=+h;if(all[h].data[k]!==undefined)S[k]=all[h].data[k];else delete S[k];});});
+}
+/* what is stored under the selected year; the running schedules go back to the year that holds them */
+function yrShareOut(all){
+  const ks=Object.keys(YR_HOME);if(!ks.length)return S;
+  const d=Object.assign({},S);
+  ks.forEach(k=>{const h=all[String(YR_HOME[k])];if(!h||!h.data)return;if(S[k]!==undefined)h.data[k]=S[k];delete d[k];});
+  return d;
+}
+/* put the selected year's stored data on the screen */
+function yrUse(){
+  const all=yrLoadAll(),rec=all[String(RS_YEAR)];
+  if(rec&&rec.data){S=onlySystemFailures(rec.data);lastSaved=rec.saved||null;yrSrcLabel=rec.src||null;}
+  else{S=onlySystemFailures(RS_YEAR===BASE_YEAR?deep(DATA):blankYear());lastSaved=null;yrSrcLabel=null;}
+  yrShareIn(all);
+  setDirty(Object.values(all).some(r=>r&&r.dirty));
+}
+function yrClean(){const all=yrLoadAll();Object.keys(all).forEach(y=>{if(all[y])all[y].dirty=false});yrSaveAll(all)}
+/* change the record of year y, whichever year is on the screen */
+function yrPut(y,fn){
+  if(y===RS_YEAR){fn(S);return true}
+  const all=yrLoadAll(),r=all[String(y)]||{data:onlySystemFailures(y===BASE_YEAR?deep(DATA):blankYear())};
+  fn(r.data);r.dirty=true;all[String(y)]=r;
+  if(yrSaveAll(all))return true;
+  toast("⚠ This browser is out of space — the record was not kept. Nothing else changed.",9000);return false;
+}
 
 /* ================= CLOUD + FILE BACKUP ================= */
 const SB_CFG_KEY="rsd_supabase_cfg_v1", SB_OFF_KEY="rsd_supabase_off_v1";
@@ -912,21 +957,17 @@ function localHasData(){
 }
 function applyBackupPack(pack, fromCloud){
   if(!pack||typeof pack!=="object")throw new Error("Invalid backup");
-  if(pack.years&&typeof pack.years==="object")yrSaveAll(pack.years);
-  const y=+(pack.yearSel||RS_YEAR);
-  if(isFinite(y)&&y>=2000&&y<=2100){
-    RS_YEAR=y;
-    try{localStorage.setItem(LSYSEL,String(y))}catch(e){}
+  if(pack.years&&typeof pack.years==="object"){
+    if(fromCloud)Object.values(pack.years).forEach(r=>{if(r)r.dirty=false});   /* what the cloud holds is saved */
+    yrSaveAll(pack.years);
   }
-  if(pack.lastSaved)lastSaved=pack.lastSaved;
-  if(pack.src)yrSrcLabel=pack.src;
   try{if(pack.dailyEntry!=null)localStorage.setItem(DAILY_EKEY,JSON.stringify(pack.dailyEntry))}catch(e){}
   try{if(pack.dailyRecs!=null)localStorage.setItem(DAILY_RKEY,JSON.stringify(pack.dailyRecs))}catch(e){}
   try{if(pack.availOv!=null)localStorage.setItem("rsd_avail_manual_v1",JSON.stringify(pack.availOv))}catch(e){}
   try{if(pack.auto!=null)localStorage.setItem("rsd_avail_autosync_v1",String(pack.auto))}catch(e){}
   try{if(pack.rptSeq!=null)localStorage.setItem("rptDocSeq_v1",JSON.stringify(pack.rptSeq))}catch(e){}
-  const rec=yrLoadAll()[String(RS_YEAR)];
-  if(rec&&rec.data){S=onlySystemFailures(rec.data);lastSaved=rec.saved||lastSaved||null;yrSrcLabel=rec.src||yrSrcLabel||null;setDirty(!!rec.dirty);}
+  yrUse();                                  /* the year on the screen stays; the copy never changes it */
+  if(!lastSaved&&pack.lastSaved)lastSaved=pack.lastSaved;
   try{window.dispatchEvent(new CustomEvent("rsd-backup-applied",{detail:{fromCloud:!!fromCloud}}))}catch(e){}
 }
 function downloadDataBackup(name){
@@ -949,7 +990,7 @@ function restoreDataBackupFile(inp){
   rd.onload=function(){
     try{
       const pack=JSON.parse(rd.result);
-      if(!confirm("Replace the data on this computer with the backup file? This cannot be undone."))return;
+      if(!confirm("Put this backup back? It replaces the data on this computer and in the cloud, for everyone."))return;
       applyBackupPack(pack,false);
       persist();
       if(typeof applyYear==="function")applyYear();
@@ -1305,21 +1346,18 @@ function buildYearSelect(){
 }
 function yrStash(){                       /* park the live dataset under the current year */
   const all=yrLoadAll();
-  all[String(RS_YEAR)]={data:S,dirty,src:yrSrcLabel,saved:lastSaved||undefined};
+  all[String(RS_YEAR)]={data:yrShareOut(all),dirty,src:yrSrcLabel,saved:lastSaved||undefined};
   yrSaveAll(all);
 }
 let yrSrcLabel=null;
 function setYear(y){
   y=+y;if(!isFinite(y)||y===RS_YEAR){buildYearSelect();return;}
-  const mpw=dirty&&window._mpOther;
   yrStash();
   RS_YEAR=y;
   try{localStorage.setItem(LSYSEL,String(y))}catch(e){}
-  const rec=yrLoadAll()[String(y)];
-  if(rec&&rec.data){S=onlySystemFailures(rec.data);lastSaved=rec.saved||null;yrSrcLabel=rec.src||null;setDirty(!!rec.dirty);}
-  else{S=onlySystemFailures(y===BASE_YEAR?deep(DATA):blankYear());lastSaved=null;yrSrcLabel=null;setDirty(false);}
-  if(mpw)setDirty(true);
+  yrUse();
   applyYear();
+  try{window.dispatchEvent(new CustomEvent("rsd-year"))}catch(e){}
 }
 /* propagate the selected year to every module that prints or filters by year */
 function applyYear(){
@@ -1350,10 +1388,8 @@ function initState(){
       if(L&&L.data){all[String(BASE_YEAR)]={data:L.data,dirty:!!L.dirty,src:L.src,saved:L.saved};yrSaveAll(all);}
     }
   }catch(e){console.warn(e)}
-  try{const sel=+localStorage.getItem(LSYSEL);if(isFinite(sel)&&sel>=2000&&sel<=2100)RS_YEAR=sel;}catch(e){}
-  const rec=all[String(RS_YEAR)];
-  if(rec&&rec.data){S=onlySystemFailures(rec.data);lastSaved=rec.saved||null;yrSrcLabel=rec.src||null;setDirty(!!rec.dirty);}
-  else{S=onlySystemFailures(RS_YEAR===BASE_YEAR?deep(DATA):blankYear());lastSaved=null;yrSrcLabel=null;setDirty(false);}
+  RS_YEAR=yrNow();                          /* always open on the current year */
+  yrUse();
   AV_YEAR=RS_YEAR;avSel=avToday();
   if(window.RPT&&RPT.setYear)RPT.setYear(RS_YEAR);
 }
@@ -1362,7 +1398,7 @@ function persist(src){
   try{
     if(src)yrSrcLabel=src;
     const all=yrLoadAll();
-    all[String(RS_YEAR)]={data:S,dirty,src:yrSrcLabel||undefined,saved:lastSaved||undefined};
+    all[String(RS_YEAR)]={data:yrShareOut(all),dirty,src:yrSrcLabel||undefined,saved:lastSaved||undefined};
     yrSaveAll(all);
     if(wbB64!==ORIG_B64) localStorage.setItem(LSB,wbB64);
   }catch(e){console.warn("persist failed",e)}
@@ -1376,6 +1412,7 @@ function resetAll(){if(!confirm("Discard the edits for "+RS_YEAR+" and restore t
   const all=yrLoadAll();delete all[String(RS_YEAR)];yrSaveAll(all);
   if(RS_YEAR===BASE_YEAR){localStorage.removeItem(LSK);localStorage.removeItem(LSB);wbB64=ORIG_B64;S=onlySystemFailures(deep(DATA));}
   else S=blankYear();
+  yrShareIn(all);
   lastSaved=null;yrSrcLabel=null;setDirty(false);applyYear();toast("Reporting year "+RS_YEAR+" reset");
   if(sbEnabled())cloudPushQuiet();}
 /* full screen on/off — hides the browser bars so the dashboard fills the whole display */
@@ -1393,8 +1430,8 @@ function toast(m,ms){const t=document.getElementById('toast');t.textContent=m;t.
 
 /* ================= ACCESSORS / DERIVED ================= */
 function sec(){return section==="pgc"
-  ?{name:"PGC",long:"Power Generator Cars (PGC)",summary:S.pgcSummary,fm:S.pgc4m,avail:S.pgcAvail,mf:S.monthlyFailures.pgc,pmT:S.pm.pgcTarget,pmA:S.pm.pgcActual,inc:S.pgcIncidents,classes:["UMW","INKA"]}
-  :{name:"COACH",long:"Passenger Coaches",summary:S.coachSummary,fm:S.coach4m,avail:S.coachAvail,mf:S.monthlyFailures.coach,pmT:S.pm.coachTarget,pmA:S.pm.coachActual,inc:S.coachIncidents,classes:["ASC","ADNS","ABC","AFC"]}}
+  ?{name:"PGC",long:"Power Generator Cars (PGC)",summary:S.pgcSummary,fm:S.pgc4m,avail:S.pgcAvail,mf:S.monthlyFailures.pgc,pmT:S.pm.pgcTarget,pmA:S.pm.pgcActual,inc:S.pgcIncidents,incY:yrInc(S.pgcIncidents),classes:["UMW","INKA"]}
+  :{name:"COACH",long:"Passenger Coaches",summary:S.coachSummary,fm:S.coach4m,avail:S.coachAvail,mf:S.monthlyFailures.coach,pmT:S.pm.coachTarget,pmA:S.pm.coachActual,inc:S.coachIncidents,incY:yrInc(S.coachIncidents),classes:["ASC","ADNS","ABC","AFC"]}}
 const nz=v=>typeof v==="number"&&isFinite(v)?v:0;
 function activeClasses(){const on=[...document.querySelectorAll('#fClasses .ch.on')].map(b=>b.dataset.c);return on.length?on:sec().classes;}
 function monRange(){return [ +document.getElementById('fMonFrom').value, +document.getElementById('fMonTo').value ];}
@@ -1445,7 +1482,7 @@ function incKeyOf(i,k){if(k==='month'){const m=incMonth(i);return m>=0?String(m)
   if(k==='root'||k==='rect'){const v=String((k==='root'?i.root:i.rectifiable)||'');return/^y/i.test(v)?'Yes':/^n/i.test(v)?'No':'';}return '';}
 function incByChange(keep){const k=document.getElementById('iBy').value,v=document.getElementById('iVal'),c=document.getElementById('iClr');
   v.innerHTML='';v.style.display=k?'':'none';c.style.display=k?'':'none';
-  if(k){const cnt={};sec().inc.forEach(i=>{const x=incKeyOf(i,k);if(x!=='')cnt[x]=(cnt[x]||0)+1;});
+  if(k){const cnt={};sec().incY.forEach(i=>{const x=incKeyOf(i,k);if(x!=='')cnt[x]=(cnt[x]||0)+1;});
     let keys=Object.keys(cnt);keys.sort(k==='month'?(a,b)=>a-b:(a,b)=>a.localeCompare(b,undefined,{numeric:true}));
     v.add(new Option('— choose one —',''));
     keys.forEach(x=>v.add(new Option((k==='month'?MFULL[+x]:x)+'  ('+cnt[x]+')',x)));}
@@ -1466,7 +1503,7 @@ function computeKpis(){const r=monRange(),cls=activeClasses(),lm=latestMonth();
   const avgA=withData.length?withData.reduce((t,x)=>t+x.actual,0)/withData.length:null;
   const avgT=withData.length?withData.reduce((t,x)=>t+(x.target||0),0)/withData.length:null;
   const pmT=sec().pmT.reduce((t,v)=>t+nz(v),0),pmA=sec().pmA.reduce((t,v)=>t+nz(v),0);
-  const inc=sec().inc,rect=inc.filter(i=>/^y/i.test(i.rectifiable)).length;
+  const inc=sec().incY,rect=inc.filter(i=>/^y/i.test(i.rectifiable)).length;
   const fm=fourMTotals(r);const fmTop=Object.entries(fm).sort((a,b)=>b[1]-a[1])[0];const fmSum=Object.values(fm).reduce((a,b)=>a+b,0);
   return{total,curM,prevM,lm,top,avgA,avgT,pmT,pmA,inc:inc.length,rect,fmTop,fmSum};}
 function renderKpis(){const k=computeKpis();
@@ -1495,7 +1532,7 @@ function buildInsights(){const k=computeKpis(),r=monRange(),ins=[];
     const worst=sec().pmT.map((t,m)=>({m,t:nz(t),a:nz(sec().pmA[m])})).filter(x=>x.t>0).sort((a,b)=>a.a/a.t-b.a/b.t)[0];
     if(worst&&worst.a/worst.t<0.75)ins.push(`Weakest PM month: <b>${MFULL[worst.m]}</b> at ${fmtPct(worst.a/worst.t)} (${worst.a}/${worst.t}).`);}
   if(k.fmTop&&k.fmTop[1]>0&&k.fmSum)ins.push(`4M analysis attributes <b>${fmtPct(k.fmTop[1]/k.fmSum)}</b> of failures to <b>${k.fmTop[0]}</b> — focus quality control there.`);
-  const inc=sec().inc;if(inc.length){const units={};inc.forEach(i=>{if(i.unit)units[i.unit]=(units[i.unit]||0)+1});
+  const inc=sec().incY;if(inc.length){const units={};inc.forEach(i=>{if(i.unit)units[i.unit]=(units[i.unit]||0)+1});
     const ru=Object.entries(units).sort((a,b)=>b[1]-a[1])[0];
     if(ru&&ru[1]>1)ins.push(`Unit <b>${ru[0]}</b> appears in <b>${ru[1]}</b> incident reports — a candidate for targeted inspection.`);
     ins.push(`${fmtPct(k.rect/k.inc)} of logged incidents are rectifiable; ${inc.filter(i=>/^y/i.test(i.root)).length} of ${inc.length} have confirmed root causes.`);}
@@ -1652,7 +1689,7 @@ function renderOverview(){renderKpis();
 function openDrill(sysName){const s=sec().summary.find(x=>x.system===sysName);if(!s)return;
   document.getElementById('drillTitle').innerHTML=`${sysName} <span class="secttag">${sec().name}</span>`;
   const clsRows=sec().classes.map(c=>`<tr><td class="classlab">${c}</td>${MONTHS.map((_,m)=>`<td style="text-align:center">${nz(s.classes[c]&&s.classes[c][m])||''}</td>`).join('')}<td class="totcell" style="text-align:center">${sec().classes.length?MONTHS.reduce((t,_,m)=>t+nz(s.classes[c]&&s.classes[c][m]),0):0}</td></tr>`).join('');
-  const rel=sec().inc.filter(i=>i.system&&(i.system.toUpperCase().includes(sysName.split(' ')[0])||sysName.toUpperCase().includes(i.system.toUpperCase().replace(' SYSTEM',''))));
+  const rel=sec().incY.filter(i=>i.system&&(i.system.toUpperCase().includes(sysName.split(' ')[0])||sysName.toUpperCase().includes(i.system.toUpperCase().replace(' SYSTEM',''))));
   document.getElementById('drillBody').innerHTML=`
     <div class="chartbox" style="height:200px;margin-bottom:14px"><canvas id="chDrill"></canvas></div>
     <div class="tblwrap" style="max-height:200px"><table><thead><tr><th>Class</th>${MONTHS.map(m=>`<th>${m}</th>`).join('')}<th>Total</th></tr></thead><tbody>${clsRows}</tbody></table></div>
@@ -1722,8 +1759,10 @@ function avShift(n){let m=avSel.m,d=avSel.d+n;
   while(d>avDim(m)){d-=avDim(m);m++;if(m>11){m=11;d=avDim(11);break;}}
   avSel={m,d};renderData();}
 function avGoIso(iso){const p=String(iso||'').split('-');if(p.length!==3)return;
+  const y=yrOf(iso);if(y===null)return;
+  if(y!==RS_YEAR){setYear(y);toast("📅 This date belongs to Reporting Year "+y+" — switched to "+y,6000);}
   let m=+p[1]-1,d=+p[2];if(!(m>=0&&m<12))return;d=Math.min(Math.max(d,1),avDim(m));avSel={m,d};renderData();}
-function avGoToday(){avSel=avToday();renderData();}
+function avGoToday(){const y=new Date().getFullYear();if(y!==RS_YEAR){setYear(y);toast("📅 Today belongs to Reporting Year "+y+" — switched to "+y,6000);}avSel=avToday();renderData();}
 function avSetView(v){availView=v;renderData();}
 function avSave(f,v){sec().avail[avSel.m][f][avSel.d-1]=toNum(v);touched();renderData();}
 /* one-click: store both fields then jump to the next day */
@@ -1835,6 +1874,7 @@ function updPm(k,m,v){({pgcT:S.pm.pgcTarget,pgcA:S.pm.pgcActual,coachT:S.pm.coac
 function incFiltered(){const q=document.getElementById('iSearch').value.toLowerCase(),
   bE=document.getElementById('iBy'),vE=document.getElementById('iVal'),fk=bE?bE.value:'',fv=vE?vE.value:'';
   return sec().inc.map((i,idx)=>({i,idx})).filter(({i})=>{
+    const iy=yrOf(i.date);if(iy!==null&&iy!==RS_YEAR)return false;
     if(fk&&fv!==''&&incKeyOf(i,fk)!==fv)return false;
     if(q&&![i.failure,i.unit,i.causes,i.action,i.evidence,i.system,String(i.no)].join(' ').toLowerCase().includes(q))return false;
     return true;}).sort(incSorter());}
@@ -1845,7 +1885,7 @@ function incSorter(){const el=document.getElementById('iSort');let v=el?el.value
   const [k,d]=v.split('-'),dir=d==='desc'?-1:1;
   const key=x=>k==='date'?String(x.i.date||''):k==='no'?(parseFloat(x.i.no)||0):k==='unit'?String(x.i.unit||'').toUpperCase():String(x.i.system||'').toUpperCase();
   return (a,b)=>{const A=key(a),B=key(b);if(A===''&&B!=='')return 1;if(B===''&&A!=='')return -1;return (A<B?-1:A>B?1:a.idx-b.idx)*dir;};}
-function renderIncidents(){const list=incFiltered();const inc=sec().inc;
+function renderIncidents(){const list=incFiltered();const inc=sec().incY;
   const lm=latestMonth();const thisM=inc.filter(i=>incMonth(i)===lm).length;
   const sysC={};inc.forEach(i=>{if(i.system)sysC[i.system]=(sysC[i.system]||0)+1});
   const topS=Object.entries(sysC).sort((a,b)=>b[1]-a[1])[0];
@@ -1879,7 +1919,7 @@ function openIncForm(idx){editIdx=idx;const i=idx>=0?sec().inc[idx]:null;
   buildSystemOptions(i?i.system:'');
   const nums=sec().inc.map(x=>parseInt(x.no)).filter(n=>!isNaN(n));
   setV('fNo',i?i.no:(nums.length?Math.max(...nums)+1:1));setV('fFailure',i?i.failure:'');setV('fUnit',i?i.unit:'');
-  setV('fDate',i?i.date:new Date().toISOString().slice(0,10));setV('fElement',i?i.element||'Material':'Material');
+  {const n=new Date();setV('fDate',i?i.date:n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'));}setV('fElement',i?i.element||'Material':'Material');
   setV('fCauses',i?i.causes:'');setV('fRoot',i?(/^n/i.test(i.root)?'No':'Yes'):'Yes');setV('fEvidence',i?i.evidence:'');
   setV('fAction',i?i.action:'');setV('fRect',i?(/^n/i.test(i.rectifiable)?'No':'Yes'):'Yes');
   document.getElementById('ovInc').classList.add('show');}
@@ -1899,8 +1939,17 @@ function saveIncident(){const g=id=>document.getElementById(id).value.trim();
   if(!g('fFailure')&&!g('fUnit')){toast("Enter at least a failure description or unit");return;}
   const rec={no:g('fNo'),failure:g('fFailure'),unit:g('fUnit'),date:g('fDate'),system:g('fSystem'),element:g('fElement'),
     causes:g('fCauses'),root:g('fRoot'),evidence:g('fEvidence'),action:g('fAction'),rectifiable:g('fRect')};
+  /* the record goes to the year of its own date, whichever Reporting Year is selected */
+  const y=yrOf(rec.date);
+  if(rec.date&&y===null){toast("Check the date — the year is not clear",6000);return;}
+  if(y!==null&&y!==RS_YEAR){
+    const key=section==='pgc'?'pgcIncidents':'coachIncidents',old=editIdx>=0?sec().inc[editIdx]:null;
+    if(!yrPut(y,d=>{const l=d[key]=d[key]||[];if(!old){const n=l.map(x=>parseInt(x.no)).filter(v=>!isNaN(v));rec.no=String(n.length?Math.max(...n)+1:1);}l.push(old?Object.assign({},old,rec):rec);}))return;
+    if(old)sec().inc.splice(editIdx,1);
+    touched();closeOv('ovInc');buildIncFilters();renderIncidents();
+    toast("📅 Dated "+rec.date.split('-').reverse().join('/')+" — "+(old?"moved to":"saved under")+" Reporting Year "+y+", not "+RS_YEAR+". Click 💾 Save.",9000);return;}
   if(editIdx>=0)sec().inc[editIdx]=rec;else sec().inc.push(rec);
-  touched();closeOv('ovInc');buildIncFilters();renderIncidents();toast(editIdx>=0?"Incident updated":"Incident added");}
+  touched();closeOv('ovInc');buildIncFilters();renderIncidents();toast((editIdx>=0?"Incident updated":"Incident added")+(y===null?" — no date, kept under "+RS_YEAR:""));}
 function delIncident(idx){if(!confirm("Delete this incident record?"))return;
   sec().inc.splice(idx,1);touched();buildIncFilters();renderIncidents();toast("Incident deleted");}
 function exportIncidentsCsv(){const rows=[["NO.","FAILURE IN SERVICES","COACH UNIT","DATE REPORTED","SYSTEM","6M ELEMENT","CAUSES","IS IT ROOT CAUSES","EVIDENCE / OBSERVATION","CORRECTIVE / ACTION TAKEN","RECTIFIABLE"],
@@ -1914,7 +1963,7 @@ function exportIncidentsXlsx(){try{if(typeof XLSX==='undefined'){toast("Excel to
   let f='All incidents';if(bE&&bE.value&&vE&&vE.value!==''){f=bE.options[bE.selectedIndex].text.replace(/^Filter by: /,'')+' = '+vE.options[vE.selectedIndex].text.replace(/\s+\(\d+\)$/,'');}
   if(q)f+=' · search "'+q+'"';
   const YR=(typeof RS_YEAR!=="undefined"?RS_YEAR:new Date().getFullYear()),d=new Date(),ds=d.getDate()+'-'+MONTHS[d.getMonth()]+'-'+d.getFullYear();
-  const a=[[nm+' INCIDENT REPORTS '+YR],['Filter: '+f+'  ·  '+list.length+' of '+sec().inc.length+' incidents  ·  downloaded '+ds],[],
+  const a=[[nm+' INCIDENT REPORTS '+YR],['Filter: '+f+'  ·  '+list.length+' of '+sec().incY.length+' incidents  ·  downloaded '+ds],[],
     ["NO.","FAILURE IN SERVICES",u,"DATE REPORTED","SYSTEM","6M ELEMENT","CAUSES","ROOT CAUSE?","EVIDENCE / OBSERVATION","CORRECTIVE / ACTION TAKEN","RECTIFIABLE"]];
   const cl=v=>String(v??'').replace(/\r?\n/g,' ').trim();
   list.forEach(({i})=>{const no=parseFloat(i.no);a.push([isFinite(no)&&String(no)===cl(i.no)?no:cl(i.no),cl(i.failure),cl(i.unit),cl(i.date),cl(i.system),cl(i.element),cl(i.causes),cl(i.root),cl(i.evidence),cl(i.action),cl(i.rectifiable)]);});
@@ -2028,8 +2077,8 @@ async function patchWorkbook(){
       p.setStr(rn,8,rec.root,S119(8));p.setStr(rn,9,rec.evidence,S119(9));p.setStr(rn,10,rec.action,S119(10));
       p.setStr(rn,11,rec.rectifiable,S119(11));});
     zip.file(file,p.xml());};
-  await putInc(pgcPath,S.pgcIncidents);
-  await putInc(coachPath,S.coachIncidents);
+  await putInc(pgcPath,yrInc(S.pgcIncidents));
+  await putInc(coachPath,yrInc(S.coachIncidents));
   return zip.generateAsync({type:'uint8array',compression:'DEFLATE'});}
 async function exportExcel(){try{toast("Building Excel workbook…");
   const u8=await patchWorkbook();
@@ -2070,9 +2119,12 @@ function importExcel(inp){const f=inp.files[0];if(!f)return;const rd=new FileRea
           evidence:String(vals[8]||'').trim(),action:String(vals[9]||'').trim(),rectifiable:String(vals[10]||'').trim()});}
       return out;};
     N.pgcIncidents=rdInc(sheetBy('PGC INCIDENT'));N.coachIncidents=rdInc(sheetBy('COACH INCIDENT'));
-    S=onlySystemFailures(N);wbB64=u8ToB64(u8);setDirty(false);persist(f.name);
+    /* incidents dated in another year go to that year; everything the workbook does not hold (Fleet, PE Schedule, Masterplan…) is kept */
+    const oth={};['coachIncidents','pgcIncidents'].forEach(k=>{N[k]=N[k].filter(i=>{const y=yrOf(i.date);if(y===null||y===RS_YEAR)return true;(oth[y]=oth[y]||{coachIncidents:[],pgcIncidents:[]})[k].push(i);return false})});
+    const on=Object.keys(oth).map(y=>{let n=0;yrPut(+y,d=>['coachIncidents','pgcIncidents'].forEach(k=>{d[k]=d[k]||[];const have={};d[k].forEach(i=>have[JSON.stringify(i)]=1);oth[y][k].forEach(i=>{if(!have[JSON.stringify(i)]){d[k].push(i);n++}})}));return n+" incident"+(n===1?"":"s")+" to "+y});
+    S=Object.assign({},S,onlySystemFailures(N));wbB64=u8ToB64(u8);setDirty(on.length>0);persist(f.name);
     document.getElementById('srcInfo').textContent="Data source: "+f.name+" (imported "+new Date().toLocaleTimeString()+")";
-    buildIncFilters();renderAll();toast("Imported "+f.name+" — dashboard refreshed");
+    buildIncFilters();renderAll();toast("Imported "+f.name+" — dashboard refreshed"+(on.length?". Saved by their own date: "+on.join(", "):""),on.length?9000:0);
   }catch(err){console.error(err);toast("Import failed: "+err.message);}finally{inp.value='';}};
   rd.readAsArrayBuffer(f);}
 </script>
@@ -2114,7 +2166,7 @@ function snapSec(S,key){
   const o={key,name:P?'PGC':'COACH',long:P?'Power Generator Cars (PGC)':'Passenger Coaches',
     summary:P?S.pgcSummary:S.coachSummary,fm:P?S.pgc4m:S.coach4m,avail:P?S.pgcAvail:S.coachAvail,
     pmT:P?S.pm.pgcTarget:S.pm.coachTarget,pmA:P?S.pm.pgcActual:S.pm.coachActual,
-    inc:(P?S.pgcIncidents:S.coachIncidents).filter(i=>String(i.failure||'').trim()||String(i.unit||'').trim()),classes:P?['UMW','INKA']:['ASC','ADNS','ABC','AFC']};
+    inc:yrInc(P?S.pgcIncidents:S.coachIncidents).filter(i=>String(i.failure||'').trim()||String(i.unit||'').trim()),classes:P?['UMW','INKA']:['ASC','ADNS','ABC','AFC']};
   o.monthTotals=MONTHS_P.map((_,m)=>o.summary.reduce((t,s)=>t+o.classes.reduce((u,c)=>u+nzp(s.classes[c]&&s.classes[c][m]),0),0));
   o.total=o.monthTotals.reduce((a,b)=>a+b,0);
   o.sysTotals=o.summary.map(s=>({system:s.system,total:MONTHS_P.reduce((t,_,m)=>t+o.classes.reduce((u,c)=>u+nzp(s.classes[c]&&s.classes[c][m]),0),0)})).sort((a,b)=>b.total-a.total);
@@ -2449,7 +2501,7 @@ async function saveDashboard(){
   if(RSD_VIEWER){viewNote();return;}
   try{
     lastSaved=new Date().toISOString();
-    setDirty(false);
+    setDirty(false);yrClean();
     persist();
     updateSaveInfo();
     btnBusy('btnSave','btnSaveLabel',true,'Saving…','Save');
@@ -3053,7 +3105,7 @@ function render(){
   var b=book(),all=b.list;
   var list=all.filter(function(p){return (FILTER.fleet==='all'||p.fleet===FILTER.fleet)&&(FILTER.state==='all'||state(p)===FILTER.state)});
   var n={done:0,track:0,delay:0},val=0;all.forEach(function(p){n[state(p)]++;val+=money(p.value)});
-  var h='<div class="pj-top"><div><h2>Project Status — RSME Intercity Portfolio</h2><small>Coach &amp; PGC · reporting year '+yr()+' · click Edit on any project to update it</small></div>'
+  var h='<div class="pj-top"><div><h2>Project Status — RSME Intercity Portfolio</h2><small>Coach &amp; PGC · same list for every reporting year · click Edit on any project to update it</small></div>'
     +'<div class="pj-actions"><button class="pj-btn p" onclick="PROJ.edit()">＋ New project</button><button class="pj-btn" onclick="PROJ.editInc()">＋ Incoming project</button></div></div>';
   h+='<div class="pj-kpis"><div class="pj-k"><div class="v">'+all.length+'</div><div class="l">Total projects tracked</div></div>'
     +'<div class="pj-k ok"><div class="v">'+n.done+'</div><div class="l">Completed (100%)</div></div>'
@@ -3510,12 +3562,22 @@ function boards(){
     delete S.fleetBoard;if(typeof persist==='function')persist();}
   return S.fleetBoards;
 }
-function dates(){return Object.keys(boards()).sort()}
-function curDate(){if(!CUR){var t=isoOf(new Date()),d=dates();CUR=boards()[t]?t:(d.length?d[d.length-1]:t);}return CUR}
+/* days of the selected Reporting Year only */
+function dates(){return Object.keys(boards()).filter(function(d){return yrOf(d)===RS_YEAR}).sort()}
+/* every recorded day of every year: for "copy from the day before", and where a unit is now (PE Schedule, Masterplan, search, Daily Status) */
+var OBS=null,OB={};
+function allB(){var own=boards();if(OBS!==S){OBS=S;OB={};try{var all=yrLoadAll();Object.keys(all).forEach(function(y){var b=+y!==RS_YEAR&&all[y]&&all[y].data&&all[y].data.fleetBoards;
+    if(b)Object.keys(b).forEach(function(d){var t=yrOf(d);if(t!==null&&(!OB[d]||t===+y))OB[d]={y:+y,b:b[d]}})})}catch(e){}}
+  var o={};Object.keys(OB).forEach(function(d){o[d]=OB[d].b});Object.keys(own).forEach(function(d){var t=yrOf(d);if(t!==null&&(!o[d]||t===RS_YEAR))o[d]=own[d]});return o}
+function lastB(){var A=allB(),t=isoOf(new Date()),k=Object.keys(A).sort(),d=k.filter(function(x){return x<=t}).pop()||k.pop();return d?{d:d,b:A[d]}:null}
+/* a day of another year opens that Reporting Year, so its board is always stored with its own year */
+function toY(iso){var y=yrOf(iso);if(y===null||y===RS_YEAR)return;CUR=iso;setYear(y);CUR=iso;toast('📅 '+labelOf(iso)+' belongs to Reporting Year '+y+' — switched to '+y,6000)}
+function curDate(){if(CUR&&yrOf(CUR)!==RS_YEAR){CUR=null;VM=null;PICK=null;SEL=[];UNDO=[]}
+  if(!CUR){var t=isoOf(new Date()),d=dates();CUR=yrOf(t)===RS_YEAR&&boards()[t]?t:(d.length?d[d.length-1]:yrOf(t)===RS_YEAR?t:RS_YEAR+'-01-01');}return CUR}
 function emptyLike(src){var cp=function(c){var o={name:c.name,note:c.note,units:[]};if(c.pgc)o.pgc=[];return o};
   if(!src)return {asOf:'',service:[],spare:[],detained:[{name:'REFURBISHMENT',cols:[]},{name:'MINOR SERVICES',cols:[]},{name:'MAJOR SERVICES',cols:[]}]};
   return {asOf:'',service:src.service.map(cp),spare:src.spare.map(cp),detained:src.detained.map(function(g){return {name:g.name,cols:g.cols.map(cp)}})};}
-function prevDate(iso){var d=dates().filter(function(x){return x<iso});return d.length?d[d.length-1]:null}
+function prevDate(iso){var d=Object.keys(allB()).sort().filter(function(x){return x<iso});return d.length?d[d.length-1]:null}
 var CLS=[['ABC','#ffd60a','#1a1a1a'],['ADNF','#9437ff','#fff'],['ADNS','#2f7fe0','#fff'],['AFC','#2ecc40','#0b1a0d'],['ASC','#e5383b','#fff'],['SPECIAL','#ff9300','#1a1a1a']];
 var PGCC=['PGC','#5ad1f0','#06222b'];
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -3640,6 +3702,7 @@ function render(){
       +'<label class="fb-auto" title="Update Daily Status automatically after every change"><input type="checkbox" '+(autoSync()?'checked':'')+' onchange="FLEET.auto(this.checked)"> auto</label>'
       +'<button class="fb-btn" onclick="FLEET.clearDay()" title="Delete this day\'s board">🗑 Clear day</button>':'')+'</div></div>'+cal;
   if(!has){var pv=prevDate(iso);
+    if(window.YRC)h+=YRC.note(iso);
     h+='<div class="fb-sec fb-new"><h3>📅 '+labelOf(iso)+' — not recorded yet</h3><p>Start this day\'s board:</p><div style="display:flex;gap:8px;flex-wrap:wrap">'
       +(pv?'<button class="fb-btn p" onclick="FLEET.newDay(\'copy\')">⧉ Copy from '+labelOf(pv)+'</button>':'')
       +'<button class="fb-btn" onclick="document.getElementById(\'fbFile\').click()">⬆ Import Excel for this day</button>'
@@ -3826,7 +3889,7 @@ function dailyFrom(b,base){
   return e;
 }
 function syncDaily(iso,quiet){
-  var b=boards()[iso];if(!b||typeof DAILY_RKEY==='undefined')return false;
+  var b=allB()[iso];if(!b||typeof DAILY_RKEY==='undefined')return false;
   var recs={},live=null;try{recs=JSON.parse(localStorage.getItem(DAILY_RKEY)||'{}')||{}}catch(x){}
   try{live=JSON.parse(localStorage.getItem(DAILY_EKEY)||'null')}catch(x){}
   /* the entry on screen (if it is this day) wins over the stored record, so manual edits are kept */
@@ -3845,25 +3908,25 @@ function autoSync(){try{return localStorage.getItem(AUTOK)!=='0'}catch(x){return
 function selLocs(){return SEL.map(function(k){return k.split('|')})}
 window.FLEET={
   /* latest board: one unit (where + note) and the list of all units — used by search and the coach card */
-  unitInfo:function(key){var t=isoOf(new Date()),d=dates().filter(function(x){return x<=t}).pop()||dates().pop();if(!d)return null;
-    var b=boards()[d],k=String(key).toUpperCase().replace(/\s+/g,''),hit=null,eq=function(u){return String(u.id).toUpperCase().replace(/\s+/g,'')===k};
+  unitInfo:function(key){var L=lastB();if(!L)return null;
+    var d=L.d,b=L.b,k=String(key).toUpperCase().replace(/\s+/g,''),hit=null,eq=function(u){return String(u.id).toUpperCase().replace(/\s+/g,'')===k};
     b.service.forEach(function(c){(c.units||[]).concat(c.pgc||[]).forEach(function(u){if(!hit&&eq(u))hit={u:u,where:c.name+(c.note?' ('+c.note+')':''),cat:'Operation'}})});
     b.spare.forEach(function(c){(c.units||[]).concat(c.pgc||[]).forEach(function(u){if(!hit&&eq(u))hit={u:u,where:'Spare '+depotOf(c.name),cat:'Spare'}})});
     b.detained.forEach(function(g){g.cols.forEach(function(c){(c.units||[]).forEach(function(u){if(!hit&&eq(u))hit={u:u,where:tc(g.name)+' · '+c.name,cat:'Detained'}})})});
     return hit?{date:d,label:labelOf(d),where:hit.where,cat:hit.cat,note:hit.u.note||'',eng:engOf(hit.u)}:{date:d,label:labelOf(d),where:null};},
-  allUnits:function(){var t=isoOf(new Date()),d=dates().filter(function(x){return x<=t}).pop()||dates().pop();if(!d)return [];var b=boards()[d],out=[];
+  allUnits:function(){var L=lastB();if(!L)return [];var b=L.b,out=[];
     b.service.forEach(function(c){(c.units||[]).concat(c.pgc||[]).forEach(function(u){out.push({id:String(u.id),where:c.name+(c.note?' ('+c.note+')':'')})})});
     b.spare.forEach(function(c){(c.units||[]).concat(c.pgc||[]).forEach(function(u){out.push({id:String(u.id),where:'Spare '+depotOf(c.name)})})});
     b.detained.forEach(function(g){g.cols.forEach(function(c){(c.units||[]).forEach(function(u){out.push({id:String(u.id),where:tc(g.name)+' · '+c.name})})})});
     return out;},
   /* every coach on the latest board: key → {id, cat: Operation / Spare / Detained, grp: detained group, where} — PE Schedule takes its status from this */
-  coachMap:function(){var t=isoOf(new Date()),d=dates().filter(function(x){return x<=t}).pop()||dates().pop();if(!d)return null;var b=boards()[d],m={},n=0,
+  coachMap:function(){var L=lastB();if(!L)return null;var d=L.d,b=L.b,m={},n=0,
       put=function(u,cat,grp,where){var k=String(u.id).toUpperCase().replace(/\s+/g,'');if(!/[A-Z0-9]/.test(k)||classOf(u.id)==='PGC'||isEmu(u)||m[k])return;m[k]={id:String(u.id),cat:cat,grp:grp,where:where};n++;};
     b.service.forEach(function(c){(c.units||[]).forEach(function(u){put(u,'Operation','',c.name+(c.note?' ('+c.note+')':''))})});
     b.spare.forEach(function(c){(c.units||[]).forEach(function(u){put(u,'Spare','','Spare '+depotOf(c.name))})});
     b.detained.forEach(function(g){g.cols.forEach(function(c){(c.units||[]).forEach(function(u){put(u,'Detained',String(g.name||'').toUpperCase(),tc(g.name)+' · '+c.name)})})});
     return {date:d,label:labelOf(d),m:m,n:n};},
-  /* latest recorded board (today or before) — used by the Report */
+  /* latest recorded board (today or before) of the selected Reporting Year — used by Today and the Report */
   snapshot:function(){var t=isoOf(new Date()),d=dates().filter(function(x){return x<=t}).pop()||dates().pop();if(!d)return null;var b=boards()[d],av=[];
     b.service.concat(b.spare).forEach(function(c){av=av.concat(c.pgc||[],pgcs(c.units))});
     return {date:d,label:labelOf(d),n:counts(b),e2:av.filter(function(u){return engOf(u)===2}).length,e1:av.filter(function(u){return engOf(u)===1}).length};},
@@ -3914,20 +3977,20 @@ window.FLEET={
   cancelPick:function(){SEL=[];render();},
   sync:function(){syncDaily(curDate());},
   /* where each PGC sits on the board of that date, in the Daily Status wording (TREN 26, SPARE TUMPAT…) */
-  pgcOn:function(iso){var b=boards()[iso];return b?pgcMap(b):null},
+  pgcOn:function(iso){var b=allB()[iso];return b?pgcMap(b):null},
   pgcSame:pgcSame,
   /* where a coach sits on the latest board up to today: {date, where} or null. key = '2148' or 'AKE2' */
-  whereIs:function(key){var t=isoOf(new Date()),d=dates().filter(function(x){return x<=t}).pop()||dates().pop();if(!d)return null;
-    var b=boards()[d],k=String(key).toUpperCase().replace(/\s+/g,''),hit=null,
+  whereIs:function(key){var L=lastB();if(!L)return null;
+    var d=L.d,b=L.b,k=String(key).toUpperCase().replace(/\s+/g,''),hit=null,
       has=function(list){return (list||[]).some(function(u){var x=String(u.id).toUpperCase().replace(/\s+/g,'');return x===k})};
     b.service.forEach(function(c){if(!hit&&(has(c.units)||has(c.pgc)))hit=c.name+(c.note?' ('+c.note+')':'')});
     b.spare.forEach(function(c){if(!hit&&(has(c.units)||has(c.pgc)))hit='Spare '+depotOf(c.name)});
     b.detained.forEach(function(g){g.cols.forEach(function(c){if(!hit&&has(c.units))hit=tc(g.name)+' · '+c.name})});
     return {date:d,where:hit};},
   /* bring Daily Status PGC rows in line with the board — operating + spare only; returns how many rows changed */
-  tallyPgc:function(list,iso){var b=boards()[iso];return b?tallyPgc(list,pgcMap(b)):0},
+  tallyPgc:function(list,iso){var b=allB()[iso];return b?tallyPgc(list,pgcMap(b)):0},
   auto:function(on){try{localStorage.setItem(AUTOK,on?'1':'0')}catch(x){}if(on)syncDaily(curDate());else toast('Auto sync to Daily Status is off');},
-  dailyFrom:dailyFrom,syncDaily:syncDaily,
+  dailyFrom:dailyFrom,syncDaily:syncDaily,asOfDate:dateFromAsOf,
   moveTo:function(v){if(!v||!SEL.length)return;doMove(selLocs(),v.split('|'),false);},
   dragCol:function(e,ck){SEL=colKeys(ck);if(!SEL.length){e.preventDefault();return;}e.dataTransfer.setData('text/plain',SEL.join(';'));e.dataTransfer.effectAllowed='move';DRAGGING=true;},
   dragMany:function(e,ks){SEL=ks.split(';');e.dataTransfer.setData('text/plain',ks);e.dataTransfer.effectAllowed='move';DRAGGING=true;},
@@ -3948,10 +4011,10 @@ window.FLEET={
   exportDay:function(){try{return exportBoard(board(),curDate());}catch(e){console.error(e);toast('Export failed: '+e.message,6000);}},
   empty:function(on){SHOW_EMPTY=!!on;render();},
   asOf:function(v){board().asOf=String(v).trim();changed();},
-  go:function(iso){CUR=iso;VM=null;PICK=null;SEL=[];UNDO=[];render();},
+  go:function(iso){toY(iso);CUR=iso;VM=null;PICK=null;SEL=[];UNDO=[];render();},
   month:function(d){var iso=curDate(),y=+iso.slice(0,4),m=(VM!=null?VM:+iso.slice(5,7)-1)+d;if(m<0){m=11;y--}if(m>11){m=0;y++}
-    VM=null;CUR=y+'-'+p2(m+1)+'-'+(boards()[y+'-'+p2(m+1)+'-01']?'01':p2(Math.min(new Date().getDate(),new Date(y,m+1,0).getDate())));render();},
-  newDay:function(how){var iso=curDate(),pv=prevDate(iso),src=pv?boards()[pv]:null;
+    toY(y+'-'+p2(m+1)+'-01');VM=null;CUR=y+'-'+p2(m+1)+'-'+(boards()[y+'-'+p2(m+1)+'-01']?'01':p2(Math.min(new Date().getDate(),new Date(y,m+1,0).getDate())));render();},
+  newDay:function(how){var iso=curDate(),pv=prevDate(iso),src=pv?allB()[pv]:null;if(window.YRC&&YRC.blocked(iso))return;
     var nb=how==='copy'&&src?JSON.parse(JSON.stringify(src)):emptyLike(src);nb.asOf=labelOf(iso);boards()[iso]=nb;changed();
     toast(how==='copy'?'Copied from '+labelOf(pv)+' — edit what changed, then click 💾 Save':'New empty board — click a column title to fill it',6000);},
   clearDay:function(){var iso=curDate();if(!confirm('Delete the board for '+labelOf(iso)+'?'))return;delete boards()[iso];changed();},
@@ -3989,7 +4052,9 @@ window.FLEET={
       if(!confirm('Load "'+(nb.asOf||f.name)+'"?\n'+counts(nb).opC+' operation coaches, '+counts(nb).spC+' spare, '+counts(nb).detC+' detained.'))return;
       var di=dateFromAsOf(nb.asOf),iso=curDate();
       if(di&&di!==iso&&confirm('The Excel is for '+labelOf(di)+'. Put it on that day?\n(Cancel = put it on '+labelOf(iso)+')'))iso=di;
-      boards()[iso]=nb;CUR=iso;VM=null;changed();toast('Imported '+f.name+' into '+labelOf(iso)+' — click 💾 Save to send it to the cloud',6000);
+      if(window.YRC&&YRC.blocked(iso))return;
+      var oy=RS_YEAR;if(yrOf(iso)!==oy){toY(iso);if(boards()[iso]&&!confirm(labelOf(iso)+' already has a board in Reporting Year '+RS_YEAR+'. Replace it with this Excel?'))return;}
+      boards()[iso]=nb;CUR=iso;VM=null;changed();toast('Imported '+f.name+' into '+labelOf(iso)+(oy!==RS_YEAR?' — saved under Reporting Year '+RS_YEAR+', not '+oy:'')+' — click 💾 Save to send it to the cloud',oy!==RS_YEAR?9000:6000);
     }catch(e){toast('Import failed: '+e.message,7000)}};rd.readAsArrayBuffer(f);},
   open:function(){
     ['tabOverview','tabData','tabIncidents','tabDaily','tabReport','tabProj'].forEach(function(id){var el=document.getElementById(id);if(el)el.classList.remove('on')});
@@ -4417,7 +4482,7 @@ function rptSnap(St,key,m0,m1){
   const sum=P?St.pgcSummary:St.coachSummary, fm=P?St.pgc4m:St.coach4m, avail=P?St.pgcAvail:St.coachAvail,
         pmT=P?St.pm.pgcTarget:St.pm.coachTarget, pmA=P?St.pm.pgcActual:St.pm.coachActual,
         classes=P?['UMW','INKA']:['ASC','ADNS','ABC','AFC'],
-        incAll=(P?St.pgcIncidents:St.coachIncidents).filter(i=>String(i.failure||'').trim()||String(i.unit||'').trim());
+        incAll=yrInc(P?St.pgcIncidents:St.coachIncidents,YEAR).filter(i=>String(i.failure||'').trim()||String(i.unit||'').trim());
   const M=[];for(let m=m0;m<=m1;m++)M.push(m);
   const o={key,name:P?'PGC':'COACH',long:P?'Power Generator Cars (PGC)':'Passenger Coaches',classes,M,m0,m1};
   o.monthTotals=Array.from({length:12},(_,m)=>sum.reduce((t,s)=>t+classes.reduce((u,c)=>u+nzp(s.classes[c]&&s.classes[c][m]),0),0));
@@ -5135,9 +5200,10 @@ var D=loadEntry()||template();
 window.addEventListener('rsd-backup-applied',function(){
   try{
     EMEM=null;RMEM={};
-    var nxt=loadEntry();
+    var nxt=loadEntry(),was=D.date;
     if(nxt)D=nxt;
     if(!D.ump)D.ump=[];
+    dlyYear(RS_YEAR!==yrOf(sysDate())&&was);
     if(typeof render==='function')render(1);
   }catch(e){console.warn('daily reload',e)}
 });
@@ -5238,21 +5304,41 @@ function metrics(d){
     dutyCover: num(d.duty)? po/num(d.duty) : null    // serviceable units per duty train
   };
 }
+/* the Reporting Year at the top decides which records are shown. Today's entry belongs to the current year;
+   for another year the latest saved record of that year is shown (today's entry waits, untouched). */
+function inYr(d){return yrOf(d)===RS_YEAR}
+var NOREC=false;
+function dlyYear(was){
+  var cy=yrOf(sysDate()),r,k;NOREC=false;
+  if(!inYr(D.date)||(was&&was!==D.date)){
+    if(yrOf(D.date)===cy&&RS_YEAR!==cy)storeEntry(D);
+    if(RS_YEAR===cy){if(!inYr(D.date)){D=loadEntry()||template();fixD();D.date=sysDate();D.time=sysTime();setClock(true);pushDateTime();}}
+    else{r=loadRecs();k=Object.keys(r).filter(function(d){return inYr(d)&&r[d]&&r[d].data}).sort();
+      if(!k.length)NOREC=true;
+      else{D=clone(r[was&&inYr(was)&&r[was]?was:k[k.length-1]].data);fixD();D.time=parseTime(D.time)||sysTime();setClock(false);pushDateTime();}}
+  }
+  var p=document.getElementById('dlyDaily');if(!p)return;
+  var n=document.getElementById('dlyYrNote');if(!n){n=document.createElement('div');n.id='dlyYrNote';n.className='yr-note';p.insertBefore(n,p.firstChild)}
+  p.classList.toggle('dly-norec',NOREC);n.style.display=RS_YEAR===cy?'none':'';
+  n.innerHTML=(NOREC?'No Daily Status records in <b>'+RS_YEAR+'</b>.':'Reporting Year <b>'+RS_YEAR+'</b> — showing a saved record. Press <b>Save Record</b> to keep a change to it.')+' Today’s entry is in <b>'+cy+'</b>. <button type="button" class="xbtn" onclick="setYear('+cy+')">Go to '+cy+'</button>';
+}
+function fixD(){if(!D.ump)D.ump=[];if(!D.spareDepots)D.spareDepots=template().spareDepots}
+window.addEventListener('rsd-year',function(){dlyYear();LASTDATE=null;if(document.getElementById('dlyDaily'))render()});
 /* ordered history: every saved record + the live entry (live wins on same date) */
-function history(){
+function history(all){
   var r=loadRecs(), out=[];
   Object.keys(r).forEach(function(k){ if(r[k]&&r[k].data) out.push(r[k].data); });
   if(!out.some(function(x){return x.date===D.date})) out.push(D);
   else out=out.map(function(x){return x.date===D.date?D:x});
-  return out.filter(function(x){return x&&x.date}).sort(function(a,b){return String(a.date).localeCompare(String(b.date))});
+  return out.filter(function(x){return x&&x.date&&(all||inYr(x.date))}).sort(function(a,b){return String(a.date).localeCompare(String(b.date))});
 }
 function prevSnapshot(){
-  var h=history(), i=h.map(function(x){return x.date}).indexOf(D.date);
+  var h=history(1), i=h.map(function(x){return x.date}).indexOf(D.date);
   return i>0?h[i-1]:null;
 }
 /* unscheduled-maintenance backlog ageing across the record history */
 function backlog(){
-  var h=history(), cur={}, out=[];
+  var h=history(1), cur={}, out=[];   /* days waiting are counted across the new year */
   var live=[].concat(D.um||[],D.ump||[]);
   live.forEach(function(u){var k=umKey(u);if(k)cur[k]={key:k,rem:u.r||'',fleet:(D.ump||[]).indexOf(u)>=0?'PGC':'COACH'}});
   Object.keys(cur).forEach(function(k){
@@ -5786,8 +5872,8 @@ function sheetHtml(){
    ===================================================================== */
 function renderRecs(){
   var box=$('#dlyRecList'); if(!box)return;
-  var r=loadRecs(), keys=Object.keys(r).sort().reverse();
-  if(!keys.length){box.innerHTML='<div class="dly-empty">No saved records yet — press <b>💾 Save Record</b> to store today\'s status.</div>';return;}
+  var r=loadRecs(), keys=Object.keys(r).filter(inYr).sort().reverse();
+  if(!keys.length){box.innerHTML='<div class="dly-empty">No saved records in '+RS_YEAR+' yet — press <b>💾 Save Record</b> to store today\'s status.</div>';return;}
   box.innerHTML=keys.map(function(d){
     var x=r[d], v=x.data||{}, mm=metrics(v);
     return '<div class="dly-rec'+(d===D.date?' cur':'')+'">'
@@ -5836,12 +5922,12 @@ function render(keepFocus){
   renderMiniK();
   $('#dlyStatusNote').innerHTML='Daily operational status for <b>'+longD(D.date)+'</b> at <b>'+esc(fmtTime(D.time))+'</b> · '
     +'fleet readiness <b>'+pct(m.readiness,1)+'</b> · PGC <b>'+m.pgcOk+'/'+m.pgcTot+'</b> serviceable · '
-    +'<b>'+(m.um+m.ump)+'</b> unit(s) in unscheduled maintenance · <b>'+Object.keys(loadRecs()).length+'</b> record(s) stored. '
+    +'<b>'+(m.um+m.ump)+'</b> unit(s) in unscheduled maintenance · <b>'+Object.keys(loadRecs()).filter(inYr).length+'</b> record(s) stored in '+RS_YEAR+'. '
     +'Entries auto-save locally; press <b>Save Record</b> to lock the day into the history that drives the analytics.';
   if(SUB==='ana'){renderKpis();renderCharts();renderAgeing();renderInsights();}
   if(LASTDATE!==D.date){LASTDATE=D.date;renderRecs();}
-  storeEntry(D);
-  var a=$('#dlyAuto'); if(a)a.textContent='Auto-saved '+new Date().toLocaleTimeString();
+  if(yrOf(D.date)===yrOf(sysDate()))storeEntry(D);     /* a record of another year never replaces today's entry */
+  var a=$('#dlyAuto'); if(a)a.textContent=yrOf(D.date)!==yrOf(sysDate())?'Press Save Record to keep changes':'Auto-saved '+new Date().toLocaleTimeString();
 }
 
 /* =====================================================================
@@ -5849,12 +5935,13 @@ function render(keepFocus){
    ===================================================================== */
 window.dlyRender=function(k){render(k)};
 /* clock */
-window.dlySyncNow=function(){D.date=sysDate();D.time=sysTime();setClock(true);pushDateTime();render();
+window.dlySyncNow=function(){if(yrOf(sysDate())!==RS_YEAR){setYear(yrOf(sysDate()));return}
+  D.date=sysDate();D.time=sysTime();setClock(true);pushDateTime();render();
   say('Date & time synced to this computer')};
 window.dlyManualClock=function(){
   var d=$('#dlyDate').value, t=parseTime($('#dlyTime').value);
   setClock(d===sysDate()&&t===sysTime());
-  render()};
+  render();if(yrOf(d)!==null&&!inYr(d))say('📅 '+longD(d)+' will be saved under Reporting Year '+yrOf(d)+', not '+RS_YEAR+' — press Save Record')};
 /* availability auto / manual */
 window.dlyToggleAvail=function(){
   D.autoAvail=(D.autoAvail===false);
@@ -5904,7 +5991,7 @@ window.dlySaveRecord=function(){
   if(had&&!confirm('A record already exists for '+longD(D.date)+'.\nOverwrite it?'))return;
   r[D.date]={data:clone(D),ts:Date.now()};
   storeRecs(r); renderRecs(); if(SUB==='ana')render();
-  say(had?'Record for '+longD(D.date)+' updated':'Record for '+longD(D.date)+' saved');
+  say((had?'Record for '+longD(D.date)+' updated':'Record for '+longD(D.date)+' saved')+(inYr(D.date)?'':' under Reporting Year '+yrOf(D.date)+', not '+RS_YEAR));
 };
 window.dlyOpenRecord=function(d){var r=loadRecs();if(!r[d])return;
   if(!confirm('Load the record for '+longD(d)+'?\nUnsaved changes to the current entry will be replaced.'))return;
@@ -5922,8 +6009,8 @@ window.dlyExportEntry=function(){render(1);
 window.dlyExportAll=function(){var r=loadRecs();if(!Object.keys(r).length){say('No saved records to export');return}
   dlFile('KTMB_Daily_Records_'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'.json',
     JSON.stringify({type:'ktmb_records',saved:Date.now(),records:r},null,2));say('All records exported')};
-window.dlyClearRecs=function(){if(!confirm('Delete ALL saved daily records? This cannot be undone.'))return;
-  storeRecs({});renderRecs();if(SUB==='ana')render();say('All daily records cleared')};
+window.dlyClearRecs=function(){if(!confirm('Delete ALL saved daily records of '+RS_YEAR+'? This cannot be undone. Other years are kept.'))return;
+  var r=loadRecs();Object.keys(r).forEach(function(d){if(inYr(d))delete r[d]});storeRecs(r);renderRecs();if(SUB==='ana')render();say('All daily records cleared')};
 window.dlyImport=function(inp){
   var f=inp.files&&inp.files[0]; if(!f)return;
   var rd=new FileReader();
@@ -9080,7 +9167,8 @@ function todayRender(){var el=$('pToday');if(!el||el.style.display==='none')retu
   var now=new Date(),h=now.getHours(),hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening',who=(typeof authId==='function'&&authId())||'';
   var F=fleetToday(),n=F.snap&&F.snap.n,D=dailyToday(),dirtyNow=isDirty();
   var pe={},wi={};try{pe=PE.stats()}catch(e){}try{wi=PE.weekInfo()}catch(e){}
-  var inc=[];try{['coachIncidents','pgcIncidents'].forEach(function(k){(S[k]||[]).forEach(function(i){if(String(i.failure||'').trim()||String(i.unit||'').trim())inc.push(Object.assign({_k:k},i))})})}catch(e){}
+  var cy=yrOf(isoToday()),past=RS_YEAR!==cy;
+  var inc=[];try{['coachIncidents','pgcIncidents'].forEach(function(k){yrInc(S[k]).forEach(function(i){if(String(i.failure||'').trim()||String(i.unit||'').trim())inc.push(Object.assign({_k:k},i))})})}catch(e){}
   var open=inc.filter(function(i){return !/^y/i.test(i.rectifiable||'')}),late=inc.slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))}).slice(0,4);
   var c=pe.coach||{},g=pe.pgc||{};
   var lastBk=lsGet('rsd_last_backup',null),bkDays=lastBk?Math.floor((Date.now()-lastBk)/864e5):null;
@@ -9092,12 +9180,13 @@ function todayRender(){var el=$('pToday');if(!el||el.style.display==='none')retu
   h1+='<div class="td-card"><h3>💾 Save status</h3>'+(dirtyNow?'<div class="td-row"><span class="warn">⚠ Changes not saved yet</span></div><button class="td-btn p" onclick="saveDashboard()">💾 Save now</button>'
      :'<div class="td-row"><span class="ok">✓ Everything is saved</span></div>')+'<button class="td-btn" onclick="rsdX.history()">🕘 Version history</button></div>';
   /* checklist */
-  h1+='<div class="td-card" style="grid-row:span 2"><h3>✅ Daily checklist <span>'+done+' / '+CHK.length+'</span></h3>'+chk+'</div>';
+  if(past)h1+='<div class="td-card"><h3>📅 Reporting Year '+RS_YEAR+'</h3><div class="td-row"><span>You are looking at '+RS_YEAR+'. Today’s checklist, board and Daily Status are in '+cy+'.</span></div><button class="td-btn p" onclick="setYear('+cy+')">Go to '+cy+'</button></div>';
+  else h1+='<div class="td-card" style="grid-row:span 2"><h3>✅ Daily checklist <span>'+done+' / '+CHK.length+'</span></h3>'+chk+'</div>';
   /* fleet */
   h1+='<div class="td-card"><h3>🚆 Fleet Deployment <span>'+(F.snap?esc(F.snap.label):'')+'</span></h3>'
-     +(F.today?'':'<div class="td-row"><span class="warn">Today’s board is not recorded yet</span></div>')
+     +(F.today||past?'':'<div class="td-row"><span class="warn">Today’s board is not recorded yet</span></div>')
      +(n?'<div class="td-row"><span>Coach — operation / spare</span><b>'+n.opC+' / '+n.spC+'</b></div><div class="td-row"><span>Coach — total available</span><b>'+(n.opC+n.spC)+'</b></div><div class="td-row"><span>Coach — detained</span><b>'+n.detC+'</b></div><div class="td-row"><span>PGC — operation / spare</span><b>'+n.opP+' / '+n.spP+'</b></div>':'<div class="td-row"><span>No board yet</span></div>')
-     +'<button class="td-btn p" onclick="rsdX.chkGo(1)">Open Fleet Deployment</button></div>';
+     +'<button class="td-btn p" onclick="'+(past?"tabClick_(\'tabFleet\')":'rsdX.chkGo(1)')+'">Open Fleet Deployment</button></div>';
   /* PE */
   h1+='<div class="td-card"><h3>🛠 PE Schedule <span>week '+(wi.thisWk||'')+'</span></h3>'
      +'<div class="td-row"><span>Coach overdue</span><b class="'+(c.OVERDUE?'bad':'ok')+'">'+(c.OVERDUE||0)+'</b></div>'
@@ -9106,12 +9195,12 @@ function todayRender(){var el=$('pToday');if(!el||el.style.display==='none')retu
      +'<div class="td-row"><span>Planned this week / next (coach)</span><b>'+(wi.coachThis||0)+' / '+(wi.coachNext||0)+'</b></div>'
      +'<button class="td-btn p" onclick="rsdX.chkGo(5)">Open PE Schedule</button></div>';
   /* daily */
-  h1+='<div class="td-card"><h3>📋 Daily Status</h3>'
+  if(!past)h1+='<div class="td-card"><h3>📋 Daily Status</h3>'
      +'<div class="td-row"><span>Today’s entry</span><b class="'+(D.has?'ok':'warn')+'">'+(D.has?'Started':'Not yet')+'</b></div>'
      +'<div class="td-row"><span>Synced from Fleet today</span><b class="'+(D.synced?'ok':'warn')+'">'+(D.synced?'Yes':'No')+'</b></div>'
      +'<button class="td-btn p" onclick="tabClick_(\'tabDaily\')">Open Daily Status</button><button class="td-btn" onclick="rsdX.chkGo(4)">📤 WhatsApp</button></div>';
   /* incidents */
-  h1+='<div class="td-card"><h3>🚨 Incident reports <span>'+inc.length+' this year</span></h3>'
+  h1+='<div class="td-card"><h3>🚨 Incident reports <span>'+inc.length+' in '+RS_YEAR+'</span></h3>'
      +'<div class="td-row"><span>Open (not rectified)</span><b class="'+(open.length?'bad':'ok')+'">'+open.length+'</b></div>'
      +'<ul class="td-list">'+late.map(function(i){return '<li><b>'+esc(i.date||'—')+'</b> · '+esc(i.unit||'—')+' · '+esc(String(i.failure||'').slice(0,70))+'</li>'}).join('')+'</ul>'
      +'<button class="td-btn p" onclick="tabClick_(\'tabIncidents\')">Open Incident Reports</button></div>';
@@ -9139,7 +9228,7 @@ function searchRun(q){var box=$('xRes');q=String(q||'').trim().toUpperCase().rep
 function profile(id){var b=$('xRes');if(b)b.classList.remove('on');var k=key(/^\d{2,3}$/.test(String(id).trim())?'PGC'+id:id);
   var fi=null,pe=null;try{fi=FLEET.unitInfo(/^\d{2,3}$/.test(k)?k:String(id).toUpperCase().replace(/\s+/g,'').replace(/^[A-Z]+(?=\d{4}$)/,''))}catch(e){}
   try{pe=PE.info(id)}catch(e){}
-  var inc=[];try{['coachIncidents','pgcIncidents'].forEach(function(kk){(S[kk]||[]).forEach(function(i){if(key(i.unit)===k||String(i.unit||'').replace(/\D/g,'')===k)inc.push(i)})})}catch(e){}
+  var inc=[];try{['coachIncidents','pgcIncidents'].forEach(function(kk){yrInc(S[kk]).forEach(function(i){if(key(i.unit)===k||String(i.unit||'').replace(/\D/g,'')===k)inc.push(i)})})}catch(e){}
   inc.sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))});
   var h='<h4>🚆 Fleet Deployment'+(fi?' — '+esc(fi.label):'')+'</h4><div class="kv">'
     +'<div>Where now</div><div>'+esc(fi&&fi.where||'Not on the latest board')+'</div>'
@@ -9153,16 +9242,16 @@ function profile(id){var b=$('xRes');if(b)b.classList.remove('on');var k=key(/^\
   else if(pe&&pe.kind==='pgc')h+='<h4>🛠 PE Schedule (PGC)</h4><div class="kv"><div>PE 30</div><div>'+esc(pe.pe30.next)+' · '+esc(pe.pe30.ps)+(pe.pe30.e1!=null?' · E1 '+pe.pe30.e1+' h left':'')+(pe.pe30.e2!=null?' · E2 '+pe.pe30.e2+' h left':'')+'</div>'
      +'<div>PE 90</div><div>'+esc(pe.pe90.next)+' · '+esc(pe.pe90.ps)+'</div>'+(pe.planned?'<div>Planned</div><div>'+esc(pe.planned.day)+' (week '+pe.planned.wk+') '+esc(pe.planned.lvl||'')+'</div>':'')+'</div>';
   else h+='<h4>🛠 PE Schedule</h4><div class="kv"><div>PE</div><div>Not in the PE Schedule list</div></div>';
-  h+='<h4>🚨 Incident reports ('+inc.length+')</h4>'+(inc.length?'<ul>'+inc.slice(0,8).map(function(i){return '<li><b>'+esc(i.date||'—')+'</b> · '+esc(i.system||'—')+' — '+esc(String(i.failure||'').slice(0,110))+(/^y/i.test(i.rectifiable||'')?'':' <b style="color:var(--xc-bad)">(open)</b>')+'</li>'}).join('')+'</ul>':'<div style="color:var(--xc-mut);font-weight:600">No incident reports.</div>');
+  h+='<h4>🚨 Incident reports in '+RS_YEAR+' ('+inc.length+')</h4>'+(inc.length?'<ul>'+inc.slice(0,8).map(function(i){return '<li><b>'+esc(i.date||'—')+'</b> · '+esc(i.system||'—')+' — '+esc(String(i.failure||'').slice(0,110))+(/^y/i.test(i.rectifiable||'')?'':' <b style="color:var(--xc-bad)">(open)</b>')+'</li>'}).join('')+'</ul>':'<div style="color:var(--xc-mut);font-weight:600">No incident reports.</div>');
   modal(esc(id),h,'<button class="xbtn" onclick="rsdX.close();PE.goFleet(\''+esc(id)+'\')">🚆 Show on Fleet board</button><button class="xbtn" onclick="rsdX.close();tabClick_(\'tabPE\')">🛠 Open PE Schedule</button><button class="xbtn p" onclick="rsdX.close()">Close</button>');}
 
 /* =================== 5. review before saving =================== */
 var NAMES={fleetBoards:'Fleet Deployment',peWeekly:'PE weekly plan (coach)',pePgcWeekly:'PE weekly plan (PGC)',peSchedule:'PE schedule (coach)',pePgc:'PE schedule (PGC)',
   coachIncidents:'Incident reports (coach)',pgcIncidents:'Incident reports (PGC)',coachSummary:'System failures (coach)',pgcSummary:'System failures (PGC)',
   coachAvail:'Availability (coach)',pgcAvail:'Availability (PGC)',pm:'Preventive maintenance',coach4m:'4M analysis (coach)',pgc4m:'4M analysis (PGC)',
-  projects:'Project Status',deckNotes:'Presentation notes'};
+  projects:'Project Status',masterplan:'Masterplan',deckNotes:'Presentation notes'};
 var BASE=null;
-function snap(){var o={};try{Object.keys(S||{}).forEach(function(k){try{o[k]=JSON.stringify(S[k])}catch(e){}})}catch(e){}
+function snap(){var o={};try{var all=yrLoadAll();all[String(RS_YEAR)]={data:yrShareOut(all)};Object.keys(all).forEach(function(y){var d=all[y]&&all[y].data;if(d)Object.keys(d).forEach(function(k){try{o[y+'|'+k]=JSON.stringify(d[k])}catch(e){}})})}catch(e){}
   try{o.__daily=(localStorage.getItem('ktmb_report_sharing_v3')||'')+'|'+(localStorage.getItem('ktmb_report_records_v1')||'')}catch(e){}return o;}
 function takeBase(){BASE=snap();}
 function subKeys(k,a,b){try{var A=JSON.parse(a||'{}'),B=JSON.parse(b||'{}'),out=[];
@@ -9171,17 +9260,22 @@ function subKeys(k,a,b){try{var A=JSON.parse(a||'{}'),B=JSON.parse(b||'{}'),out=
   Object.keys(ks).forEach(function(x){if(JSON.stringify(src[0][x])!==JSON.stringify(src[1][x]))out.push(x)});return out.sort();}catch(e){return []}}
 function lbl(k,x){if(k==='fleetBoards'){var d=new Date(x+'T00:00:00');return isNaN(d)?x:d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
   if(k==='peWeekly'||k==='pePgcWeekly'){var d2=new Date(x+'T00:00:00');return isNaN(d2)?x:'week of '+d2.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}return x;}
+/* changed items as "year|name"; a year opened for the first time is compared with an empty year */
+function diff(now){var yrs={},bl={};Object.keys(BASE).forEach(function(x){yrs[x.split('|')[0]]=1});
+  var nil=function(k,j){if(!j||j==='{}'||j==='[]'||j==='null')return true;try{return !!YR_FULL[k]&&!YR_FULL[k](JSON.parse(j))}catch(e){return false}},
+    was=function(x){var p=x.split('|');if(p.length<2||yrs[p[0]])return BASE[x];if(!bl[p[0]])bl[p[0]]=+p[0]===BASE_YEAR?onlySystemFailures(deep(DATA)):blankYear();return JSON.stringify(bl[p[0]][p[1]])};
+  return Object.keys(Object.assign({},BASE,now)).filter(function(x){var a=was(x),b=now[x],k=x.split('|')[1];return a!==b&&!(k&&nil(k,a)&&nil(k,b))})}
 function changes(){if(!BASE)return null;var now=snap(),list=[];
-  Object.keys(Object.assign({},BASE,now)).forEach(function(k){if(BASE[k]===now[k])return;
-    if(k==='__daily'){list.push('Daily Status');return;}
-    var nm=NAMES[k]||k,sub=(k==='fleetBoards'||k==='peWeekly'||k==='pePgcWeekly')?subKeys(k,BASE[k],now[k]):[];
+  diff(now).forEach(function(x){
+    if(x==='__daily'){list.push('Daily Status');return;}
+    var y=x.split('|')[0],k=x.split('|')[1],nm=(NAMES[k]||k)+(YR_FULL[k]?'':' '+y),sub=(k==='fleetBoards'||k==='peWeekly'||k==='pePgcWeekly')?subKeys(k,BASE[x],now[x]):[];
     list.push(nm+(sub.length?' — '+sub.slice(0,6).map(function(x){return lbl(k,x)}).join(', ')+(sub.length>6?' +'+(sub.length-6)+' more':''):''));});
   return list;}
 /* automatic save from the Fleet board: true when nothing else is waiting to be saved — only that day's board and what follows from it (Daily Status sync, PE Schedule status) */
 function fleetOnly(iso){if(!BASE)return true;var now=snap(),noSt=function(t){try{var d=JSON.parse(t);delete d.stLog;d.groups.forEach(function(g){g.rows.forEach(function(x){delete x.st})});return JSON.stringify(d)}catch(e){return t}};
-  return Object.keys(Object.assign({},BASE,now)).every(function(k){if(BASE[k]===now[k]||k==='__daily')return true;
-    if(k==='fleetBoards')return subKeys(k,BASE[k],now[k]).every(function(x){return x===iso});
-    return k==='peSchedule'&&noSt(BASE[k])===noSt(now[k])})}
+  return diff(now).every(function(x){if(x==='__daily')return true;var k=x.split('|')[1];
+    if(k==='fleetBoards')return subKeys(k,BASE[x],now[x]).every(function(z){return z===iso});
+    return k==='peSchedule'&&noSt(BASE[x])===noSt(now[x])})}
 function wrapSave(){var orig=window.saveDashboard;if(typeof orig!=='function'||orig._x)return;
   var w=function(){var self=this,args=arguments;
     if(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER)return orig.apply(self,args);
@@ -9226,6 +9320,8 @@ function header(){var hb=document.querySelector('.hdr .hbtns');if(!hb||$('xFiles
   if(imp)pop.appendChild(imp);if(dl)pop.appendChild(dl);
   var bk=document.createElement('button');bk.className='hbtn';bk.type='button';bk.innerHTML='<span class="emo">🗄</span><span>Download backup file</span>';bk.onclick=function(){rsdX.backup()};pop.appendChild(bk);
   var hs=document.createElement('button');hs.className='hbtn';hs.type='button';hs.innerHTML='<span class="emo">🕘</span><span>Version history</span>';hs.onclick=function(){historyOpen()};pop.appendChild(hs);
+  var rb=document.createElement('button');rb.className='hbtn';rb.type='button';rb.innerHTML='<span class="emo">♻️</span><span>Restore backup file</span>';rb.onclick=function(){if(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER){viewNote();return}var i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.style.display='none';i.onchange=function(){restoreDataBackupFile(i);i.remove()};document.body.appendChild(i);i.click()};pop.appendChild(rb);
+  var yc=document.createElement('button');yc.className='hbtn';yc.type='button';yc.innerHTML='<span class="emo">📅</span><span>Check record years</span>';yc.onclick=function(){if(window.YRC)YRC.open()};pop.appendChild(yc);
   pop.addEventListener('click',function(){m.classList.remove('on')});
   document.addEventListener('click',function(e){if(!m.contains(e.target))m.classList.remove('on')});
   /* search */
@@ -9261,6 +9357,7 @@ function mount(){var nav=document.querySelector('nav.tabs'),main=document.queryS
   setTimeout(function(){if(!isDirty())takeBase()},3500);
   /* open on Today the first time the page shows */
   setTimeout(function(){var ov=$('pOverview');if(!ov||ov.style.display!=='none')todayOpen();},400);
+  window.addEventListener('rsd-year',todayRender);
   setInterval(todayRender,60000);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
@@ -9476,7 +9573,7 @@ function mpHas(d){var m=d&&d.masterplan;return !!(m&&((m.plan&&(m.plan.coach||m.
 function mpYears(){var L={},add=function(y,d){var m=d&&d.masterplan,p,a;if(!m)return;p=m.plan;a=m.actual;if(p&&p.year&&(p.coach||p.pgc)&&(!L[p.year]||L[p.year].s!=='p'))L[p.year]={y:+p.year,d:d,dy:y,s:'p'};
     a=a&&(a.coach||a.pgc);if(a){var ay=+a.year||(p&&p.year?p.year-1:y);if(!L[ay])L[ay]={y:ay,d:d,dy:y,s:'a'}}};
   add(rsYear(),S);OT.forEach(function(o){add(o.y,o.d)});return Object.keys(L).map(Number).sort(function(a,b){return a-b}).map(function(y){return L[y]})}
-function mpSync(){if(MS===S&&MD)return;MS=S;OT=[];V.pv=null;try{var all=yrLoadAll();Object.keys(all).sort().forEach(function(y){if(+y!==rsYear()&&all[y]&&mpHas(all[y].data))OT.push({y:+y,d:all[y].data})})}catch(e){}
+function mpSync(){if(MS===S&&MD)return;MS=S;OT=[];V.pv=null;try{var all=yrLoadAll();Object.keys(all).sort().forEach(function(y){if(+y!==rsYear()&&all[y]&&mpHas(all[y].data)){if(+y===YR_HOME.peSchedule)['peSchedule','peWeekly','pePgc','pePgcWeekly'].forEach(function(k){if(S[k]!==undefined)all[y].data[k]=S[k]});OT.push({y:+y,d:all[y].data})}})}catch(e){}
   var L=mpYears(),w=V.yr||+SV.yr,act=V.yr?V.act:!!SV.act;MD=S;MY=rsYear();if(!L.length){V.tab=act&&V.yr?'y1a':'plan';return}
   mpGo(L.filter(function(x){return x.y===w})[0]||L[L.length-1],act)}
 function mpGo(e,act){MD=e.d;MY=e.dy;V.yr=e.y;V.act=!!act;V.tab=e.s==='p'?(act?'y1a':'plan'):(act?'y0a':'y0')}
@@ -9796,11 +9893,11 @@ function stNow(kd){var t=T(),o={label:'',m:{}},by={};if(!t.mst||!t.mst[kd])retur
   var M=t.mst[kd]||{};Object.keys(M).forEach(function(k){var x=by[k]&&by[k].out;o.m[k]={c:M[k],w:x&&M[k]!=='AV'?[x.since?'out since '+fmt(x.since):'',x.exp?'expected release '+fmt(x.exp):''].filter(Boolean).join(' · '):''}});return o}
 /* the statuses on the screen now, of every unit */
 function snapSt(kd){var o={},q=V.q,ty=V.ty;V.q='';V.ty='';try{liveUnits(kd).forEach(function(u){o[u.k]=u.now});var A=a27(kd).units;(kd==='pgc'?likeY0(A):A).forEach(function(u){o[u.k]=u.st?stCode(u.st):'OFF'})}finally{V.q=q;V.ty=ty}return o}
-function freezeSt(){var t=T(),on=false,was=false,todo;if(!t||MD!==S||ro()||V.pv||!t.plan)return;todo=['coach','pgc'].filter(function(kd){return t.plan[kd]&&!(t.mst&&t.mst[kd])});if(!todo.length)return;
+function freezeSt(){var t=T(),on=false,was=false,todo;if(!t||(MD!==S&&MY!==YR_HOME.peSchedule)||ro()||V.pv||!t.plan)return;todo=['coach','pgc'].filter(function(kd){return t.plan[kd]&&!(t.mst&&t.mst[kd])});if(!todo.length)return;
   try{on=sbEnabled();if(on&&(!_auth||!window._cloudReady||_cloudBusy))return;was=!!dirty}catch(e){}   /* only on the data that came from the cloud */
   var m={};todo.forEach(function(kd){m[kd]=snapSt(kd)});t.mst=Object.assign({},t.mst,m);mpTouch();if(on&&!was)setTimeout(function(){saveDashboard({mp:1})},0)}
 /* only for the starting values */
-function stLive(kd){if(MD&&MD!==S)return {label:'',m:{}};var F=null,o={label:'',m:{}},code=function(det,g){return !det?'AV':/MINOR/i.test(g)?'MNS':/MAJOR/i.test(g)?'MJS':'RB'};
+function stLive(kd){if(MD&&MD!==S&&MY!==YR_HOME.peSchedule)return {label:'',m:{}};var F=null,o={label:'',m:{}},code=function(det,g){return !det?'AV':/MINOR/i.test(g)?'MNS':/MAJOR/i.test(g)?'MJS':'RB'};
   try{F=window.FLEET&&FLEET.coachMap?FLEET.coachMap():null}catch(e){}
   if(kd==='coach')coachRows().forEach(function(x){var c=/^IN OPERATION/i.test(x.st||'')?'AV':stCode(x.st);if(/^(AV|RB|STP|US|MNS|MJS)$/.test(c))o.m[ukey(x.id)]={c:c,w:'PE Schedule',ps:1}});
   if(!F)return o;o.label=F.label;
@@ -10478,6 +10575,196 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   setTimeout(function(){fixTree(document.body);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)queue(n);else if(n.parentElement)queue(n.parentElement)})})})
     .observe(document.body,{childList:true,subtree:true});},2700);
   document.addEventListener('click',function(){setTimeout(function(){fixTree(document.body)},400)},true);
+})();
+</script>
+<style id="yrcCss" data-keep>
+.yr-note{background:#FFF3D6;color:#5a3a00;border:1px solid #e3b95b;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-weight:600;font-size:.86rem}.yr-note .xbtn{margin:4px 0 0 8px}
+#dlyDaily.dly-norec>*:not(#dlyYrNote){display:none!important}
+#yrBar{margin:10px 22px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#yrBar .sp{flex:1}#yrBar .xbtn{margin:0}
+#yrcOv .xmodal{max-width:980px}#yrcOv h4{margin:18px 0 6px;font-size:.95rem}#yrcOv p{margin:6px 0;font-weight:600;font-size:.86rem;line-height:1.5}
+#yrcOv table{border-collapse:collapse;width:100%;font-size:.8rem}#yrcOv th,#yrcOv td{border:1px solid var(--xc-line);padding:5px 8px;text-align:left;vertical-align:top}#yrcOv th{background:var(--xc-soft);color:var(--xc-ink);position:static}#yrcOv td.n,#yrcOv th.n{text-align:right}
+#yrcOv details{border:1px solid var(--xc-line);border-radius:10px;margin:6px 0}#yrcOv summary{cursor:pointer;padding:8px 12px;font-weight:700;font-size:.86rem}#yrcOv .w{max-height:340px;overflow:auto}
+#yrcOv .bx{border:2px solid #e3b95b;border-radius:12px;padding:10px 12px;margin:8px 0}#yrcOv .ok{color:var(--xc-ok,#2e9e5b);font-weight:800}#yrcOv .bad{color:var(--xc-bad,#d33);font-weight:800}#yrcOv label{display:inline-flex;gap:6px;align-items:center;font-weight:600;font-size:.84rem;margin:3px 12px 3px 0}#yrcOv .xbtn[disabled]{opacity:.45;cursor:not-allowed}
+@media(max-width:600px){#yrcOv th,#yrcOv td{padding:4px;font-size:.68rem;letter-spacing:0}#yrcOv .xb{overflow-x:auto;padding:12px}#yrBar{margin:10px 10px 0}}
+@media print{#yrBar,.yr-note{display:none!important}}
+</style>
+<script id="yrcJs" data-keep>
+/* ================= CHECK RECORD YEARS =================
+   Finds records saved under another Reporting Year than their own date, shows them first, and moves them only after the user's OK:
+   copy to the right year → save → read back from the cloud and compare → only then remove the old copy → save → compare again. */
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},ST=null,OPEN={};
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function cp(o){return JSON.parse(JSON.stringify(o))}
+/* same content, whatever the order of the field names (the cloud may reorder them); list order does count */
+function can(o){if(Array.isArray(o))return '['+o.map(can).join(',')+']';if(o&&typeof o==='object')return '{'+Object.keys(o).filter(function(k){return o[k]!==undefined}).sort().map(function(k){return JSON.stringify(k)+':'+can(o[k])}).join(',')+'}';return JSON.stringify(o===undefined?null:o)}
+function dm(iso){var d=new Date(iso+'T00:00:00');return isNaN(d)?String(iso):d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
+function isP(u){return FLEET.classOf(u.id)==='PGC'}
+function uk(id){return String(id||'').toUpperCase().replace(/\s+/g,'')}
+/* every unit on a board with its place, in board order */
+function flat(b){var o=[],seen={},add=function(u,p){var k=uk(u.id);seen[k]=(seen[k]||0)+1;o.push(Object.assign({u:u,k:k+'#'+seen[k]},p))};
+  ['service','spare'].forEach(function(s){(b[s]||[]).forEach(function(c){['units','pgc'].forEach(function(l){(c[l]||[]).forEach(function(u,i){add(u,{s:s,g:'',c:c.name||'',n:c.note||'',l:l,i:i})})})})});
+  (b.detained||[]).forEach(function(g){(g.cols||[]).forEach(function(c){['units','pgc'].forEach(function(l){(c[l]||[]).forEach(function(u,i){add(u,{s:'detained',g:g.name||'',c:c.name||'',n:c.note||'',l:l,i:i})})})})});return o}
+function plc(x){return (x.s==='service'?'Operation · ':x.s==='spare'?'Spare · ':'Detained · '+x.g+' · ')+x.c+(x.n?' ('+x.n+')':'')}
+function put(b,x){var A,c;if(x.s==='detained'){var g=(b.detained=b.detained||[]).filter(function(z){return z.name===x.g})[0];if(!g){g={name:x.g,cols:[]};b.detained.push(g)}A=g.cols}else A=b[x.s]=b[x.s]||[];
+  c=A.filter(function(z){return (z.name||'')===x.c&&(z.note||'')===x.n})[0];if(!c){c={name:x.c,note:x.n,units:[]};if(x.s!=='detained')c.pgc=[];A.push(c)}
+  var l=c[x.l]=c[x.l]||[];l.splice(Math.min(x.i,l.length),0,cp(x.u))}
+function drop(b,k){flat(b).forEach(function(x){if(x.k===k)[].concat(b.service||[],b.spare||[],[].concat.apply([],(b.detained||[]).map(function(g){return g.cols||[]}))).forEach(function(c){['units','pgc'].forEach(function(l){var i=(c[l]||[]).indexOf(x.u);if(i>=0)c[l].splice(i,1)})})})}
+function shell(b){b=cp(b);flat(b).forEach(function(x){drop(b,x.k)});[].concat(b.service||[],b.spare||[],[].concat.apply([],(b.detained||[]).map(function(g){return g.cols||[]}))).forEach(function(c){c.units=[];if(c.pgc)c.pgc=[]});return can(b)}
+function emptyInc(i){return !String(i&&i.failure||'').trim()&&!String(i&&i.unit||'').trim()}
+
+/* ---------- find ---------- */
+function scan(all){var o={fleet:[],ask:[],inc:[],undated:[]};
+  Object.keys(all).sort().forEach(function(y){var d=all[y]&&all[y].data;if(!d)return;y=+y;var B=d.fleetBoards||{};
+    Object.keys(B).sort().forEach(function(iso){var t=yrOf(iso),b=B[iso];if(!b||!(b.service||b.spare||b.detained))return;var yy=(String(b.asOf||'').match(/\b20\d\d\b/g)||[]).map(Number),x={id:'f'+y+'|'+iso,y:y,iso:iso,b:b,to:t};
+      if(t===null||(yy.length&&yy.indexOf(t)<0&&(t!==y||Math.max.apply(null,yy)>y))){x.sug=FLEET.asOfDate?FLEET.asOfDate(b.asOf):null;o.ask.push(x)}else if(t!==y)o.fleet.push(x)});
+    ['coachIncidents','pgcIncidents'].forEach(function(k){(d[k]||[]).forEach(function(i,n){if(emptyInc(i))return;var t=yrOf(i.date),x={id:'i'+y+'|'+k+'|'+n,y:y,k:k,r:i,to:t};if(t===null)o.undated.push(x);else if(t!==y)o.inc.push(x)})})});
+  return o}
+function cnt(all){var r={};Object.keys(all).sort().forEach(function(y){var d=all[y]&&all[y].data;if(!d)return;var c={days:0,co:0,pg:0,inc:0,late:0},B=d.fleetBoards||{};
+    Object.keys(B).forEach(function(iso){c.days++;if(yrOf(iso)!==+y)c.late++;flat(B[iso]).forEach(function(x){if(isP(x.u))c.pg++;else c.co++})});
+    ['coachIncidents','pgcIncidents'].forEach(function(k){(d[k]||[]).forEach(function(i){if(!emptyInc(i))c.inc++})});if(c.days||c.inc)r[y]=c});return r}
+function store(){try{yrStash()}catch(e){}return yrLoadAll()}
+function sig(o){return can([o.fleet.concat(o.ask,o.inc).map(function(x){return x.id})])}
+
+/* ---------- the user's choices → what will happen ---------- */
+function ops(){var A=ST.all,L=[],wait=[];
+  ST.s.fleet.forEach(function(x){if(x.to>x.y||ST.tick[x.id])L.push({x:x,to:x.to,iso:x.iso})});
+  ST.s.ask.forEach(function(x){var a=ST.date[x.id];if(a==null)wait.push('choose the date of the board saved on '+dm(x.iso));else if(a!=='leave'&&yrOf(a)!==null&&!(yrOf(a)===x.y&&a===x.iso))L.push({x:x,to:yrOf(a),iso:a})});
+  var seen={};
+  L.forEach(function(o){var t=A[o.to]&&A[o.to].data&&A[o.to].data.fleetBoards&&A[o.to].data.fleetBoards[o.iso];
+    if(seen[o.iso]){wait.push('two boards now have the date '+dm(o.iso)+' — change one');return}seen[o.iso]=1;
+    o.old=t||null;o.res=o.x.b;o.gone=0;if(!t)return;
+    if(can(t)===can(o.x.b)){o.same=1;o.gone=flat(t).length;return}
+    o.conf=conflict(o.x.b,t);var c=ST.pick[o.x.id]||{},miss=(o.conf.head&&!c.head?1:0)+o.conf.both.filter(function(z){return !c[z.k]}).length;
+    if(miss)wait.push(miss+' choice'+(miss>1?'s':'')+' left for '+dm(o.iso));else{o.res=merge(o.x.b,t,o.conf,c);o.gone=flat(o.x.b).length+flat(t).length-flat(o.res).length}});
+  var I=ST.s.inc.filter(function(x){return ST.tick[x.id]}).map(function(x){return {x:x,to:x.to,r:x.r}});
+  ST.s.undated.forEach(function(x){var a=ST.date[x.id];if(a&&yrOf(a)!==null)I.push({x:x,to:yrOf(a),r:Object.assign({},x.r,{date:a})})});
+  return {f:L,i:I,wait:wait}}
+/* A = the copy saved under the wrong year, B = the copy already in the right year */
+function conflict(a,b){var m={},r={head:shell(a)!==shell(b),both:[],onlyA:[],onlyB:[]};flat(b).forEach(function(x){m[x.k]=x});
+  flat(a).forEach(function(x){var z=m[x.k];if(!z)r.onlyA.push(x);else{delete m[x.k];if(plc(x)!==plc(z)||can(x.u)!==can(z.u))r.both.push({k:x.k,id:x.u.id,a:x,b:z})}});
+  r.onlyB=Object.keys(m).map(function(k){return m[k]});return r}
+function merge(a,b,cf,c){var bs=cf.head?c.head:'a',R=cp(bs==='a'?a:b);
+  cf.both.forEach(function(z){if(c[z.k]!==bs){drop(R,z.k);put(R,z[c[z.k]])}});
+  (bs==='a'?cf.onlyB:cf.onlyA).forEach(function(x){put(R,x)});return R}
+
+/* ---------- window ---------- */
+function win(body,foot){var ov=$('yrcOv');if(!ov){ov=document.createElement('div');ov.id='yrcOv';ov.className='xov';document.body.appendChild(ov)}
+  var sc=ov.querySelector('.xmodal'),y=sc?sc.scrollTop:0;
+  ov.innerHTML='<div class="xmodal" role="dialog" aria-modal="true"><div class="xh"><h3>📅 Check record years</h3><button aria-label="Close" onclick="YRC.close()">✕</button></div><div class="xb">'+body+'</div><div class="xf">'+foot+'</div></div>';ov.classList.add('on');ov.querySelector('.xmodal').scrollTop=y}
+function msg(t){win('<p>'+t+'</p>','<button class="xbtn p" onclick="YRC.close()">Close</button>')}
+function cTab(c,ttl){var ys=Object.keys(c),t={days:0,co:0,pg:0,inc:0};ys.forEach(function(y){for(var k in t)t[k]+=c[y][k]});
+  return '<table><thead><tr><th>'+ttl+'</th><th class="n">Fleet days</th><th class="n">Coach entries</th><th class="n">PGC entries</th><th class="n">Incidents</th></tr></thead><tbody>'
+    +ys.map(function(y){var x=c[y];return '<tr><td>Reporting Year <b>'+y+'</b>'+(x.late?' <span class="bad">('+x.late+' day'+(x.late>1?'s':'')+' of another year)</span>':'')+'</td><td class="n">'+x.days+'</td><td class="n">'+x.co+'</td><td class="n">'+x.pg+'</td><td class="n">'+x.inc+'</td></tr>'}).join('')
+    +'<tr><th>Total</th><th class="n">'+t.days+'</th><th class="n">'+t.co+'</th><th class="n">'+t.pg+'</th><th class="n">'+t.inc+'</th></tr></tbody></table>'}
+function uTab(b){return '<div class="w"><table><thead><tr><th>Unit</th><th>Type</th><th>Place</th><th>Note</th></tr></thead><tbody>'+flat(b).map(function(x){return '<tr><td><b>'+esc(x.u.id)+'</b></td><td>'+(isP(x.u)?'PGC':'Coach')+'</td><td>'+esc(plc(x))+'</td><td>'+esc(x.u.note||'')+'</td></tr>'}).join('')+'</tbody></table></div>'}
+function sum(b){var c=0,p=0;flat(b).forEach(function(x){isP(x.u)?p++:c++});return c+' coach · '+p+' PGC'}
+function det(id,t,b){return '<details '+(OPEN[id]?'open':'')+' ontoggle="YRC.tog(\''+esc(id)+'\',this.open)"><summary>'+t+'</summary>'+uTab(b)+'</details>'}
+function rad(id,k,v,t){return '<label><input type="radio" name="y'+esc(id+k)+'" '+((ST.pick[id]||{})[k]===v?'checked':'')+' onchange="YRC.pick(\''+esc(id)+'\',\''+esc(k)+'\',\''+v+'\')"> '+t+'</label>'}
+function draw(){var s=ST.s,O=ops(),h='',n=O.f.length,bad=s.fleet.length+s.ask.length+s.inc.length,early=s.fleet.filter(function(x){return x.to<x.y}),late=s.fleet.filter(function(x){return x.to>x.y});
+  h+='<p>Every record belongs to the year of its own date. Nothing moves until you press the Move button at the bottom.</p>'+cTab(ST.before,'Now');
+  if(!bad&&!s.undated.length){win(h+'<p class="ok">✔ Every dated record is already in its own year.</p>'+foot2(),'<button class="xbtn p" onclick="YRC.close()">Close</button>');return}
+  h+='<h4>1. Backup first</h4><p><button class="xbtn p" style="margin:0 8px 0 0" onclick="YRC.backup()">⬇ Download full backup</button>'+(ST.bk?'<span class="ok">✔ '+esc(ST.bk)+'</span>':'Needed before moving.')+'</p>'
+    +(ST.bk?'<p><label><input type="checkbox" '+(ST.seen?'checked':'')+' onchange="YRC.seen(this.checked)"> I can see this file in my Downloads folder</label></p>':'')
+    +'<p>To go back: <b>Files ▾ → Restore backup file</b> → choose this file. The dashboard returns to how it was at the time of the backup.</p>';
+  if(late.length){h+='<h4>2. Fleet Deployment to move ('+late.length+' day'+(late.length>1?'s':'')+')</h4><p>Click a day to see every unit. <button class="xbtn" style="margin:0 0 0 6px" onclick="YRC.list()">⬇ Download this list</button></p>'
+    +late.map(function(x){var o=O.f.filter(function(z){return z.x===x})[0];return det(x.id,dm(x.iso)+' — '+sum(x.b)+' — from '+x.y+' to <b>'+x.to+'</b>'+(o&&o.same?' — <span class="ok">same copy already in '+x.to+'</span>':o&&o.conf?' — <span class="bad">'+x.to+' already has this date</span>':''),x.b)}).join('')}
+  if(s.ask.length)h+='<h4>Date not clear — please choose</h4>'+s.ask.map(function(x){var a=ST.date[x.id],t=yrOf(x.iso),r=function(v,l){return '<label><input type="radio" name="d'+esc(x.id)+'" '+(a===v?'checked':'')+' onchange="YRC.date(\''+esc(x.id)+'\',\''+v+'\')"> '+l+'</label>'};
+      return '<div class="bx"><p>Saved under <b>'+x.y+'</b> on the day <b>'+esc(t===null?x.iso:dm(x.iso))+'</b>, but the board says “AS ON <b>'+esc(x.b.asOf||'—')+'</b>”. Which date is right?</p>'+(t!==null?r(x.iso,dm(x.iso)):'')+(x.sug&&yrOf(x.sug)!==null&&x.sug!==x.iso?r(x.sug,dm(x.sug)):'')
+        +'<label>Other date <input type="date" value="'+(a&&a!=='leave'&&a!==x.iso&&a!==x.sug?a:'')+'" onchange="if(this.value)YRC.date(\''+esc(x.id)+'\',this.value)"></label>'+r('leave','Leave it where it is')+'</div>'+det(x.id,'Units on this board — '+sum(x.b),x.b)}).join('');
+  O.f.forEach(function(o){if(!o.conf)return;var id=o.x.id,c=o.conf;h+='<div class="bx"><p><b>'+dm(o.iso)+' is in both '+o.x.y+' and '+o.to+'.</b> Choose which one to keep for each unit that is different. Units found in only one copy are kept.</p>'
+      +'<p><button class="xbtn" style="margin:0 8px 0 0" onclick="YRC.all(\''+esc(id)+'\',\'a\')">Keep all from '+o.x.y+'</button><button class="xbtn" style="margin:0" onclick="YRC.all(\''+esc(id)+'\',\'b\')">Keep all from '+o.to+'</button></p><div class="w"><table><thead><tr><th>Unit</th><th>Type</th><th>Copy in '+o.x.y+'</th><th>Copy in '+o.to+'</th></tr></thead><tbody>'
+      +(c.head?'<tr><td><b>Board title and columns</b></td><td></td><td>'+rad(id,'head','a','AS ON '+esc(o.x.b.asOf||'—'))+'</td><td>'+rad(id,'head','b','AS ON '+esc(o.old.asOf||'—'))+'</td></tr>':'')
+      +c.both.map(function(z){var f=function(x){return esc(plc(x))+(x.u.note?' — '+esc(x.u.note):'')};return '<tr><td><b>'+esc(z.id)+'</b></td><td>'+(isP(z.a.u)?'PGC':'Coach')+'</td><td>'+rad(id,z.k,'a',f(z.a))+'</td><td>'+rad(id,z.k,'b',f(z.b))+'</td></tr>'}).join('')
+      +c.onlyA.map(function(x){return '<tr><td><b>'+esc(x.u.id)+'</b></td><td>'+(isP(x.u)?'PGC':'Coach')+'</td><td>'+esc(plc(x))+'</td><td>not there — will be kept</td></tr>'}).join('')+c.onlyB.map(function(x){return '<tr><td><b>'+esc(x.u.id)+'</b></td><td>'+(isP(x.u)?'PGC':'Coach')+'</td><td>not there — will be kept</td><td>'+esc(plc(x))+'</td></tr>'}).join('')+'</tbody></table></div></div>'});
+  if(s.inc.length||early.length)h+='<h4>Other records in the wrong year</h4><p>Tick only what you want to move.</p><div class="w"><table><thead><tr><th></th><th>Date</th><th>Record</th><th>From → to</th></tr></thead><tbody>'
+    +s.inc.map(function(x){return '<tr><td>'+tk(x)+'</td><td>'+dm(x.r.date)+'</td><td>'+(x.k==='pgcIncidents'?'PGC':'Coach')+' incident · <b>'+esc(x.r.unit||'—')+'</b> · '+esc(x.r.failure||'')+'</td><td>'+x.y+' → '+x.to+'</td></tr>'}).join('')
+    +early.map(function(x){return '<tr><td>'+tk(x)+'</td><td>'+dm(x.iso)+'</td><td>Fleet Deployment · '+sum(x.b)+'</td><td>'+x.y+' → '+x.to+'</td></tr>'}).join('')+'</tbody></table></div>';
+  if(s.undated.length)h+='<h4>Incidents without a clear date</h4><p>They stay where they are. If you know the date, type it here.</p><div class="w"><table><tbody>'+s.undated.map(function(x){return '<tr><td>'+(x.k==='pgcIncidents'?'PGC':'Coach')+' · <b>'+esc(x.r.unit||'—')+'</b></td><td>'+esc(x.r.failure||'')+(x.r.date?' (date written: '+esc(x.r.date)+')':'')+'</td><td>saved under '+x.y+'</td><td><input type="date" value="'+(ST.date[x.id]||'')+'" onchange="YRC.date(\''+esc(x.id)+'\',this.value)"></td></tr>'}).join('')+'</tbody></table></div>';
+  h+=foot2();
+  var w=(ST.bk&&ST.seen?[]:['download the backup and tick the box']).concat(O.wait),k=n+O.i.length;
+  win(h,(w.length&&k?'<span style="flex:1;font-weight:700;font-size:.82rem">Before moving: '+esc(w[0])+(w.length>1?' (+'+(w.length-1)+' more)':'')+'</span>':'')+'<button class="xbtn" onclick="YRC.close()">Not now</button><button class="xbtn p" '+(w.length||!k?'disabled':'')+' onclick="YRC.move()">OK — move '+(n?n+' Fleet day'+(n>1?'s':''):'')+(n&&O.i.length?' + ':'')+(O.i.length?O.i.length+' incident'+(O.i.length>1?'s':''):'')+(k?'':'…')+'</button>')}
+function tk(x){return '<input type="checkbox" '+(ST.tick[x.id]?'checked':'')+' onchange="YRC.tick(\''+esc(x.id)+'\',this.checked)">'}
+function foot2(){var r={},c={};try{r=JSON.parse(localStorage.getItem(DAILY_RKEY)||'{}')||{}}catch(e){}Object.keys(r).forEach(function(d){var y=yrOf(d)||'no date';c[y]=(c[y]||0)+1});
+  return '<p>Daily Status records are kept by their own date already'+(Object.keys(c).length?' ('+Object.keys(c).map(function(y){return y+': '+c[y]}).join(' · ')+')':'')+', so there is nothing to move. The Masterplan is not touched.</p>'}
+
+/* ---------- move ---------- */
+function write(all){if(!yrSaveAll(all)||can(yrLoadAll())!==can(all))throw new Error('this browser has no space left for the copy');yrUse()}
+async function cloudYears(){if(!sbEnabled())return yrLoadAll();var r=await sbFetch('dashboard_store?select=key,value,updated_at&key=eq.bundle'),b=(r||[]).filter(function(x){return x.key==='bundle'})[0];if(!b||!b.value||!b.value.years)throw new Error('the saved copy could not be read back');return b.value.years}
+async function push(){setDirty(false);yrClean();lastSaved=new Date().toISOString();if(sbEnabled())await cloudPushAll()}
+function fb(all,y){return all[y]&&all[y].data&&all[y].data.fleetBoards||{}}
+/* records that must not change: everything dated in the year it is stored with, and the masterplan */
+function fixed(all,o){var r={};Object.keys(all).forEach(function(y){var d=all[y]&&all[y].data;if(!d)return;var B=d.fleetBoards||{};Object.keys(B).forEach(function(k){if(yrOf(k)===+y&&!o.f.some(function(z){return (z.to===+y&&z.iso===k)||(z.x.y===+y&&z.x.iso===k)}))r[y+k]=can(B[k])});
+    ['coachIncidents','pgcIncidents'].forEach(function(k){r[y+k]=can((d[k]||[]).filter(function(i){return yrOf(i.date)===+y&&!o.i.some(function(z){return z.to===+y&&can(z.r)===can(i)})}))});if(YR_FULL.masterplan(d.masterplan))r[y+'mp']=can(d.masterplan)});
+  return r}
+function sameFixed(a,b){return Object.keys(a).every(function(k){return a[k]===b[k]||(b[k]===undefined&&a[k]==='[]')})}
+async function move(){if(!ST||ST.busy)return;var o=ops();if(o.wait.length||!ST.bk||!ST.seen||!(o.f.length+o.i.length))return;
+  if(dirty)return msg('You have changes that are not saved yet. Click 💾 Save first, then open this window again.');
+  ST.busy=1;var say=function(t){win('<p>⏳ '+t+'</p><p>Please keep this page open.</p>','')},all=store(),start=JSON.stringify(all),fx=fixed(all,o),step=1;
+  try{
+    say('Step 1 of 2 — copying to the right year and checking the saved copy…');
+    var tgt=function(y){var r=all[y];if(!r||!r.data)r=all[y]={data:y===BASE_YEAR?onlySystemFailures(deep(DATA)):blankYear(),dirty:false};return r.data};
+    o.f.forEach(function(z){var d=tgt(z.to);d.fleetBoards=d.fleetBoards||{};if(z.to===z.x.y&&z.iso!==z.x.iso||!z.same)d.fleetBoards[z.iso]=cp(z.res)});
+    o.i.forEach(function(z){if(z.to===z.x.y)return;var l=tgt(z.to);l=l[z.x.k]=l[z.x.k]||[];if(!l.some(function(i){return can(i)===can(z.r)}))l.push(cp(z.r));});
+    write(all);await push();
+    var C=await cloudYears(),inT=function(C){return o.f.every(function(z){return can(fb(C,z.to)[z.iso])===can(z.res)})&&o.i.every(function(z){return z.to===z.x.y||((C[z.to]&&C[z.to].data[z.x.k])||[]).some(function(i){return can(i)===can(z.r)})})};
+    if(!inT(C))throw new Error('the copy in the new year is not identical');
+    step=2;var mid=JSON.stringify(yrLoadAll());
+    say('Step 2 of 2 — the copies are saved correctly. Removing the old copies…');
+    try{
+      all=yrLoadAll();
+      o.f.forEach(function(z){if(z.to===z.x.y&&z.iso===z.x.iso)return;var B=fb(all,z.x.y);if(can(B[z.x.iso])!==can(z.x.b))throw new Error('the old copy changed meanwhile');delete B[z.x.iso]});
+      o.i.forEach(function(z){var l=all[z.x.y].data[z.x.k],n=l.findIndex(function(i){return can(i)===can(z.x.r)});if(n<0)throw new Error('the old copy changed meanwhile');if(z.to===z.x.y)l[n]=cp(z.r);else l.splice(n,1)});
+      write(all);await push();C=await cloudYears();
+      if(!inT(C)||o.f.some(function(z){return fb(C,z.x.y)[z.x.iso]&&!(z.to===z.x.y&&z.iso===z.x.iso)}))throw new Error('the saved copy is not as expected');
+    }catch(e){try{write(JSON.parse(mid))}catch(x){}throw e}
+    var aft=cnt(C),gd=0,gu=0;o.f.forEach(function(z){if(z.old){gd++;gu+=z.gone}});
+    var T=function(c,k){return Object.keys(c).reduce(function(t,y){return t+c[y][k]},0)},okT=T(ST.before,'days')-gd===T(aft,'days')&&T(ST.before,'co')+T(ST.before,'pg')-gu===T(aft,'co')+T(aft,'pg')&&(T(ST.before,'inc')===T(aft,'inc')||o.i.length>0),
+      okF=sameFixed(fx,fixed(C,o)),left=scan(C).fleet.filter(function(x){return x.to>x.y}).length,
+      li=function(v,t){return '<p class="'+(v?'ok':'bad')+'">'+(v?'✔ ':'✘ ')+t+'</p>'};
+    applyYear();var b0=ST.before,ys=o.f.map(function(z){return z.to}).sort();ST=null;bar();
+    try{window.dispatchEvent(new CustomEvent('rsd-backup-applied',{detail:{fromCloud:true}}))}catch(e){}   /* what is on the screen is what is saved */
+    win(cTab(b0,'Before')+'<br>'+cTab(aft,'After')+li(okT,'Total is the same'+(gu||gd?' — '+gd+' double day'+(gd===1?'':'s')+' ('+gu+' double entries) removed as you chose':''))+li(!left,'No later-year Fleet days left in an earlier year')+li(okF,'All other records and the Masterplan are unchanged')+li(true,sbEnabled()?'Checked against the copy saved in the cloud':'Saved on this computer (cloud is off)'),
+      '<button class="xbtn" onclick="YRC.copy()">📋 Copy result</button><button class="xbtn p" onclick="YRC.show('+(ys[ys.length-1]||RS_YEAR)+')">Show Fleet Deployment '+(ys[ys.length-1]||RS_YEAR)+'</button>');
+  }catch(e){console.error(e);ST=null;var c=e&&e.conflict;
+    if(step===1)try{yrSaveAll(JSON.parse(start));yrUse();applyYear()}catch(x){}
+    msg('<span class="bad">Stopped: '+esc(c?'someone else saved new data meanwhile':(e.message||e))+'.</span><br>Nothing was lost: '+(step===1?'the old copies were not removed.':'the records are saved in the new year. The old copies may still be there too.')+'<br>Reload the page, then open Files ▾ → Check record years and try again.')}}
+
+/* ---------- notice ---------- */
+function bar(){var b=$('yrBar'),nav=document.querySelector('nav.tabs');if(!nav)return;if(!b){b=document.createElement('div');b.id='yrBar';b.className='yr-note';nav.parentNode.insertBefore(b,nav.nextSibling)}
+  b.style.display='none';if(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER)return;var o=scan(yrLoadAll()),n=o.fleet.length+o.ask.length,i=o.inc.length;if(!n&&!i)return;
+  var k='';try{k=localStorage.getItem('rsd_yrc_hide')}catch(e){}if(k===sig(o))return;
+  var f=o.fleet[0]||o.ask[0]||o.inc[0];
+  b.innerHTML='<span>📅 '+(n?n+' Fleet Deployment day'+(n>1?'s':''):'')+(n&&i?' and ':'')+(i?i+' incident'+(i>1?'s':''):'')+' dated in another year '+(n+i>1?'are':'is')+' still saved under Reporting Year '+f.y+'.</span><span class="sp"></span><button class="xbtn p" onclick="YRC.open()">Check and move</button><button class="xbtn" onclick="YRC.hide()" title="Hide this message">✕</button>';b.style.display=''}
+window.YRC={
+  open:async function(){if(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER){viewNote();return}
+    if(dirty)return msg('You have changes that are not saved yet. Click 💾 Save first, then open this window again.');
+    win('<p>⏳ Loading the latest data from the cloud…</p>','');
+    if(sbEnabled()){if(!(await cloudHydrate()))return msg('<span class="bad">Could not load the cloud data.</span> Check your internet and try again. Nothing was changed.');applyYear()}
+    var all=store();ST={all:all,s:scan(all),before:cnt(all),tick:{},date:{},pick:{},bk:'',seen:false};draw()},
+  close:function(){if(ST&&ST.busy)return;ST=null;var o=$('yrcOv');if(o)o.classList.remove('on')},
+  backup:function(){if(!ST)return;var n='coach-pgc-FULL-backup-before-year-move';if(downloadDataBackup(n)){ST.bk=n+'-'+new Date().toISOString().slice(0,10)+'.json';draw()}},
+  seen:function(v){ST.seen=v;draw()},tog:function(i,v){if(v)OPEN[i]=1;else delete OPEN[i]},
+  tick:function(i,v){ST.tick[i]=v;draw()},date:function(i,v){if(v)ST.date[i]=v;else delete ST.date[i];draw()},
+  pick:function(i,k,v){(ST.pick[i]=ST.pick[i]||{})[k]=v;draw()},
+  all:function(i,v){var o=ops().f.filter(function(z){return z.x.id===i})[0],p=ST.pick[i]={head:v};o.conf.both.forEach(function(z){p[z.k]=v});draw()},
+  list:function(){var q=function(c){return '"'+String(c==null?'':c).replace(/"/g,'""')+'"'},r=[['DATE','SAVED UNDER','MOVE TO','UNIT','COACH / PGC','PLACE','NOTE']];
+    ST.s.fleet.filter(function(x){return x.to>x.y}).forEach(function(x){flat(x.b).forEach(function(z){r.push([x.iso,x.y,x.to,z.u.id,isP(z.u)?'PGC':'COACH',plc(z),z.u.note||''])})});
+    dl(new Blob(['\ufeff'+r.map(function(a){return a.map(q).join(',')}).join('\r\n')],{type:'text/csv'}),'fleet-records-to-move.csv')},
+  move:move,
+  copy:function(){var t=document.querySelector('#yrcOv .xb').innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Copied ✔')},function(){toast('Could not copy — take a screenshot instead')})},
+  show:function(y){YRC.close();if(y!==RS_YEAR)setYear(y);var t=$('tabFleet');if(t)t.click()},
+  hide:function(){try{localStorage.setItem('rsd_yrc_hide',sig(scan(yrLoadAll())))}catch(e){}bar()},
+  /* a board for this date is still waiting under another year: do not start a second one */
+  blocked:function(iso){var y=YRC.where(iso);if(y===null)return false;toast('📅 This day already has a board, saved under Reporting Year '+y+'. Move it first.',8000);YRC.open();return true},
+  where:function(iso){var t=yrOf(iso),r=null,all=yrLoadAll();Object.keys(all).forEach(function(y){if(+y!==t&&+y!==RS_YEAR&&fb(all,y)[iso])r=+y});return r},
+  note:function(iso){var y=YRC.where(iso);return y===null?'':'<div class="yr-note">📅 This day already has a board. It is still saved under Reporting Year '+y+'. <button type="button" class="xbtn p" onclick="YRC.open()">Check and move</button></div>'},
+  _t:{scan:scan,cnt:cnt,flat:flat,can:can,merge:merge,conflict:conflict,st:function(){return ST}}
+};
+var T=null,later=function(){clearTimeout(T);T=setTimeout(bar,300)};
+window.addEventListener('rsd-backup-applied',function(e){if(!(e.detail&&e.detail.fromFleet))later()});window.addEventListener('rsd-year',later);
+document.addEventListener('DOMContentLoaded',function(){setTimeout(bar,1500)});
 })();
 </script>
 </body>
