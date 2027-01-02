@@ -3393,15 +3393,18 @@ window.PROJ.slides=function(p,H){
 /* spare section by depot: depots top to bottom, types side by side, units one under another; words in bold capitals (user's choice) */
 .fb-dpx,.fb-dp .tn,.fb-dp .tc>em{text-transform:uppercase;font-weight:800}
 .fb-dpx h4{margin:0;font-size:1rem;font-weight:800;color:#fff;padding:9px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.fb-dpx h4 span{font-size:.76rem;color:#a3a8c3;font-weight:800}
-/* one card per depot, same card / boxes as the Operation section */
+/* one full-width block per depot, one under another; six equal type columns that line up from depot to depot (they scroll together on a phone) */
+.fb-dps{overflow-x:auto}.fb-dpl{display:flex;flex-direction:column;gap:10px;min-width:720px}.fb-dpl>.fb-col{width:auto;min-height:0}
 .fb-dp .h,.fb-dp .h:hover{cursor:default;background:transparent}
-.fb-dp .u{padding:0;gap:0}.fb-dp .fb-ty{padding:5px 7px 8px}.fb-dp .fb-ty+.fb-ty{border-top:1px dashed #2c2e33}
+.fb-dp .h{min-height:0;flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;padding:8px 12px;text-align:left}.fb-dp .h b{display:inline;font-size:.95rem}
+.fb-dp .h .tt{display:inline-flex;align-items:center;gap:6px;margin-left:10px;font-size:.72rem;font-weight:800;text-transform:uppercase;color:#a3a8c3}
+.fb-dp .u{padding:0;gap:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}.fb-dp .fb-ty{min-width:0;padding:5px 4px 10px}.fb-dp .fb-ty+.fb-ty{border-left:1px dashed #2c2e33}
+.fb-dp .fb-ty .tl{justify-content:center}.fb-dp .fb-ty .tl b{margin-left:4px}.fb-dp .fb-ty .tc{width:100px;max-width:100%;margin-left:auto;margin-right:auto}
 .fb-dp .tl,.fb-dpx .tl{display:flex;align-items:center;gap:3px;font-size:.7rem;color:#a3a8c3;min-height:24px}.fb-dp .tl b{margin-left:auto;color:#fff;font-size:.82rem}.fb-dpx .tl{gap:6px;font-size:.8rem}.fb-dpx .tl b{color:#fff}
 .fb-dp .tn{background:transparent;border:0;padding:2px 0;font-family:inherit;font-size:.7rem;text-align:left;color:#fff;cursor:pointer;white-space:nowrap}.fb-dp .tn:hover{text-decoration:underline}
 .fb-ta{background:transparent;border:0;color:#a3a8c3;font-size:.8rem;line-height:1;padding:2px 1px;cursor:pointer}
 .fb-add{flex:0 0 auto;width:20px;height:20px;margin-left:4px;padding:0;border:1px solid #3b4050;border-radius:6px;background:transparent;color:#a3a8c3;font-size:.9rem;font-weight:800;line-height:1;cursor:pointer}.fb-add:hover{background:#AF1763;color:#fff}
 .fb-dp .tc,.fb-dpx .tc{display:flex;flex-direction:column;gap:4px;margin-top:3px}.fb-dp .tc>em{font-style:normal;font-size:.58rem;color:#a3a8c3;text-align:center;letter-spacing:.5px}.fb-dpx .tc{width:104px}
-.fb-dp .p .tl i{width:auto;text-align:left}
 /* PE label under the number, inside the box, so it never covers it */
 #pFleet .fb-chip.sp .fb-pe{position:static;display:block;width:max-content;max-width:100%;margin:3px auto 0;font-size:.56rem;letter-spacing:0;color:#fff;text-align:center;box-shadow:none}
 .fb-chip.sp .fb-eng{top:12px}
@@ -3580,10 +3583,10 @@ function colCard(sec,gi,ci,c){
     +((pp.length||sec==='service')?'<div class="p"><i>'+(sec==='service'?'PGC ON TRAIN':sec==='spare'?'SPARE PGC':'DETAINED PGC')+'</i>'+(pp.length?pChips:'<i style="color:#4a4f63">—</i>')+'</div>':'')
     +'<div class="f"><span>'+(sec==='service'?'Operation':sec==='spare'?'Spare':'Detained')+'</span><b>'+(sec==='detained'&&!cc.length&&pp.length?pp.length+' PGC':cc.length+(sec==='detained'&&pp.length?' + '+pp.length+' PGC':''))+'</b></div></div>';
 }
-/* ---- spare section: shown by depot (fixed order) → ASC / ABC / ADNS / Special. Display only: the stored columns stay as they are.
-   Depot = the column's title (or its note), type = the unit number. Not one of the four types, or no clear depot → listed separately, never guessed. */
+/* ---- spare section: shown by depot (fixed order) → ASC / ABC / ADNS / AFC / Special / spare PGC. Display only: the stored columns stay as they are.
+   Depot = the column's title (or its note), type = the unit number. Not one of these types, or no clear depot → listed separately, never guessed. */
 var SPD=[['KL SENTRAL','KL Sentral',/^KL\b|\bKLSD\b|KL\s*SENTRAL/],['KEMPAS BARU','Kempas Baru',/KEMPAS|\bKEMP?D\b/],['TUMPAT','Tumpat',/TUMPAT|\bTUMP?D?\b/],['KUALA LIPIS','Kuala Lipis',/LIPIS/],['GEMAS','Gemas',/GEMAS|\bGEMD\b/]];
-var SPT=[['ASC','ASC'],['ABC','ABC'],['ADNS','ADNS'],['SPECIAL','Special']];
+var SPT=[['ASC','ASC'],['ABC','ABC'],['ADNS','ADNS'],['AFC','AFC'],['SPECIAL','Special']];
 function spDepot(c){var hit=function(t){t=String(t||'').toUpperCase().trim();return SPD.filter(function(d){return d[2].test(t)})},a=hit(c.name);if(!a.length)a=hit(c.note);return a.length===1?a[0][0]:''}
 function spType(id){var k=classOf(id);if(k!=='SPECIAL')return k;return /^(?!EMU|DMU|ETS)[A-Z]{2,3}\s*\d{1,2}$/i.test(String(id).trim())?'SPECIAL':'?'}
 function spView(b){var v={d:{},x:[]},xm={},sep=function(t,why,o){var k=t+'|'+why;if(!xm[k]){xm[k]={t:t,why:why,a:[]};v.x.push(xm[k])}xm[k].a.push(o)};
@@ -3606,13 +3609,12 @@ function spHtml(b){var v=spView(b),key=function(o){return o.loc.join('|')},chips
     drop=' ondragover="FLEET.over(event)" ondragleave="FLEET.leave(event)" ondrop="FLEET.drop(event)" onclick="FLEET.tapCol(event,this)"',
     n=function(a){return a.filter(function(o){return !isEmu(o.u)}).length};
   var add=function(dk,t,lab){return '<button type="button" class="fb-add" title="Add '+lab+'" aria-label="Add '+lab+'" onclick="event.stopPropagation();FLEET.addSpare(\''+dk+'\',\''+t+'\')">+</button>'};
-  var h='<div class="fb-cols fb-row fb-dps">'+SPD.map(function(d){var g=v.d[d[0]],tot=0,every=[];SPT.forEach(function(t){tot+=n(g[t[0]]);every=every.concat(g[t[0]])});every=every.concat(g.pgc);
-    return '<div class="fb-col fb-dp" data-drop="spare|0|@'+d[0]+'"'+drop+'>'+all(every).replace('fb-ta','fb-all').replace('in this group','at this depot')+'<div class="h"><b>'+d[0]+'</b></div><div class="u">'
-      +SPT.map(function(t){var a=g[t[0]];return '<div class="fb-ty"><div class="tl">'+all(a)
-          +'<button type="button" class="tn" title="Edit the numbers and notes" onclick="event.stopPropagation();FLEET.editSpare(\''+d[0]+'\',\''+t[0]+'\')">'+t[1]+'</button><b>'+n(a)+'</b>'+add(d[0],t[0],'a coach to '+t[1]+', '+d[1])+'</div><div class="tc">'+(a.length?chips(a):'<em>No units</em>')+'</div></div>'}).join('')
-      +'</div><div class="p"><div class="tl"><i>SPARE PGC</i><b>'+g.pgc.length+'</b>'+add(d[0],'PGC','a spare PGC to '+d[1])+'</div>'+(g.pgc.length?chips(g.pgc):'<i>—</i>')+'</div>'
-      +'<div class="f"><span>Spare</span><b>'+tot+'</b></div></div>'}).join('')+'</div>';
-  if(v.x.length)h+='<div class="fb-dpx"><h4>Listed separately <span>not ASC, ABC, ADNS or Special, or the depot / type is not clear</span></h4><div class="fb-dpxg">'
+  var col=function(d,k,lab,a,c){return '<div class="fb-ty" data-type="'+k+'"><div class="tl">'+all(a)
+      +'<button type="button" class="tn" title="Edit the numbers and notes" onclick="event.stopPropagation();FLEET.editSpare(\''+d[0]+'\',\''+k+'\')">'+lab+'</button><b>'+c+'</b>'+add(d[0],k,(k==='PGC'?'a spare PGC to ':'a coach to '+lab+', ')+d[1])+'</div><div class="tc">'+(a.length?chips(a):'<em>No units</em>')+'</div></div>'};
+  var h='<div class="fb-dps"><div class="fb-dpl">'+SPD.map(function(d){var g=v.d[d[0]],tot=0,every=[];SPT.forEach(function(t){tot+=n(g[t[0]]);every=every.concat(g[t[0]])});every=every.concat(g.pgc);
+    return '<div class="fb-col fb-dp" data-drop="spare|0|@'+d[0]+'"'+drop+'><div class="h">'+all(every).replace('in this group','at this depot')+'<b>'+d[0]+'</b><span class="tt">Spare coaches <b>'+tot+'</b></span></div><div class="u">'
+      +SPT.map(function(t){return col(d,t[0],t[1],g[t[0]],n(g[t[0]]))}).join('')+col(d,'PGC','Spare PGC',g.pgc,g.pgc.length)+'</div></div>'}).join('')+'</div></div>';
+  if(v.x.length)h+='<div class="fb-dpx"><h4>Listed separately <span>not ASC, ABC, ADNS, AFC or Special, or the depot / type is not clear</span></h4><div class="fb-dpxg">'
     +v.x.map(function(x){return '<div><div class="tl">'+all(x.a)+'<b>'+esc(x.t)+'</b> '+esc(x.why)+'</div><div class="tc">'+chips(x.a)+'</div></div>'}).join('')+'</div></div>';
   return h}
 var PENDING=false;
@@ -3938,7 +3940,7 @@ window.FLEET={
   /* spare section: add one unit under a depot. Already somewhere else on the board → warned first, then moved (never in two places) */
   addSpare:function(dk,t){if(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER)return;ADS={dk:dk,t:t,ok:''};
     var o=document.getElementById('ovFbAdd');if(!o){o=document.createElement('div');o.className='overlay';o.id='ovFbAdd';document.body.appendChild(o);}
-    var eg={ASC:'2301',ABC:'4005',ADNS:'2629',SPECIAL:'AKB 3',PGC:'213'}[t],lab=t==='PGC'?'spare PGC':t==='SPECIAL'?'Special coach':t+' coach';
+    var eg={ASC:'2301',ABC:'4005',ADNS:'2629',AFC:'1417',SPECIAL:'AKB 3',PGC:'213'}[t],lab=t==='PGC'?'spare PGC':t==='SPECIAL'?'Special coach':t+' coach';
     o.innerHTML='<div class="modal" style="max-width:440px" role="dialog" aria-modal="true" aria-labelledby="fbAddT"><div class="mhead"><h3 id="fbAddT">Add '+lab+' · '+esc(dk)+'</h3><button class="iconb" aria-label="Close" onclick="closeOv(\'ovFbAdd\')">✕</button></div>'
       +'<div class="mbody"><div class="fb-form"><label for="fbAddId">'+(t==='PGC'?'PGC':'Coach')+' number</label><input id="fbAddId" autocomplete="off" placeholder="e.g. '+eg+'" oninput="FLEET.addType()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();FLEET.addGo()}"></div><div id="fbAddMsg" class="fb-addmsg" role="status"></div></div>'
       +'<div class="mfoot"><button class="btn ghost" type="button" onclick="closeOv(\'ovFbAdd\')">Cancel</button><button class="btn primary" type="button" id="fbAddGo" onclick="FLEET.addGo()">Add</button></div></div>';
