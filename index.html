@@ -1105,6 +1105,7 @@ async function cloudPushAllInner(opts){
 }
 async function cloudHydrate(){
   if(!sbEnabled()){updateCloudChip();return false;}
+  window._cloudReady=false;
   try{
     const rows=await sbFetch("dashboard_store?select=key,value,updated_at");
     const map={};
@@ -1133,6 +1134,7 @@ async function cloudHydrate(){
     }else{
       await cloudPushAll();
     }
+    window._cloudReady=true;
     updateCloudChip(true,cloudChipNote("Saved copies go to Supabase"));
     if(keep.length)setTimeout(()=>toast("Changes from last time were not saved (💾 Save was not clicked), so they were discarded",9000),400);
     return true;
@@ -9181,7 +9183,7 @@ function wrapSave(){var orig=window.saveDashboard;if(typeof orig!=='function'||o
     if(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER)return orig.apply(self,args);
     var list=changes(),auto=args[0]&&args[0].auto;
     var go=function(){return Promise.resolve(orig.apply(self,args)).then(function(r){setTimeout(function(){if(!isDirty())takeBase();todayRender()},300);return r})};
-    if(!list||!list.length||lsGet('rsd_skip_review',false)||(auto&&fleetOnly(auto)))return go();
+    if(!list||!list.length||lsGet('rsd_skip_review',false)||(auto&&fleetOnly(auto))||(args[0]&&args[0].mp))return go();
     return new Promise(function(res){
       window._xModalCancel=function(){res()};
       window._xSaveGo=function(){window._xModalCancel=null;var ov=$('xOv');if(ov)ov.classList.remove('on');go().then(res,res)};
@@ -9357,7 +9359,7 @@ table.mpg tr.act td.pe.ac{font-weight:800;font-size:.62rem;box-shadow:none}
 table.mpg td.mo small{display:block;font-size:.56rem;margin-top:3px;opacity:.75;letter-spacing:.04em}
 table.mpg td.y0a.lbr{font-size:.58rem;background:#f7e4a6!important;border-bottom:1px solid #e4cf86}
 table.mpg td.y0a.lbr.lb0{background:#f2c94c!important}
-#mpOv .mp-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}#mpOv .mp-form label{display:flex;flex-direction:column;font-size:.8rem;font-weight:700;gap:4px}#mpOv .mp-form input,#mpOv .mp-form select{font-size:1rem;padding:8px;border:1px solid #c9b9a0;border-radius:8px}
+#mpOv .mp-stb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}#mpOv .mp-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}#mpOv .mp-form label{display:flex;flex-direction:column;font-size:.8rem;font-weight:700;gap:4px}#mpOv .mp-form input,#mpOv .mp-form select{font-size:1rem;padding:8px;border:1px solid #c9b9a0;border-radius:8px}
 table.mpt .t0{left:0;min-width:58px;max-width:58px;font-size:.6rem;vertical-align:middle}table.mpt .t1{left:58px;min-width:62px;max-width:62px;background:#fff;font-weight:800}table.mpt .t2{left:120px;min-width:56px;max-width:56px;border-right:2px solid #8a8a8a}
 table.mpt thead .t0,table.mpt thead .t1,table.mpt thead .t2{background:#3b3b8f;color:#fff;height:42px}table.mpt thead th.r2{top:22px}
 table.mpt .mh{background:#CCFFFF;font-size:.66rem;letter-spacing:.04em}table.mpt th.wn{font-size:.62rem}
@@ -9369,7 +9371,7 @@ table.mpg td.y0a.lbm{font-size:.66rem;vertical-align:middle;border-bottom:1px so
 table.mpg td.nt.ntm{white-space:normal;overflow:visible;text-overflow:clip;max-width:none;font-style:normal;font-weight:700;color:#333;text-align:center;vertical-align:middle;line-height:1.25;word-break:break-word}
 table.mpt thead th.y0a{font-size:.5rem;line-height:1.05}
 #pMP .mp-sy{margin:8px 0}#pMP .mp-sy summary{cursor:pointer;font-weight:700;font-size:.78rem}#pMP .mp-syg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 22px;margin-top:8px;font-size:.76rem}#pMP .mp-syg h4{margin:0 0 4px;font-size:.78rem}#pMP .mp-syg p{margin:0}#pMP .mp-syg ul{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto}#pMP .mp-syg li{padding:3px 0;border-bottom:1px solid rgba(128,128,128,.3)}#pMP .mp-syg small{display:block;opacity:.75}
-#pMP .mp-rot{margin-left:auto}#pMP .mp-rot+.mp-rot{margin-left:0}
+#pMP .mp-stm{margin:8px 0 6px;font-size:.84rem}#pMP .mp-rot{margin-left:auto}#pMP .mp-rot+.mp-rot{margin-left:0}
 table.mpt.y0 td.ac{line-height:1.15;padding:2px 3px;min-width:70px;font-size:.55rem}table.mpt.y0 td.ac .d{font-weight:800}table.mpt.y0 td.ac small{font-weight:600;font-size:.5rem}table.mpt.y0 td.ac hr{border:0;border-top:1px dashed #555;margin:2px 0}
 table.mpt tr.secr td{background:#fff;border-top:3px solid #555;font-weight:800;font-size:.66rem;text-align:left;padding:3px 8px;height:22px}table.mpt tr.secr td.secl{text-align:center}table.mpt tr.secr .s30{background:#FFC000;color:#1a1a1a}table.mpt tr.secr .s90{background:#00B0F0;color:#0b2533}
 table.mpg td.cmb,#pMP .mp-legend .cmb{position:relative}table.mpg td.cmb::before,#pMP .mp-legend .cmb::before{content:"◆";position:absolute;top:0;left:2px;font-size:.5rem;line-height:1;color:#0b2533}table.mpg td.p90.cmb::before{color:#7a4f00}
@@ -9591,19 +9593,22 @@ function busyOf(y){var t=T();return (t.busy&&t.busy[y])||{}}
    forward to 31 December and backward to 1 January. Dates are never moved; the week is the week the date falls in. Only AV units are planned.
    No starting date: the preview asks for it (V.st). Nothing is stored here: the result is only a proposal (preview). keys = only these units, the others stay as they are. */
 function liveUnits(kd){var t=T(),P=t.plan&&t.plan[kd],F=stNow(kd),by={},o=[],inc=(t.inc&&t.inc[kd])||{};((P&&P.units)||[]).forEach(function(u){by[u.k]=u});
-  unitsFor(kd).forEach(function(u){var x=by[u.k],f=F.m[u.k],c=f?f.c:(x?x.inc:u.inc)?'AV':(u.st&&!/^AV/.test(u.st)?stCode(u.st):'OFF'),stop=inc[u.k]===false&&!(t.pst&&t.pst[u.k]&&t.pst[u.k]!=='AV');
+  unitsFor(kd).forEach(function(u){var x=by[u.k],f=F.m[u.k],c=f?f.c:t.mst&&t.mst[kd]?'NEW':(x?x.inc:u.inc)?'AV':(u.st&&!/^AV/.test(u.st)?stCode(u.st):'OFF'),stop=inc[u.k]===false&&!(t.pst&&t.pst[u.k]&&t.pst[u.k]!=='AV');
     u.old=x||null;u.now=c;u.where=f?f.w:'';u.stop=stop;u.go=c==='AV'&&!stop;delete by[u.k];o.push(u)});
   Object.keys(by).forEach(function(k){var x=by[k],f=F.m[k];if(gone(kd,k))return;o.push(Object.assign({},x,{old:x,now:f?f.c:x.inc?'AV':'OFF',where:f?f.w:'',stop:false,go:f?f.c==='AV':!!x.inc}))});return o}
 function isLv(p,l){return p.lv===l||(l===30&&!!p.a)}
 function typesOf(kd,u,mine){if(kd==='pgc')return [30,90];var o=[60,90].filter(function(l){return mine.some(function(p){return p.lv===l})});return o.length?o:[+u.iv||90]}
 /* all dates of one schedule in the year, from one date of it */
 function cycle(d,l,Y){var a=Y+'-01-01',z=Y+'-12-31',o=[];while(addD(d,-l)>=a)d=addD(d,-l);while(d<a)d=addD(d,l);for(;d<=z;d=addD(d,l))o.push(d);return o}
+/* from one date forward only */
+function ahead(d,l,Y){var z=Y+'-12-31',o=[];for(;d<=z;d=addD(d,l))o.push(d);return o}
 function lastOf(kd,u,l){return kd==='coach'?u.last||'':(l===30?u.l30:u.l90)||''}
 function planCycle(kd,keys,fromLast){var t=T(),Y=planYear(),P=t.plan&&t.plan[kd],old=(P&&P.pe)||[],US=liveUnits(kd),sel={},by={},out=[],off=[],ask=[],n=0,ST=V.st||{};
   US.forEach(function(u){if(!keys||keys.indexOf(u.k)>=0)sel[u.k]=u});
   old.forEach(function(q){(by[q.k]=by[q.k]||[]).push(q);if(!sel[q.k])out.push(q)});
-  US.forEach(function(u){if(!sel[u.k])return;var mine=by[u.k]||[];if(!u.go){off.push({u:u,n:mine.length});return}n++;
-    typesOf(kd,u,mine).forEach(function(l){var d=ST[u.k+'|'+l]||'';
+  US.forEach(function(u){if(!sel[u.k])return;var mine=by[u.k]||[],ol=u.old||{},rl=ol.rel;if(!u.go){if(ol.out&&ol.out.since){mine.forEach(function(q){out.push(q)});mine=[]}off.push({u:u,n:mine.length});return}n++;   /* out of service by hand: what was planned before that day stays */
+    (rl?Object.keys(rl.f).map(Number):typesOf(kd,u,mine)).forEach(function(l){var d=ST[u.k+'|'+l]||'';
+      if(rl){mine.forEach(function(q){if(isLv(q,l)&&q.d<rl.since)out.push({k:u.k,w:wkOf(q.d,Y),d:q.d,lv:l})});ahead(rl.f[l],l,Y).forEach(function(x){out.push({k:u.k,w:wkOf(x,Y),d:x,lv:l})});return}   /* released: the first dates from the release form are fixed */
       if(!d)mine.forEach(function(q){if(isLv(q,l)&&parseIso(q.d)&&(!d||q.d<d))d=q.d});
       if(!d&&fromLast&&parseIso(lastOf(kd,u,l)))d=addD(lastOf(kd,u,l),l);
       if(!d||ST[u.k+'|'+l])ask.push({u:u,l:l,d:d});if(!d)return;
@@ -9613,12 +9618,12 @@ function planCycle(kd,keys,fromLast){var t=T(),Y=planYear(),P=t.plan&&t.plan[kd]
 /* separate check of a plan: dates and intervals per unit and PE type, counted from the stored dates only */
 function checkPlan(kd,pe,US,keys){var Y=planYear(),a=Y+'-01-01',z=Y+'-12-31',by={},rows=[],err=[],wk={};pe.forEach(function(q){(by[q.k]=by[q.k]||[]).push(q)});
   US.forEach(function(u){if(keys&&keys.indexOf(u.k)<0)return;var mine=by[u.k]||[];
-    if(!u.go){if(mine.length)err.push({u:u,t:(u.stop&&u.now==='AV'?'planning is stopped':'status '+u.now)+', but '+mine.length+' PE planned',na:1});return}
-    typesOf(kd,u,mine).forEach(function(l){var v=mine.filter(function(q){return isLv(q,l)}).sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0}),row={u:u,l:l,v:[]},bad=[];rows.push(row);
-      v.forEach(function(q,i){var g=i?diff(v[i-1].d,q.d):null,e=(g!=null&&g!==l)||wkOf(q.d,Y)!==q.w||q.d<a||q.d>z;row.v.push({d:q.d,g:g,e:e});if(g!=null&&g!==l)bad.push(fmtS(v[i-1].d)+' to '+fmtS(q.d)+' = '+g+' days');else if(e)bad.push(fmtS(q.d)+' is in week '+q.w+', must be week '+wkOf(q.d,Y))});
+    var ol=u.old||{},rl=ol.rel;if(!u.go){if(ol.out&&ol.out.since)mine=mine.filter(function(q){return q.d>=ol.out.since});if(mine.length)err.push({u:u,t:(u.stop&&u.now==='AV'?'planning is stopped':'status '+u.now)+', but '+mine.length+' PE planned',na:1});return}
+    (rl?Object.keys(rl.f).map(Number):typesOf(kd,u,mine)).forEach(function(l){var v=mine.filter(function(q){return isLv(q,l)}).sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0}),row={u:u,l:l,v:[]},bad=[];rows.push(row);
+      v.forEach(function(q,i){var g=i&&!(rl&&v[i-1].d<rl.since)?diff(v[i-1].d,q.d):null,e=(g!=null&&g!==l)||wkOf(q.d,Y)!==q.w||q.d<a||q.d>z;row.v.push({d:q.d,g:g,e:e});if(g!=null&&g!==l)bad.push(fmtS(v[i-1].d)+' to '+fmtS(q.d)+' = '+g+' days');else if(e)bad.push(fmtS(q.d)+' is in week '+q.w+', must be week '+wkOf(q.d,Y))});
       if(!v.length){row.no=1;err.push({u:u,l:l,t:'PE'+l+': no starting date, nothing planned',ask:1});return}
-      if(addD(v[0].d,-l)>=a)bad.push('PE missing before '+fmtS(v[0].d));if(addD(v[v.length-1].d,l)<=z)bad.push('PE missing after '+fmtS(v[v.length-1].d));
-      if(kd==='pgc'&&(l===30?v.length<12||v.length>13:v.length<4||v.length>5))bad.push(v.length+' PE in the year (must be '+(l===30?'12 or 13':'4 or 5')+')');
+      if(rl&&!v.some(function(q){return q.d===rl.f[l]}))bad.push('first date after release must be '+fmtS(rl.f[l]));if(!rl&&addD(v[0].d,-l)>=a)bad.push('PE missing before '+fmtS(v[0].d));if(addD(v[v.length-1].d,l)<=z)bad.push('PE missing after '+fmtS(v[v.length-1].d));
+      if(kd==='pgc'&&!rl&&(l===30?v.length<12||v.length>13:v.length<4||v.length>5))bad.push(v.length+' PE in the year (must be '+(l===30?'12 or 13':'4 or 5')+')');
       if(bad.length)err.push({u:u,l:l,t:'PE'+l+': '+bad.join('; ')})})});
   return {rows:rows,err:err.filter(function(x){return !x.ask&&!x.na}),no:err.filter(function(x){return x.ask}),na:err.filter(function(x){return x.na})}}
 /* the numbers in the table on the screen against the plan */
@@ -9646,7 +9651,7 @@ function pvHtml(){var R=V.pv,kd=R.kd,nK=kd==='pgc'?'PGC':'coaches',C=R.chk,wl=[]
     +'<ul class="mp-ck"><li>Intervals or counts with an ERROR: '+wd(C.err.length)+'</li><li>Totals match the cells: <span id="mpTot">…</span></li><li>'+lvKeys(kd).map(function(l){return 'PE'+l+': <b>'+(c[l]||0)+'</b>'}).join(' · ')+' · PE per week: <b>'+mn+' to '+mx+'</b> (most in week '+at(mx)+(mn?'':'; none in week '+at(0))+')</li></ul>'
     +(R.ask.length?'<div class="mp-warn"><b>Starting date needed'+(open.length?' ('+open.length+')':' ✔')+'.</b> These units are AV but have no PE in the current plan. Give one date for each, or leave it empty to keep the row blank.<div class="mp-ask">'+R.ask.map(function(x){var z=lastOf(kd,x.u,x.l);return '<label><b>'+esc(x.u.id)+'</b> PE'+x.l+(z?' <small>(last '+fmt(z)+')</small>':'')+' <input type="date" min="'+Y+'-01-01" max="'+Y+'-12-31" value="'+x.d+'" onchange="MP.pvSt(\''+esc(x.u.k)+'\','+x.l+',this.value)"></label>'}).join('')+'</div></div>':'')
     +'<div class="mp-syg"><div><h4>ERROR ('+C.err.length+')</h4>'+li(C.err.map(function(x){return '<b>'+esc(x.u.id)+'</b><small>'+esc(x.t)+'</small>'}))+'</div>'
-    +'<div><h4>Left blank, not AV ('+R.off.length+')</h4>'+li(R.off.map(function(x){return '<b>'+esc(x.u.id)+'</b> '+esc(x.u.stop&&x.u.now==='AV'?'AV, but you stopped its planning':x.u.now)+'<small>'+esc(x.u.where||'')+(x.n?' · '+x.n+' planned PE will be removed':'')+'</small>'}))+'</div></div>'
+    +'<div><h4>Left blank, not AV ('+R.off.length+')</h4>'+li(R.off.map(function(x){return '<b>'+esc(x.u.id)+'</b> '+esc(x.u.stop&&x.u.now==='AV'?'AV, but you stopped its planning':x.u.now==='NEW'?'no status yet':x.u.now)+'<small>'+esc(x.u.where||'')+(x.n?' · '+x.n+' planned PE will be removed':'')+'</small>'}))+'</div></div>'
     +movedHtml(kd,R.pe,R.units)+'<details class="mp-pd" open><summary>Due dates and days between each PE</summary>'+dueHtml(kd,C)+'</details></div>'}
 function buildAll(only){var t=T(),Y=planYear();if(!t.plan||t.plan.year!==Y)t.plan={year:Y};
   (only?[only]:['coach','pgc']).forEach(function(kd){if(t.plan[kd])return;var R=planCycle(kd,null,true);if(!R.units.length)return;
@@ -9655,11 +9660,11 @@ function buildAll(only){var t=T(),Y=planYear();if(!t.plan||t.plan.year!==Y)t.pla
 /* unit list to store with a plan */
 function planList(R){var ks=R.keys,by={},P=R.src,cp=function(n){var c=Object.assign({},n,{inc:!!n.go,g30:30});['old','now','where','stop','go'].forEach(function(f){delete c[f]});return c};
   var o=((P&&P.units)||[]).map(function(u){var n=R.units.filter(function(x){return x.k===u.k})[0];by[u.k]=1;if(!n||(ks&&ks.indexOf(u.k)<0))return u;return Object.assign({},u,R.kd==='pgc'?{inc:n.go,l30:n.l30,l90:n.l90,g30:30}:{inc:n.go,last:n.last||u.last})});
-  R.units.forEach(function(n){if(by[n.k]||(P&&!n.go)||(ks&&ks.indexOf(n.k)<0))return;o.push(cp(n))});return o}
+  R.units.forEach(function(n){if(by[n.k]||(P&&!n.go&&n.now!=='NEW')||(ks&&ks.indexOf(n.k)<0))return;o.push(cp(n))});return o}
 /* gaps longer than the interval (after manual moves) */
 function chains(kd,u,pes){return lvKeys(kd).map(function(l){return {iv:l,last:lastOf(kd,u,l),l:pes.filter(function(p){return isLv(p,l)}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0})}}).filter(function(c){return c.l.length})}
 function lateSet(kd,P){var set={},by={};P.pe.forEach(function(p){(by[p.k]=by[p.k]||[]).push(p)});
-  P.units.forEach(function(u){if(!by[u.k])return;chains(kd,u,by[u.k]).forEach(function(c){var prev=c.last;c.l.forEach(function(p){if(p!==c.l[0]&&diff(prev,p.d)!==c.iv)set[P.pe.indexOf(p)]=diff(prev,p.d);prev=p.d})})});return set}
+  P.units.forEach(function(u){if(!by[u.k])return;chains(kd,u,by[u.k]).forEach(function(c){var prev=c.last;c.l.forEach(function(p){if(p!==c.l[0]&&diff(prev,p.d)!==c.iv&&!(u.rel&&prev<u.rel.since))set[P.pe.indexOf(p)]=diff(prev,p.d);prev=p.d})})});return set}
 
 /* ---------- counts ---------- */
 function lvKeys(kd){return kd==='coach'?[60,90]:[30,90]}
@@ -9752,24 +9757,26 @@ function movedHtml(kd,pe,US){var nm={},ix={},m=plotMoved(kd,pe);US.forEach(funct
 /* actual PE done in the plan year, recorded in the dashboard (S.masterplan.act27) — shown with the same grid as last year's actual */
 function a27(kd){var t=T(),P=t.plan;if(!P||!P[kd])return null;var F=stNow(kd),Y=P.year,W=weeksOf(Y),plan=[];t.act27=t.act27||{};t.act27[kd]=t.act27[kd]||[];
   plotPlan(kd,PVD&&V.pv&&V.pv.kd===kd?V.pv.pe:P[kd].pe,Y).forEach(function(q){plan.push({k:q.k,m:W[q.w-1].m+1,w:q.w,due:q.due,t:'PE '+q.lv,d:q.d})});
-  return {year:Y,file:'Masterplan '+Y,sheet:'',at:P[kd].at,is27:1,units:(PVD&&V.pv&&V.pv.kd===kd?V.pv.list:P[kd].units).map(function(u){var s0=u.inc?'AV':(u.st&&!/^AV/.test(u.st)?stCode(u.st):'OFF'),f=F.m[u.k];return {k:u.k,id:u.id,type:u.type,st:f?f.c:s0,st0:s0,w:f?f.w:''}}),
+  return {year:Y,file:'Masterplan '+Y,sheet:'',at:P[kd].at,is27:1,units:(PVD&&V.pv&&V.pv.kd===kd?V.pv.list:P[kd].units).map(function(u){var s0=t.mst&&t.mst[kd]?'':u.inc?'AV':(u.st&&!/^AV/.test(u.st)?stCode(u.st):'OFF'),f=F.m[u.k];return {k:u.k,id:u.id,type:u.type,st:f?f.c:s0,st0:s0,w:f?f.w:''}}),
     weeks:W.map(function(w){return {m:w.m+1,w:w.n}}),plan:plan,pe:t.act27[kd],notes:[]}}
-/* STATUS of the plan year follows the latest Fleet Deployment board, same rule as PE Schedule: train / spare = AV, Minor = MNS, Major = MJS, any other detained group = RB.
-   A coach that is not on the board takes its PE Schedule status; otherwise the masterplan's own status stays. Read live, nothing is written; planned PE are never added or removed by it. */
-function stNow(kd){var F=null,o={label:'',m:{}},code=function(det,g){return !det?'AV':/MINOR/i.test(g)?'MNS':/MAJOR/i.test(g)?'MJS':'RB'};
+/* STATUS of the plan year is set by hand in the Masterplan and stored there only: S.masterplan.mst[kind][unit key] = AV / RB / STP / US / MNS / MJS.
+   Fleet Deployment and PE Schedule are not read and not written. Only the starting values come from them, once (freezeSt): the statuses that were on the screen before the list existed. */
+function stNow(kd){var t=T(),o={label:'',m:{}},by={};if(!t.mst||!t.mst[kd])return stLive(kd);((t.plan&&t.plan[kd]&&t.plan[kd].units)||[]).forEach(function(u){by[u.k]=u});
+  var M=t.mst[kd]||{};Object.keys(M).forEach(function(k){var x=by[k]&&by[k].out;o.m[k]={c:M[k],w:x&&M[k]!=='AV'?[x.since?'out since '+fmt(x.since):'',x.exp?'expected release '+fmt(x.exp):''].filter(Boolean).join(' · '):''}});return o}
+/* the statuses on the screen now, of every unit */
+function snapSt(kd){var o={},q=V.q,ty=V.ty;V.q='';V.ty='';try{liveUnits(kd).forEach(function(u){o[u.k]=u.now});var A=a27(kd).units;(kd==='pgc'?likeY0(A):A).forEach(function(u){o[u.k]=u.st?stCode(u.st):'OFF'})}finally{V.q=q;V.ty=ty}return o}
+function freezeSt(){var t=T(),on=false,was=false,todo;if(!t||ro()||V.pv||!t.plan)return;todo=['coach','pgc'].filter(function(kd){return t.plan[kd]&&!(t.mst&&t.mst[kd])});if(!todo.length)return;
+  try{on=sbEnabled();if(on&&(!_auth||!window._cloudReady||_cloudBusy))return;was=!!dirty}catch(e){}   /* only on the data that came from the cloud */
+  var m={};todo.forEach(function(kd){m[kd]=snapSt(kd)});t.mst=Object.assign({},t.mst,m);if(typeof touched==='function')touched();if(on&&!was)setTimeout(function(){saveDashboard({mp:1})},0)}
+/* only for the starting values */
+function stLive(kd){var F=null,o={label:'',m:{}},code=function(det,g){return !det?'AV':/MINOR/i.test(g)?'MNS':/MAJOR/i.test(g)?'MJS':'RB'};
   try{F=window.FLEET&&FLEET.coachMap?FLEET.coachMap():null}catch(e){}
   if(kd==='coach')coachRows().forEach(function(x){var c=/^IN OPERATION/i.test(x.st||'')?'AV':stCode(x.st);if(/^(AV|RB|STP|US|MNS|MJS)$/.test(c))o.m[ukey(x.id)]={c:c,w:'PE Schedule',ps:1}});
   if(!F)return o;o.label=F.label;
   if(kd==='coach')Object.keys(F.m).forEach(function(k){var f=F.m[k];o.m[ukey(k)]={c:code(f.cat==='Detained',f.grp),w:f.where}});
   else{var B=FLEET.pgcOn(F.date)||{};Object.keys(B).forEach(function(k){var b=B[k];if(k)o.m['PGC'+k]={c:code(b.st==='DET',String(b.where).split(' · ')[0]),w:b.where}})}
   return o}
-function stList(kd,A){var F=stNow(kd);if(!F.label)return '';var n={},ch=[],no=[],np=[],off=[];T().plan[kd].pe.forEach(function(q){n[q.k]=(n[q.k]||0)+1});
-  A.units.forEach(function(u){var f=F.m[u.k],li=function(t,w){return '<li><b>'+esc(u.id)+'</b> '+t+(w?'<small>'+esc(w)+'</small>':'')+'</li>'};
-    if(!f||f.ps)off.push(li(esc(u.st),f?'from PE Schedule':'masterplan status'));if(f&&u.st0!==u.st)ch.push(li(esc(u.st0)+' → '+esc(u.st),u.w));
-    if(u.st==='AV'&&!n[u.k])no.push(li('AV, no PE planned',u.w));if(u.st!=='AV'&&n[u.k])np.push(li(esc(u.st)+', '+n[u.k]+' PE still planned',u.w))});
-  var box=function(t,a){return '<div><h4>'+t+' ('+a.length+')</h4>'+(a.length?'<ul>'+a.join('')+'</ul>':'<p>None</p>')+'</div>'};
-  return '<details class="mp-sy"'+(V.sl?' open':'')+' ontoggle="MP.sl(this.open)"><summary>Status follows Fleet Deployment ('+esc(F.label)+') · '+ch.length+' changed · '+no.length+' AV without PE · '+np.length+' not AV with PE · '+off.length+' not on Fleet</summary><div class="mp-syg">'
-    +box('Status changed by Fleet',ch)+box('AV, but no PE planned',no)+box('Not AV, but PE still planned',np)+box('Not on Fleet',off)+'</div></details>'}
+function stList(){return '<div class="mp-stm"><b>Status set manually in Masterplan</b></div>'}
 function actSrc(kd){return V.tab==='plan'||V.tab==='y1a'?a27(kd):(T().actual&&T().actual[kd])}
 /* PGC plan year in last year's format: same units in the same order; a unit that is not in the plan stays empty, shows last year's status and cannot be clicked */
 function likeY0(us){var R=((T().actual&&T().actual.pgc&&T().actual.pgc.units)||[]).filter(function(x){return !gone('pgc',x.k)}),by={},o=[],q=V.q.toUpperCase(),F=stNow('pgc');us.forEach(function(u){by[u.k]=u});
@@ -9802,7 +9809,7 @@ function y0Html(kd){var t=T(),is27=V.tab==='plan'||V.tab==='y1a',showP=V.tab==='
     +'<select onchange="MP.f(\'lv\',this.value)"><option value="">All PE</option>'+lv.map(function(l){return '<option value="'+l+'"'+(String(V.lv)===String(l)?' selected':'')+'>PE '+l+'</option>'}).join('')+'</select>'
     +'<select onchange="MP.f(\'mo\',this.value)"><option value="">All months</option>'+MONF.map(function(m,i){return '<option value="'+i+'"'+(V.mo===String(i)?' selected':'')+'>'+m.charAt(0)+m.slice(1).toLowerCase()+'</option>'}).join('')+'</select>'
     +'<input type="search" id="mpQ" placeholder="🔎 Unit…" value="'+esc(V.q)+'" oninput="MP.f(\'q\',this.value)">'+(sheet&&!PVD?'<button class="xbtn mp-rot" onclick="MP.pdf()">⬇ PDF</button>':'')+rotBtn()+'</div>';
-  if(is27&&!PVD)h+=stList(kd,A);
+  if(is27&&!PVD)h+=stList();
   h+='<div class="mp-legend">'+(kd==='coach'?'<span class="c60">PE60</span> 60 days <span class="c90">PE90</span> 90 days':'<span class="p30">PE30</span> 30 days <span class="p90">PE90</span> 90 days')
     +' · <span class="lg-nt">note</span> remark in the sheet'+(act&&!showP?' · each cell: PE / date / depot / PWO'+(ro()?'':' — <b>click a cell</b> to fill in or change · <span class="lg-man"></span> blue corner = entered in the dashboard'):'')+'<br>Status: <b>AV</b> available · <b>RB</b> refurbishment / overhaul · <b>STP</b> stop · <b>US</b> unserviceable · <b>MNS</b> minor service · <b>MJS</b> major service</div>';
   var cls=function(l){return kd==='coach'?(l===60?'c60':'c90'):(l===90?'p90':'p30')};
@@ -9813,7 +9820,7 @@ function y0Html(kd){var t=T(),is27=V.tab==='plan'||V.tab==='y1a',showP=V.tab==='
   groups.forEach(function(x){var c=TYC[x.t]||TYC.SPECIAL;h+='<th class="r1 gh" colspan="'+x.n+'" style="background:'+c[0]+';color:'+c[1]+'">'+esc(x.t==='SPECIAL'?'SPECIAL COACHES':x.t)+'</th>'});
   h+=lv.map(function(l){return '<th class="r1 sm" rowspan="3">PE'+l+'D</th>'}).join('')+'<th class="r1 sm" rowspan="3">SUM</th><th class="r1 sm" rowspan="3">MONTH</th></tr>';
   h+='<tr><th class="sl s1 r2">WEEK</th>'+units.map(function(u){return '<th class="r2 un" title="'+esc(u.id)+'">'+esc(u.id)+'</th>'}).join('')+'</tr>';
-  h+='<tr><th class="sl s1 r3">STATUS</th>'+units.map(function(u){var c=u.st?stCode(u.st):'–';return '<th class="r3 '+(c==='AV'?'av':c==='–'?'':c==='MNS'||c==='MJS'?'svc':'stp')+' y0st"'+(ro()||u.ghost?'':' onclick="MP.'+((V.tab==='plan'||V.tab==='y1a')?'pst':'st26')+'(\''+esc(u.k)+'\')"')+' title="'+esc(u.id+' · '+(u.st?stName(u.st)+(u.w?' ('+u.w+')':u.man?' (changed in dashboard)':A.is27?'':' (sheet: '+u.st+')'):'no status in the sheet')+(u.ghost?' · not in the '+A.year+' plan':ro()?'':' · click to change'))+'">'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody>';
+  h+='<tr><th class="sl s1 r3">STATUS</th>'+units.map(function(u){var c=u.st?stCode(u.st):'–';return '<th class="r3 '+(c==='AV'?'av':c==='–'?'':c==='MNS'||c==='MJS'?'svc':'stp')+' y0st"'+(ro()?'':' onclick="MP.'+((V.tab==='plan'||V.tab==='y1a')?'pst':'st26')+'(\''+esc(u.k)+'\')"')+' title="'+esc(u.id+' · '+(u.st?stName(u.st)+(u.w?' ('+u.w+')':u.man?' (changed in dashboard)':A.is27?'':' (sheet: '+u.st+')'):'no status in the sheet')+(ro()?'':' · click to change'))+'">'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody>';
   var ut={},ud={},tP={},tD={};
   for(var m=1;m<=12;m++){if(V.mo!==''&&+V.mo!==m-1)continue;var wks=A.weeks.filter(function(w){return w.m===m});if(!wks.length)continue;
     var mp=0,md=0,rec=m-1<=last,AR=(kd==='coach'?[{lv:0,lab:'ACTUAL'}]:[{lv:30,lab:'PE30'},{lv:90,lab:'PE90'}]).filter(function(R){return !R.lv||lok(R.lv)}),spanW=wks.length,spanA=AR.length*4,w27=function(u,w){return ro()||u.ghost?'':' onclick="MP.'+(is27?'cell':'pl')+'(\''+esc(u.k)+'\','+w+')"'};
@@ -9908,7 +9915,7 @@ function y0GridT(kd,A,units,lv0,lok,pl,ac,nt,last,cls,act){var SP=V.tab==='y0'||
   units.forEach(function(u,ui){var np=0,nd=0,sc=u.st?stCode(u.st):'–',tc='';
     if(!ui||units[ui-1].type!==u.type){for(var n=0,j=ui;j<units.length&&units[j].type===u.type;j++)n++;var c0=TYC[u.type]||TYC.SPECIAL;tc='<th class="sl q0 gh" rowspan="'+n+'" style="background:'+c0[0]+';color:'+c0[1]+'">'+esc(u.type==='SPECIAL'?'SPECIAL COACHES':u.type)+'</th>'}
     h+='<tr>'+tc+'<th class="sl q1 un" title="'+esc(u.id)+'">'+esc(u.id)+'</th>'
-      +'<th class="sl q2 '+(sc==='AV'?'av':sc==='–'?'':sc==='MNS'||sc==='MJS'?'svc':'stp')+' y0st"'+(ro()||u.ghost?'':' onclick="MP.'+((V.tab==='plan'||V.tab==='y1a')?'pst':'st26')+'(\''+esc(u.k)+'\')"')+' title="'+esc(u.id+' · '+(u.st?stName(u.st)+(u.w?' ('+u.w+')':u.man?' (changed in dashboard)':A.is27?'':' (sheet: '+u.st+')'):'no status in the sheet')+(u.ghost?' · not in the '+A.year+' plan':ro()?'':' · click to change'))+'">'+esc(sc)+'</th>';
+      +'<th class="sl q2 '+(sc==='AV'?'av':sc==='–'?'':sc==='MNS'||sc==='MJS'?'svc':'stp')+' y0st"'+(ro()?'':' onclick="MP.'+((V.tab==='plan'||V.tab==='y1a')?'pst':'st26')+'(\''+esc(u.k)+'\')"')+' title="'+esc(u.id+' · '+(u.st?stName(u.st)+(u.w?' ('+u.w+')':u.man?' (changed in dashboard)':A.is27?'':' (sheet: '+u.st+')'):'no status in the sheet')+(ro()?'':' · click to change'))+'">'+esc(sc)+'</th>';
     cols.forEach(function(c,i){var ck;
       if(!c.act){var qs=pl[u.k+'|'+c.w]||[],pe=qs.filter(function(q){var l=planLv(q.t);return l&&lok(l)}),no=qs.filter(function(q){return !planLv(q.t)&&q.t});
         pe.forEach(function(q){var l=planLv(q.t);cc[i][l]=(cc[i][l]||0)+1;np++});
@@ -10000,7 +10007,7 @@ function shPdf(A,isPlan){var D=shModel(A,true),us=D.us,nU=us.length,RH=6.24,PW=1
   var f='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n',of=[];ob.forEach(function(o,i){of.push(f.length);f+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});
   var xr=f.length;f+='xref\n0 '+(ob.length+1)+'\n0000000000 65535 f \n'+of.map(function(o){return ('000000000'+o).slice(-10)+' 00000 n \n'}).join('')+'trailer\n<< /Size '+(ob.length+1)+' /Root 1 0 R /Info 8 0 R >>\nstartxref\n'+xr+'\n%%EOF\n';
   var by=new Uint8Array(f.length);for(var i=0;i<f.length;i++)by[i]=f.charCodeAt(i)&255;return by}
-function render(){var el=$('mpArea');if(!el||!visible())return;var t=T();if(!t){el.innerHTML='<p>Loading…</p>';return}purge();
+function render(){var el=$('mpArea');if(!el||!visible())return;var t=T();if(!t){el.innerHTML='<p>Loading…</p>';return}purge();freezeSt();
   if(V.pv&&(!t.plan||t.plan[V.pv.kd]!==V.pv.src))V.pv=null;   /* the plan was replaced meanwhile (e.g. loaded from the cloud) */
   PVD=!!V.pv&&kind()===V.pv.kd&&V.tab==='plan';try{draw(el,t)}finally{PVD=false}
   var tt=$('mpTot');if(tt&&V.pv){var c=checkTotals(V.pv.kd,V.pv.pe);tt.innerHTML=c?(c.ok?'<b>yes ✔</b> ':'<b class="mp-bad">NO</b> ')+'('+c.tx+')':'clear the filters to check'}}
@@ -10030,14 +10037,24 @@ function unitOf(kd,k){var P=T().plan[kd];for(var i=0;i<P.units.length;i++)if(P.u
 function editDlg(kd,i){var P=T().plan[kd],p=P.pe[i],u=unitOf(kd,p.k),Y=T().plan.year,W=weeksOf(Y)[p.w-1];if(!u)return;
   var ch=chains(kd,u,P.pe.filter(function(q){return q.k===u.k})),info='';
   ch.forEach(function(c){var j=c.l.indexOf(p);if(j<0)return;var prev=j?c.l[j-1].d:c.last,next=j<c.l.length-1?c.l[j+1].d:'';
-    var g1=prev?diff(prev,p.d):null,g2=next?diff(p.d,next):null,ok=function(g){return g==null?'':g!==c.iv?' <b class="mp-bad">⚠ must be '+c.iv+' days</b>':' ✔'};
-    info+='<p>'+(ch.length>1?'<b>'+'PE '+c.iv+'</b><br>':'')+'Previous PE: '+(prev?fmt(prev)+' → gap <b>'+g1+' days</b>'+(j?ok(g1):''):'none')+'<br>Next PE: '+(next?fmt(next)+' → gap <b>'+g2+' days</b>'+ok(g2):'none in '+Y)+'</p>';});
+    var g1=prev?diff(prev,p.d):null,g2=next?diff(p.d,next):null,ok=function(g,a,b){return g==null?'':u.rel&&a<u.rel.since?' (out of service in between)':g!==c.iv?' <b class="mp-bad">⚠ must be '+c.iv+' days</b>':' ✔'};
+    info+='<p>'+(ch.length>1?'<b>'+'PE '+c.iv+'</b><br>':'')+'Previous PE: '+(prev?fmt(prev)+' → gap <b>'+g1+' days</b>'+(j?ok(g1,prev,p.d):''):'none')+'<br>Next PE: '+(next?fmt(next)+' → gap <b>'+g2+' days</b>'+ok(g2,p.d,next):'none in '+Y)+'</p>';});
   var b='<p><b>'+esc(u.id)+'</b> · '+cellTxt(kd,p)+' · week '+p.w+' ('+fmtS(W.from)+' – '+fmtS(W.to)+')<br>Planned date: <b>'+fmt(p.d)+'</b>'+plotPlan(kd,P.pe,Y).filter(function(q){return q.i===i&&q.w!==q.due}).map(function(q){return '<br>Shown in week '+q.w+', because another PE is due in week '+q.due+'. The due date stays the same.'}).join('')+(p.es?' · no last PE date (estimated)':'')+'</p>'+info;
   var oth=kd==='pgc'?[30,90].filter(function(l){return !P.pe.some(function(q){return q.k===p.k&&q.w===p.w&&isLv(q,l)})})[0]:0;if(oth)b+='<p><button class="xbtn" onclick="MP.add(\''+esc(p.k)+'\','+p.w+','+oth+')">➕ Add PE '+oth+' in this week too</button></p>';
   if(kd==='pgc')b+='<p>Type: <button class="xbtn'+(p.lv===30&&!p.a?' p':'')+'" onclick="MP.lvl('+i+',30)">PE 30</button><button class="xbtn'+(p.lv===90&&!p.a?' p':'')+'" onclick="MP.lvl('+i+',90)">PE 90</button></p>'+'<p><label>Move to week <select onchange="MP.mvw('+i+',+this.value)">'+weeksOf(Y).map(function(x){return '<option value="'+x.n+'"'+(x.n===p.w?' selected':'')+'>'+x.n+' ('+fmtS(x.from)+' – '+fmtS(x.to)+')</option>'}).join('')+'</select></label></p>';
   ov('✏️ '+esc(u.id)+' · '+cellTxt(kd,p),b,'<button class="xbtn" onclick="MP.mv('+i+',-7)">◀ 1 week earlier</button><button class="xbtn" onclick="MP.mv('+i+',7)">1 week later ▶</button><button class="xbtn" onclick="MP.mv('+i+',-1)">− 1 day</button><button class="xbtn" onclick="MP.mv('+i+',1)">+ 1 day</button><button class="xbtn mp-del" onclick="MP.rm('+i+')">🗑 Remove</button><button class="xbtn p" onclick="MP.close()">Done</button>');}
 
 
+function stOf(kd,k){var f=stNow(kd).m[k],u=unitOf(kd,k);return f?f.c:u?(u.inc?'AV':stCode(u.st)||'OFF'):'OFF'}
+function isD(){try{return !!dirty}catch(e){return true}}
+function newU(kd,k){var x=unitsFor(kd).filter(function(u){return u.k===k})[0];if(!x)return null;x=Object.assign({},x,{inc:false});if(kd==='pgc')x.g30=30;return x}
+function addU(kd,k){var x=newU(kd,k);if(x)T().plan[kd].units.push(x);return x}
+function back30(P,u){if(u.out&&u.out.pe&&u.out.pe.length)P.pe=P.pe.concat(u.out.pe);delete u.out}
+function putSt(kd,u,c){var t=T();V.pv=null;if(!t.mst||!t.mst[kd]){var m0=snapSt(kd);t.mst=t.mst||{};t.mst[kd]=m0}t.mst[kd][u.k]=c;u.st=c;u.inc=c==='AV';t.pst=t.pst||{};t.pst[u.k]=c;t.inc=t.inc||{};t.inc[kd]=t.inc[kd]||{};t.inc[kd][u.k]=u.inc}
+/* show at once and save to the cloud; when other changes were still waiting (was), the usual list asks first */
+function keep(m,was){changed();say(m);if(typeof saveDashboard==='function')return saveDashboard(was?undefined:{mp:1})}
+function relTypes(kd,u,mine){return kd==='pgc'?[30,90]:typesOf(kd,u,mine)}
+function relKeep(kd,u,n){var was=isD();u=unitOf(kd,u.k)||addU(kd,u.k);back30(T().plan[kd],u);putSt(kd,u,'AV');keep(u.id+' → AV',was);ov('Status · '+esc(u.id),'<p><b>'+esc(u.id)+'</b> is now <b>AV</b>.</p><p>Out of service for '+n+' days, less than 30, so the existing plan is kept.</p>','<button class="xbtn p" onclick="MP.close()">Close</button>')}
 window.MP={
   open:function(){document.querySelectorAll('nav.tabs .tab').forEach(function(t){t.classList.remove('on')});
     document.querySelectorAll('main > section.panel').forEach(function(p){if(p.id!=='pMP')p.style.display='none'});
@@ -10075,20 +10092,36 @@ window.MP={
     d=addD(p.d,7*(w-p.w));if(d<W.from)d=W.from;if(d>W.to)d=W.to;if(!mayEdit('pgc',p.k,i,{w:w,d:d}))return editDlg('pgc',i);p.d=d;p.w=w;p.m=1;delete p.od;changed();editDlg('pgc',i)},
   rm:function(i){var kd=kind(),p=T().plan[kd].pe[i];if(!p||!mayEdit(kd,p.k,i,null))return;T().plan[kd].pe.splice(i,1);MP.close();changed();say('PE removed — click 💾 Save')},
   lvl:function(i,l){var kd=kind(),p=T().plan[kd].pe[i];if(p.lv===l&&!p.a)return;if(!mayEdit(kd,p.k,i,{w:p.w,d:p.d,lv:l}))return;p.lv=l;delete p.a;p.m=1;changed();editDlg(kd,i);},
-  tog:function(k){if(ro())return;var kd=kind(),t=T(),P=t.plan[kd],u=unitOf(kd,k);if(!u)return;t.inc=t.inc||{};t.inc[kd]=t.inc[kd]||{};u.inc=!u.inc;t.inc[kd][k]=u.inc;
-    P.pe=P.pe.filter(function(p){return p.k!==k});
-    changed();if(u.inc)return MP.replan(k);say(u.id+' left out of the plan')},
-  sl:function(o){V.sl=o},
-  pst:function(k){if(ro())return;var kd=kind(),u=unitOf(kd,k);if(!u)return;var cur=u.inc?'AV':stCode(u.st),f=stNow(kd).m[k];
-    if(f){var np=T().plan[kd].pe.filter(function(p){return p.k===k}).length;
-      return ov('Status · '+esc(u.id),'<p>Now: <b>'+esc(stName(f.c))+'</b></p><p>'+(f.ps?'This coach is not on the Fleet board, so the status comes from <b>PE Schedule</b>. Change it there.':'The status follows <b>Fleet Deployment</b>: '+esc(f.w)+'. To change it, move the unit on the Fleet board.')+'</p><p>PE in '+planYear()+': <b>'+(np?np+' planned':'none planned')+'</b>. The status does not change the planned PE.</p>',
-        '<button class="xbtn" onclick="MP.close();MP.tog(\''+esc(k)+'\')">'+(u.inc?'Stop planning PE'+(np?' (removes '+np+')':''):'Plan PE for this unit')+'</button><button class="xbtn mp-del" onclick="MP.delU(\''+esc(k)+'\')">🗑 Remove from masterplan</button><button class="xbtn p" onclick="MP.close()">Close</button>')}
+  /* ---------- status by hand. Out of service: PE from that day on are put aside in u.out.pe. Back to AV: under 30 days they return, otherwise the release form asks for the first dates (u.rel) ---------- */
+  pst:function(k){var t=T();if(ro()||!t.plan||!t.plan[kind()])return;var kd=kind(),u=unitOf(kd,k)||newU(kd,k);if(!u)return;var cur=stOf(kd,k),x=u.out||{},td=isoOf(new Date()),n=(x.pe||[]).length;
     var bt=function(c,l){return '<button class="xbtn'+(c===cur?' p':'')+'" onclick="MP.setSt(\''+esc(k)+'\',\''+c+'\')">'+c+' · '+l+'</button>'};
-    ov('Status · '+esc(u.id),'<p>Now: <b>'+esc(cur)+'</b>. Choose the status for '+planYear()+'. Only <b>AV</b> units get PE planned.</p>',bt('AV','Available')+bt('RB','Refurbishment')+bt('STP','Stop')+bt('US','Unserviceable')+bt('MNS','Minor service')+bt('MJS','Major service')+'<button class="xbtn mp-del" onclick="MP.delU(\''+esc(k)+'\')">🗑 Remove from masterplan</button><button class="xbtn" onclick="MP.close()">Cancel</button>');},
-  setSt:function(k,c){if(ro())return;var kd=kind(),t=T(),P=t.plan[kd],u=unitOf(kd,k);if(!u)return;MP.close();
-    t.pst=t.pst||{};t.pst[k]=c;u.st=c;var inc=c==='AV';t.inc=t.inc||{};t.inc[kd]=t.inc[kd]||{};t.inc[kd][k]=inc;
-    if(inc!==!!u.inc){u.inc=inc;P.pe=P.pe.filter(function(p){return p.k!==k});if(inc){changed();return MP.replan(k)}}
-    say(u.id+' → '+c+(inc?'':' — not planned')+' — click 💾 Save');changed();},
+    ov('Status · '+esc(u.id),'<p>Now: <b>'+esc(stName(cur))+'</b>. This is for the Masterplan only. Fleet Deployment and PE Schedule do not change.</p>'
+      +'<p><b>In service</b></p><div class="mp-stb">'+bt('AV','Available')+'</div>'
+      +'<p><b>Out of service</b>: fill in the date, then choose the status</p><div class="mp-form"><label>Out of service since<input type="date" id="mpOs" max="'+td+'" value="'+(x.since||(cur==='AV'?td:''))+'"></label><label>Expected release (note only)<input type="date" id="mpOe" value="'+(x.exp||'')+'"></label></div>'
+      +'<div class="mp-stb">'+bt('RB','Refurbishment')+bt('STP','Stop')+bt('US','Unserviceable')+bt('MNS','Minor service')+bt('MJS','Major service')+'</div>'
+      +'<p class="mp-mut">Planned PE from the out of service date are hidden until the unit is AV again.'+(n?' Hidden now: '+n+' PE.':'')+' The status never changes to AV by itself.</p>',
+      '<button class="xbtn mp-del" onclick="MP.delU(\''+esc(k)+'\')">🗑 Remove from masterplan</button><button class="xbtn" onclick="MP.close()">Cancel</button>')},
+  setSt:function(k,c){if(ro())return;var kd=kind(),t=T(),cur=stOf(kd,k),td=isoOf(new Date());if(c==='AV')return cur==='AV'?MP.close():MP.relOpen(k);
+    var since=$('mpOs')?$('mpOs').value:'',exp=$('mpOe')?$('mpOe').value:'';
+    if(since?!parseIso(since)||since>td:cur==='AV')return say('⚠ Fill in the out of service date (today or earlier)');
+    if(exp&&(!parseIso(exp)||(since&&exp<since)))return say('⚠ The expected release must be after the out of service date');
+    var was=isD(),u=unitOf(kd,k)||addU(kd,k),P=t.plan[kd];if(!u)return;back30(P,u);
+    u.out={since:since,exp:exp,pe:since?P.pe.filter(function(p){return p.k===k&&p.d>=since}):[]};if(since)P.pe=P.pe.filter(function(p){return !(p.k===k&&p.d>=since)});
+    putSt(kd,u,c);MP.close();keep(u.id+' → '+c,was)},
+  relOpen:function(k){var kd=kind(),u=unitOf(kd,k)||newU(kd,k),td=isoOf(new Date()),x=u.out||{},n=x.since?diff(x.since,td):null,P=T().plan[kd],mine=P.pe.filter(function(p){return p.k===k}).concat(x.pe||[]);
+    if(n!=null&&n<30&&mine.length)return relKeep(kd,u,n);
+    var ty=relTypes(kd,u,mine),Y=planYear();
+    ov('🔓 Release form · '+esc(u.id),'<p>'+'The status becomes <b>AV</b> only after you save this form.</p>'
+      +'<div class="mp-form"><label>Out of service since<input type="date" id="mpRs" max="'+td+'" value="'+(x.since||'')+'" onchange="MP.relDays(\''+esc(k)+'\')"></label><label>Release date<input type="date" id="mpRd" max="'+td+'" value="'+td+'" onchange="MP.relDays(\''+esc(k)+'\')"></label></div>'
+      +'<p id="mpRt"></p><div class="mp-form" id="mpRf">'+ty.map(function(l){return '<label>First PE'+l+' after release<input type="date" id="mpR'+l+'" min="'+Y+'-01-01" max="'+Y+'-12-31"></label>'}).join('')+'</div>',
+      '<button class="xbtn" onclick="MP.close()">Cancel, keep the status</button><button class="xbtn p" onclick="MP.relSave(\''+esc(k)+'\')">💾 Save and plot PE</button>');MP.relDays(k)},
+  relDays:function(k){var kd=kind(),u=unitOf(kd,k)||{},a=$('mpRs').value,b=$('mpRd').value,n=a&&b?diff(a,b):null,has=T().plan[kd].pe.some(function(p){return p.k===k})||!!(u.out&&u.out.pe&&u.out.pe.length),kp=n!=null&&n<30&&has;
+    $('mpRf').style.display=kp?'none':'';$('mpRt').innerHTML=n==null?'Fill in the out of service date.':n<0?'<b class="mp-bad">The release date is before the out of service date.</b>':'Out of service: <b>'+n+' days</b>. '+(kp?'Less than 30 days, so the existing plan is kept.':'PE are plotted from these first dates, in exact steps until 31 December.')},
+  relSave:function(k){if(ro())return;var kd=kind(),t=T(),Y=planYear(),a=$('mpRs').value,b=$('mpRd').value,td=isoOf(new Date());if(!parseIso(a))return say('⚠ Fill in the out of service date');if(!parseIso(b)||b<a||b>td)return say('⚠ The release date must be between the out of service date and today');
+    var u0=unitOf(kd,k)||newU(kd,k),n=diff(a,b),P=t.plan[kd],mine=P.pe.filter(function(p){return p.k===k}).concat((u0.out&&u0.out.pe)||[]);if(n<30&&mine.length)return relKeep(kd,u0,n);
+    var f={},bad=relTypes(kd,u0,mine).filter(function(l){var v=$('mpR'+l).value;f[l]=v;return !parseIso(v)||v<b||v.slice(0,4)!==String(Y)});if(bad.length)return say('⚠ First PE'+bad[0]+': choose a date in '+Y+', on or after the release date');
+    var was=isD(),u=unitOf(kd,k)||addU(kd,k);back30(P,u);P.pe=P.pe.filter(function(p){return p.k!==k||p.d<a});u.rel={since:a,date:b,f:f};
+    Object.keys(f).forEach(function(l){ahead(f[l],+l,Y).forEach(function(d){P.pe.push({k:k,w:wkOf(d,Y),d:d,lv:+l})})});putSt(kd,u,'AV');MP.close();keep(u.id+' → AV, PE plotted from the release form',was)},
   act:function(k,m,lv,ix){if(ro())return;var kd=kind(),A=actSrc(kd);if(!A)return;var u=(A.units.filter(function(x){return x.k===k})[0])||{id:k},Y=A.year;
     var list=A.pe.filter(function(q){return q.k===k&&q.m===m&&(!lv||q.lv===lv)});
     if(list.length>1&&ix==null){ov('Actual · '+esc(u.id)+' · '+MONF[m-1],'<p>Choose the PE to change:</p>',list.map(function(q){return '<button class="xbtn" onclick="MP.act(\''+esc(k)+'\','+m+','+lv+','+A.pe.indexOf(q)+')">PE '+q.lv+' · '+(q.d?fmt(q.d):'no date')+'</button>'}).join('')+'<button class="xbtn p" onclick="MP.act(\''+esc(k)+'\','+m+','+lv+',-1)">➕ Add another</button><button class="xbtn" onclick="MP.close()">Cancel</button>');return}
@@ -10108,7 +10141,7 @@ window.MP={
   actDel:function(qi){var kd=kind(),A=actSrc(kd);if(qi<0||!A.pe[qi])return;if(!confirm('Delete this actual PE?'))return;A.pe.splice(qi,1);MP.close();changed();say('Actual PE deleted — click 💾 Save');},
   st26:function(k){if(ro())return;var kd=kind(),A=T().actual&&T().actual[kd];if(!A)return;var u=A.units.filter(function(x){return x.k===k})[0];if(!u)return;var cur=u.st?stCode(u.st):'';
     var bt=function(c,l){return '<button class="xbtn'+(c===cur?' p':'')+'" onclick="MP.setSt26(\''+esc(k)+'\',\''+c+'\')">'+c+' · '+l+'</button>'};
-    ov('Status '+A.year+' · '+esc(u.id),'<p>Now: <b>'+esc(cur||'–')+'</b>'+(u.man?' (changed in dashboard)':' (from the Excel)')+'. Choose the '+A.year+' status.</p><p class="mp-mut">This status is also used when you rebuild the '+planYear()+' plan (AV = planned). Importing the Excel again puts back the status from the sheet.</p>',bt('AV','Available')+bt('RB','Refurbishment')+bt('STP','Stop')+bt('US','Unserviceable')+bt('MNS','Minor service')+bt('MJS','Major service')+'<button class="xbtn mp-del" onclick="MP.delU(\''+esc(k)+'\')">🗑 Remove from masterplan</button><button class="xbtn" onclick="MP.close()">Cancel</button>');},
+    ov('Status '+A.year+' · '+esc(u.id),'<p>Now: <b>'+esc(cur||'–')+'</b>'+(u.man?' (changed in dashboard)':' (from the Excel)')+'. Choose the '+A.year+' status.</p><p class="mp-mut">Importing the Excel again puts back the status from the sheet.</p>',bt('AV','Available')+bt('RB','Refurbishment')+bt('STP','Stop')+bt('US','Unserviceable')+bt('MNS','Minor service')+bt('MJS','Major service')+'<button class="xbtn mp-del" onclick="MP.delU(\''+esc(k)+'\')">🗑 Remove from masterplan</button><button class="xbtn" onclick="MP.close()">Cancel</button>');},
   pl:function(k,w){if(ro())return;var kd=kind(),A=T().actual&&T().actual[kd];if(!A)return;var u=A.units.filter(function(x){return x.k===k})[0];if(!u)return;
     var wk=(A.weeks||[]).filter(function(x){return x.w===w})[0],qs=A.plan.filter(function(q){return q.k===k&&q.w===w}),cur=qs.filter(function(q){return q.t}).map(function(q){return q.t}).join(' + ');
     var b=function(lab,arr,p){return '<button class="xbtn'+(p?' p':'')+'" onclick="MP.plSet(\''+esc(k)+'\','+w+','+esc(JSON.stringify(arr)).replace(/"/g,'&quot;')+')">'+lab+'</button>'};
@@ -10124,7 +10157,7 @@ window.MP={
     A.plan=A.plan.filter(function(q){return !(q.k===k&&q.w===w)});
     if(arr.length)arr.forEach(function(t){A.plan.push({k:k,m:m,w:w,t:t,man:1})});else A.plan.push({k:k,m:m,w:w,t:'',man:1,clr:1});
     MP.close();changed();say('Week '+w+' updated — click 💾 Save')},
-  setSt26:function(k,c){if(ro())return;var kd=kind(),A=T().actual[kd],u=A.units.filter(function(x){return x.k===k})[0];if(!u)return;u.st=c;u.man=1;MP.close();changed();say(u.id+' → '+c+' ('+A.year+') — click 💾 Save');},
+  setSt26:function(k,c){if(ro())return;var kd=kind(),A=T().actual[kd],u=A.units.filter(function(x){return x.k===k})[0];if(!u)return;var was=isD();u.st=c;u.man=1;MP.close();keep(u.id+' → '+c+' ('+A.year+')',was);},
   delU:function(k){if(ro())return;var kd=kind();if(!confirm('Remove this unit from the masterplan (2026 and '+planYear()+' views and totals)? You can restore it in ⚙ Settings.'))return;var t=T();t.del=t.del||{};t.del[kd]=t.del[kd]||{};t.del[kd][k]=1;MP.close();changed();say('Unit removed — click 💾 Save')},
   undelU:function(kd,k){if(ro())return;var t=T();t.del=t.del||{};t.del[kd]=t.del[kd]||{};t.del[kd][k]=0;MP.close();changed();say('Unit restored in the '+(planYear()-1)+' views — 🛠 Rebuild to plan it in '+planYear()+' — click 💾 Save')},
   busy:function(n){if(ro())return;var t=T(),Y=planYear();t.busy=t.busy||{};t.busy[Y]=t.busy[Y]||{};if(t.busy[Y][n])delete t.busy[Y][n];else t.busy[Y][n]=1;
