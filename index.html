@@ -7867,6 +7867,7 @@ function colNo(L){var n=0;for(var i=0;i<L.length;i++)n=n*26+L.charCodeAt(i)-64;r
 function colL(n){var s='';while(n>0){var m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
 function serial(iso){var d=parseIso(iso);return d?Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/864e5):null}
 /* sheets: [{name, cells:{'B6':{v, f, s:{b,sz,u,col,fill,bd,h,wrap,date,num}}}, merges:[], cols:{B:8}, rows:{2:40}, cf:[{ref,rules:[{f,fill,col}]}], land}] */
+/* optional per sheet: freeze:{x,y} (columns / rows kept in view), titles:'4:5' (header rows repeated on every printed page), paper (8 = A3), foot; per cell style: bc (border colour), dmy (d/m/yyyy date), wrap, h; sheets.active = sheet shown first */
 function buildXlsx(sheets){
   var fonts=['<font><sz val="11"/><name val="Calibri"/></font>'],fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'],
       borders=['<border><left/><right/><top/><bottom/><diagonal/></border>'],xfs=['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'],dxfs=[],idx={};
@@ -7874,15 +7875,15 @@ function buildXlsx(sheets){
   var sid=function(s){if(!s)return 0;var k=JSON.stringify(s);if(idx[k]!=null)return idx[k];
     var fo=reg(fonts,'<font>'+(s.b?'<b/>':'')+(s.u?'<u/>':'')+'<sz val="'+(s.sz||10)+'"/>'+(s.col?'<color rgb="FF'+s.col+'"/>':'')+'<name val="Calibri"/></font>');
     var fi=s.fill?reg(fills,'<fill><patternFill patternType="solid"><fgColor rgb="FF'+s.fill+'"/><bgColor indexed="64"/></patternFill></fill>'):0;
-    var bw=s.bd==='m'?'medium':s.bd?'thin':'';var bo=bw?reg(borders,'<border><left style="'+bw+'"><color auto="1"/></left><right style="'+bw+'"><color auto="1"/></right><top style="'+bw+'"><color auto="1"/></top><bottom style="'+bw+'"><color auto="1"/></bottom><diagonal/></border>'):0;
-    var nf=s.date?164:s.num?165:0;
+    var bw=s.bd==='m'?'medium':s.bd?'thin':'',bc=s.bc?'<color rgb="FF'+s.bc+'"/>':'<color auto="1"/>';var bo=bw?reg(borders,'<border><left style="'+bw+'">'+bc+'</left><right style="'+bw+'">'+bc+'</right><top style="'+bw+'">'+bc+'</top><bottom style="'+bw+'">'+bc+'</bottom><diagonal/></border>'):0;
+    var nf=s.date?164:s.num?165:s.dmy?166:0;
     xfs.push('<xf numFmtId="'+nf+'" fontId="'+fo+'" fillId="'+fi+'" borderId="'+bo+'" xfId="0" applyFont="1"'+(fi?' applyFill="1"':'')+(bo?' applyBorder="1"':'')+(nf?' applyNumberFormat="1"':'')
       +' applyAlignment="1"><alignment horizontal="'+(s.h||'center')+'" vertical="center"'+(s.wrap?' wrapText="1"':'')+'/></xf>');
     return idx[k]=xfs.length-1;};
   var sheetXml=sheets.map(function(sh){
     var rows={};Object.keys(sh.cells).forEach(function(a){var m=a.match(/^([A-Z]+)(\d+)$/);(rows[+m[2]]=rows[+m[2]]||[]).push([colNo(m[1]),a,sh.cells[a]])});
     var x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-      +'<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews><sheetFormatPr defaultRowHeight="18" customHeight="1"/>';
+      +'<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews>'+(sh.freeze?'<sheetView workbookViewId="0" showGridLines="0"'+(sh===sheets[sheets.active||0]?' tabSelected="1"':'')+'><pane'+(sh.freeze.x?' xSplit="'+sh.freeze.x+'"':'')+' ySplit="'+sh.freeze.y+'" topLeftCell="'+colL(sh.freeze.x+1)+(sh.freeze.y+1)+'" activePane="'+(sh.freeze.x?'bottomRight':'bottomLeft')+'" state="frozen"/></sheetView>':'<sheetView workbookViewId="0" showGridLines="0"/>')+'</sheetViews><sheetFormatPr defaultRowHeight="18" customHeight="1"/>';
     var cs=Object.keys(sh.cols||{});if(cs.length)x+='<cols>'+cs.sort(function(a,b){return colNo(a)-colNo(b)}).map(function(c){var n=colNo(c);return '<col min="'+n+'" max="'+n+'" width="'+sh.cols[c]+'" customWidth="1"/>'}).join('')+'</cols>';
     x+='<sheetData>'+Object.keys(rows).map(Number).sort(function(a,b){return a-b}).map(function(r){
       var ht=(sh.rows||{})[r];return '<row r="'+r+'"'+(ht?' ht="'+ht+'" customHeight="1"':'')+'>'+rows[r].sort(function(a,b){return a[0]-b[0]}).map(function(c){var v=c[2],s=sid(v.s);
@@ -7894,19 +7895,19 @@ function buildXlsx(sheets){
     var pr=1;(sh.cf||[]).forEach(function(c){x+='<conditionalFormatting sqref="'+c.ref+'">'+c.rules.map(function(ru){
       dxfs.push('<dxf>'+(ru.col?'<font><color rgb="FF'+ru.col+'"/></font>':'')+(ru.fill?'<fill><patternFill><bgColor rgb="FF'+ru.fill+'"/></patternFill></fill>':'')+'</dxf>');
       return '<cfRule type="expression" dxfId="'+(dxfs.length-1)+'" priority="'+(pr++)+'"><formula>'+xmlEsc(ru.f)+'</formula></cfRule>'}).join('')+'</conditionalFormatting>'});
-    x+='<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="'+(sh.land?'landscape':'portrait')+'" fitToWidth="1" fitToHeight="0"/></worksheet>';
+    x+='<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="'+(sh.paper||9)+'" orientation="'+(sh.land?'landscape':'portrait')+'" fitToWidth="1" fitToHeight="0"/>'+(sh.foot?'<headerFooter><oddFooter>'+xmlEsc(sh.foot)+'</oddFooter></headerFooter>':'')+'</worksheet>';
     return x;});
   var z=new JSZip();
   z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
     +sheets.map(function(s,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'}).join('')+'</Types>');
   z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
-  z.file('xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="'+(sheets.length-1)+'"/></bookViews><sheets>'
-    +sheets.map(function(s,i){return '<sheet name="'+xmlEsc(s.name.slice(0,31))+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join('')+'</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>');
+  z.file('xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="'+(sheets.active!=null?sheets.active:sheets.length-1)+'"/></bookViews><sheets>'
+    +sheets.map(function(s,i){return '<sheet name="'+xmlEsc(s.name.slice(0,31))+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join('')+'</sheets>'+(sheets.some(function(s){return s.titles})?'<definedNames>'+sheets.map(function(s,i){var q=String(s.titles||'').split(':');return s.titles?'<definedName name="_xlnm.Print_Titles" localSheetId="'+i+'">\''+xmlEsc(s.name.slice(0,31))+'\'!$'+q[0]+':$'+q[1]+'</definedName>':''}).join('')+'</definedNames>':'')+'<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>');
   z.file('xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
     +sheets.map(function(s,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'}).join('')
     +'<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
   sheetXml.forEach(function(x,i){z.file('xl/worksheets/sheet'+(i+1)+'.xml',x)});
-  z.file('xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="d\\-mmm\\-yy"/><numFmt numFmtId="165" formatCode="0;[Red]\\(0\\)"/></numFmts>'
+  z.file('xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="166" formatCode="d/m/yyyy"/><numFmt numFmtId="164" formatCode="d\\-mmm\\-yy"/><numFmt numFmtId="165" formatCode="0;[Red]\\(0\\)"/></numFmts>'
     +'<fonts count="'+fonts.length+'">'+fonts.join('')+'</fonts><fills count="'+fills.length+'">'+fills.join('')+'</fills><borders count="'+borders.length+'">'+borders.join('')+'</borders>'
     +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+xfs.length+'">'+xfs.join('')+'</cellXfs>'
     +'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles><dxfs count="'+dxfs.length+'">'+dxfs.join('')+'</dxfs></styleSheet>');
@@ -8368,7 +8369,7 @@ function mount(){
   window.addEventListener('rsd-backup-applied',function(){if(visible())setTimeout(render,0)});
 }
 window.PE={
-  syncSt:syncSt,stList:function(){STOPEN=!STOPEN;render();},
+  _xlsx:buildXlsx,syncSt:syncSt,stList:function(){STOPEN=!STOPEN;render();},
   /* one unit's PE facts (coach or PGC) — used by search and the coach card */
   info:function(id){var k=fleetKey(id),out=null;
     data().groups.forEach(function(g){g.rows.forEach(function(r){if(out||fleetKey(r.id)!==k)return;var c=calc(r);
@@ -9983,32 +9984,58 @@ window.MP={
 };
 
 /* ---------- Excel download (same layout as the masterplan sheet) ---------- */
-function exportXlsx(){if(typeof XLSX==='undefined'){say('Excel tool not loaded');return}var t=T(),P=t.plan,Y=P.year,W=weeksOf(Y),wb=XLSX.utils.book_new();
-  ['coach','pgc'].forEach(function(kd){var PK=P[kd];if(!PK)return;var units=PK.units,shL=kd==='coach'?[90,60]:[30,90],N=2+units.length,by={};
-    PK.pe.forEach(function(p){(by[p.k+'|'+p.w]=by[p.k+'|'+p.w]||[]).push(p)});
-    var a=[[(kd==='coach'?'COACHES':'PGC')+' MASTERPLAN FOR YEAR '+Y],[],['MONTH','WEEK'].concat(units.map(function(u){return u.type==='SPECIAL'?'SPECIAL COACHES':u.type})).concat(shL.map(function(l){return 'PE '+l})).concat(['SUM WEEKLY','SUM MONTHLY']),
-      ['','UNIT'].concat(units.map(function(u){return u.id})),['','STATUS'].concat(units.map(function(u){return u.inc?'AV':(u.st&&!/^AV/.test(u.st)?stCode(u.st):'STP')}))],merges=[],mt={};
-    W.forEach(function(w){var s=0;units.forEach(function(u){(by[u.k+'|'+w.n]||[]).forEach(function(p){var o={};addCount(kd,o,p);shL.forEach(function(l){s+=o[l]||0})})});mt[w.m]=(mt[w.m]||0)+s});
-    var prev=-1,mStart=0,tot={},ut=units.map(function(){return 0});
-    W.forEach(function(w){var first=w.m!==prev,c={},row=[first?MONF[w.m]:'',w.n];
-      if(first){if(prev>=0&&a.length-1>mStart){merges.push({s:{r:mStart,c:0},e:{r:a.length-1,c:0}},{s:{r:mStart,c:N+3},e:{r:a.length-1,c:N+3}})}mStart=a.length}prev=w.m;
-      units.forEach(function(u,ui){var ps=by[u.k+'|'+w.n]||[];ps.forEach(function(p){addCount(kd,c,p)});ut[ui]+=ps.length;row.push(ps.map(function(p){return kd==='coach'?'PE '+p.lv:(p.a?'PE90+30':'PE'+p.lv)}).join(', '))});
-      var s=0;shL.forEach(function(l){row.push(c[l]||0);s+=c[l]||0;tot[l]=(tot[l]||0)+(c[l]||0)});row.push(s,first?mt[w.m]:'');a.push(row);});
-    if(a.length-1>mStart)merges.push({s:{r:mStart,c:0},e:{r:a.length-1,c:0}},{s:{r:mStart,c:N+3},e:{r:a.length-1,c:N+3}});
-    var gt=0;shL.forEach(function(l){gt+=tot[l]||0});a.push(['TOTAL '+Y,''].concat(ut.map(function(n){return n||''})).concat(shL.map(function(l){return tot[l]||0})).concat([gt,gt]));
-    var gs=2;for(var i=1;i<=units.length;i++){if(i===units.length||units[i].type!==units[gs-2].type){if(2+i-1>gs)merges.push({s:{r:2,c:gs},e:{r:2,c:2+i-1}});gs=2+i}}
-    var ws=XLSX.utils.aoa_to_sheet(a);ws['!merges']=merges;ws['!cols']=[{wch:11},{wch:9}].concat(units.map(function(){return {wch:kd==='coach'?9:10}})).concat([{wch:7},{wch:7},{wch:9},{wch:10}]);
-    ws['!freeze']={xSplit:2,ySplit:5};XLSX.utils.book_append_sheet(wb,ws,(kd==='coach'?'MASTERPLAN COACH ':'MASTERPLAN PGC ')+Y);});
-  var s=[['PE MASTERPLAN '+Y+' — SUMMARY'],['Made '+fmt(String(P.at||'').slice(0,10))+' from PE Schedule last PE dates'+(t.actual&&t.actual.coach?' and '+t.actual.coach.file:'')+(t.actual&&t.actual.pgc?' / '+t.actual.pgc.file:'')],[]];
-  ['coach','pgc'].forEach(function(kd){if(!P[kd])return;var lv=lvKeys(kd),am=actMonthly(kd),pm=planMonthly(kd,P);
-    s.push([kd==='coach'?'COACH':'PGC'],['Month'].concat(lv.map(function(l){return (Y-1)+' actual PE '+l})).concat([(Y-1)+' actual total']).concat(lv.map(function(l){return Y+' plan PE '+l})).concat([Y+' plan total']));
-    for(var i=0;i<12;i++){var rec=am&&i<=am.last,ra=0,rp=0,row=[MONF[i]];lv.forEach(function(l){var v=rec?am.m[l][i]:'';row.push(v);if(rec)ra+=v});row.push(rec?ra:'');lv.forEach(function(l){row.push(pm[l][i]);rp+=pm[l][i]});row.push(rp);s.push(row)}
-    var tr=['TOTAL'],x=0,y=0;lv.forEach(function(l){var v=am?am.m[l].reduce(function(q,n,j){return q+(j<=am.last?n:0)},0):'';tr.push(v);x+=v||0});tr.push(am?x:'');lv.forEach(function(l){var v=pm[l].reduce(function(q,n){return q+n},0);tr.push(v);y+=v});tr.push(y);s.push(tr);
-    if(am&&am.last<11)s.push(['('+(Y-1)+' actual recorded Jan–'+MON[am.last]+' only)']);s.push([]);});
-  var ss=XLSX.utils.aoa_to_sheet(s);ss['!cols']=[{wch:16},{wch:16},{wch:16},{wch:16},{wch:16},{wch:16},{wch:16}];XLSX.utils.book_append_sheet(wb,ss,'SUMMARY');
-  var out=XLSX.write(wb,{bookType:'xlsx',type:'array'}),blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fn='PE MASTERPLAN '+Y+'.xlsx';
-  if(window.rsdDownload)window.rsdDownload(blob,fn);else{var l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=fn;document.body.appendChild(l);l.click();setTimeout(function(){URL.revokeObjectURL(l.href);l.remove()},4000)}
-  say('Excel downloaded ✔');}
+/* Excel download: each sheet is read from the very table the dashboard draws (order, headings, merged cells, colours, values), so the two cannot differ.
+   The year on screen is exported, Coach + PGC, in the layout chosen with ⇄; the filters are ignored so the file is always complete. */
+function xlCol(n){var s='';while(n>0){var m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
+function xlHex(c){var m=String(c||'').match(/rgba?\(\s*(\d+)[, ]+(\d+)[, ]+(\d+)(?:[,/ ]+([\d.]+))?/);if(!m||(m[4]!=null&&+m[4]<.1))return '';return [m[1],m[2],m[3]].map(function(x){return ('0'+(+x).toString(16)).slice(-2)}).join('').toUpperCase()}
+function xlText(el){var t='',walk=function(n){[].forEach.call(n.childNodes,function(c){if(c.nodeType===3)t+=c.nodeValue;else if(c.nodeType===1){if(/^(BR|HR)$/.test(c.tagName))t+='\n';else{if(c.tagName==='SMALL'&&t&&!/\s$/.test(t))t+='\n';walk(c)}}})};walk(el);return t.trim()}
+function tableSheet(tb,o){var R0=4,cells={},merges=[],occ={},cols={},rows={},W={},H={},tall=[],wide=[],memo={},black=/\bmpf\b/.test(tb.className),BC=black?'000000':'A6A6A6',last=0;
+  var look=function(td,tr,hi){var key=[td.tagName,tr.className,hi,td.className,td.getAttribute('style')||'',td.hasAttribute('rowspan'),td.hasAttribute('onclick')].join('|');if(memo[key])return memo[key];
+    var c=getComputedStyle(td),f=xlHex(c.backgroundColor);if(!f)f=xlHex((c.backgroundImage.match(/rgba?\([^)]*\)/)||[])[0]);
+    var af=getComputedStyle(td,'::after').content,bf=getComputedStyle(td,'::before').content,q=function(x){return /^".+"$/.test(x||'')?x.slice(1,-1):''};
+    return memo[key]={s:{b:hi>=0||+c.fontWeight>=600?1:0,sz:hi>=0?10:9,col:xlHex(c.color)||'000000',fill:f&&f!=='FFFFFF'?f:(hi>=0?'F2F2F2':''),bd:1,bc:BC,wrap:1},up:c.textTransform==='uppercase',be:q(bf),af:q(af)}};
+  [].forEach.call(tb.rows,function(tr,ri){var head=tr.parentNode.tagName==='THEAD',ci=1,r=R0+ri;
+    [].forEach.call(tr.cells,function(td){while(occ[r+'|'+ci])ci++;var cs=td.colSpan||1,rs=Math.min(td.rowSpan||1,tb.rows.length-ri),L=look(td,tr,head?ri:-1),t=L.be+xlText(td)+L.af,st=L.s,v=t,m;if(L.up)v=t=t.toUpperCase();
+      if(/^\d{1,9}$/.test(t))v=+t;else if((m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))){v=Math.round((Date.UTC(+m[3],+m[2]-1,+m[1])-Date.UTC(1899,11,30))/864e5);st=Object.assign({dmy:1},st)}
+      for(var y=0;y<rs;y++)for(var x=0;x<cs;x++){occ[(r+y)+'|'+(ci+x)]=1;cells[xlCol(ci+x)+(r+y)]={v:!y&&!x?v:'',s:st}}
+      if(rs>1||cs>1)merges.push(xlCol(ci)+r+':'+xlCol(ci+cs-1)+(r+rs-1));
+      if(t){var lines=t.split('\n'),f=(st.b?1.22:1.1)*(st.sz/10),len=Math.max.apply(null,lines.map(function(x){return x.length})),word=Math.max.apply(null,t.split(/\s+/).map(function(x){return x.length}));
+        if(cs>1)wide.push([ci,cs,len*f+2]);else W[ci]=Math.max(W[ci]||0,len>15?Math.max(word*f+2.5,15):len*f+2.5);
+        tall.push([r,rs,ci,cs,lines,f,st.sz])}
+      ci+=cs;last=Math.max(last,ci-1);});});
+  for(var c=1;c<=last;c++)W[c]=Math.max(W[c]||0,5);
+  wide.forEach(function(w){var s=0,i;for(i=0;i<w[1];i++)s+=W[w[0]+i];if(s<w[2])for(i=0;i<w[1];i++)W[w[0]+i]*=w[2]/s});
+  for(var i=0;i<tb.rows.length;i++)H[R0+i]=18;
+  tall.sort(function(a,b){return a[1]-b[1]}).forEach(function(q){var w=-1.5,n=0,h=0,i;for(i=0;i<q[3];i++)w+=W[q[2]+i];q[4].forEach(function(l){n+=Math.max(1,Math.ceil(l.length*q[5]/w))});var need=n*q[6]*1.36+5;
+    for(i=0;i<q[1];i++)h+=H[q[0]+i];if(h<need)for(i=0;i<q[1];i++)H[q[0]+i]+=(need-h)/q[1]});
+  for(c=1;c<=last;c++)cols[xlCol(c)]=Math.round(W[c]*10)/10;Object.keys(H).forEach(function(k){rows[k]=Math.round(H[k]*10)/10});
+  cells.A1={v:o.title,s:{b:1,sz:16,h:'left',col:'6B2433'}};cells.A2={v:o.sub,s:{sz:10,h:'left',col:'595959'}};rows[1]=26;rows[2]=18;rows[3]=6;
+  var hr=tb.tHead.rows.length,fx=[].filter.call(tb.tHead.rows[0].cells,function(x){return /\bsl\b/.test(x.className)}).length;
+  return {name:o.name,cells:cells,merges:merges,cols:cols,rows:rows,freeze:{x:fx,y:R0-1+hr},titles:R0+':'+(R0-1+hr),land:1,paper:8,foot:'&L'+o.title+'&RPage &P of &N'}}
+function summarySheet(P,Y,made){var c={},rows={1:26,2:18,3:6},M=[],HD={b:1,bd:1,bc:'A6A6A6',fill:'6B2433',col:'FFFFFF',sz:10},T={bd:1,bc:'A6A6A6',sz:10},B={b:1,bd:1,bc:'A6A6A6',sz:10,fill:'D8E4BC'},L=function(s){return Object.assign({},s,{h:'left'})},C={60:'9DC3E6'};
+  c.A1={v:'PE MASTERPLAN '+Y+' — SUMMARY',s:{b:1,sz:16,h:'left',col:'6B2433'}};c.A2={v:made,s:{sz:10,h:'left',col:'595959'}};
+  ['coach','pgc'].filter(function(kd){return P[kd]}).forEach(function(kd,k){var x=1+k*5,lv=lvKeys(kd),pm=planMonthly(kd,P),tot={},put=function(i,r,v,s){c[xlCol(x+i)+r]={v:v,s:s}};
+    for(var i=0;i<4;i++)put(i,4,i?'':(kd==='coach'?'COACH':'PGC'),HD);M.push(xlCol(x)+'4:'+xlCol(x+3)+'4');
+    put(0,5,'MONTH',L(B));lv.forEach(function(l,j){put(j+1,5,'PE '+l,Object.assign({},B,{fill:kd==='coach'?(l===60?'9DC3E6':'92D050'):(l===30?'FFC000':'00B0F0')}))});put(3,5,'TOTAL',B);
+    for(var m=0;m<12;m++){var s=0;put(0,6+m,MONF[m],L(T));lv.forEach(function(l,j){var v=pm[l][m];s+=v;tot[l]=(tot[l]||0)+v;put(j+1,6+m,v,T)});put(3,6+m,s,Object.assign({},T,{b:1}))}
+    put(0,18,'TOTAL '+Y,L(B));lv.forEach(function(l,j){put(j+1,18,tot[l],B)});put(3,18,tot[lv[0]]+tot[lv[1]],B)});
+  c.A20={v:'STATUS CODES',s:{b:1,sz:11,h:'left'}};
+  [['AV / AVL','Available — PE planned'],['RB','Refurbishment'],['OH','Overhaul'],['MNS','Minor service'],['MJS','Major service'],['STP','Stop'],['US','Unserviceable']].forEach(function(q,i){c['A'+(21+i)]={v:q[0],s:{b:1,bd:1,bc:'A6A6A6',sz:10}};
+    ['B','C','D'].forEach(function(a,j){c[a+(21+i)]={v:j?'':q[1],s:{bd:1,bc:'A6A6A6',sz:10,h:'left'}}});M.push('B'+(21+i)+':D'+(21+i))});
+  return {name:'SUMMARY',cells:c,merges:M,rows:rows,cols:{A:16,B:12,C:12,D:12,E:4,F:16,G:12,H:12,I:12},freeze:{x:0,y:5},titles:'4:5',land:1,foot:'&LPE MASTERPLAN '+Y+'&RPage &P of &N'}}
+function exportXlsx(){if(!window.PE||!PE._xlsx||typeof JSZip==='undefined'){say('Excel tool not loaded');return}
+  var t=T(),P=t.plan,plan=V.tab==='plan'||V.tab==='y1a',Y=plan?P.year:planYear()-1,keep=Object.assign({},V),sheets=[],cur=0,box=document.createElement('div'),d=new Date(),made='Downloaded '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+(plan&&P.at?' · plan made '+dmy(String(P.at).slice(0,10)):'');
+  box.style.cssText='position:absolute;left:-99999px;top:0;width:1400px;height:10px;overflow:hidden';$('pMP').appendChild(box);
+  try{Object.assign(V,{ty:'',lv:'',mo:'',q:'',hide:false});
+    ['coach','pgc'].forEach(function(kd){[plan?'plan':'y0',plan?'y1a':'y0a'].forEach(function(tab,act){V.tab=tab;if(plan?!P[kd]:!(t.actual&&t.actual[kd]))return;
+      var here=kd===kind()&&tab===keep.tab;if(act&&!here&&!((plan?(t.act27&&t.act27[kd]):t.actual[kd].pe)||[]).length)return;
+      box.innerHTML=y0Html(kd);var tb=box.querySelector('table');if(!tb)return;if(window.rsdFixText)window.rsdFixText(tb);   /* same readable text colours as on screen */var nt=[].filter.call(box.querySelectorAll('.mp-note'),function(x){return /^\d+ boxes have/.test(x.textContent)})[0];
+      var nm=(act?'ACTUAL ':'MASTERPLAN ')+(kd==='coach'?'COACH ':'PGC ')+Y;if(here)cur=sheets.length;
+      sheets.push(tableSheet(tb,{name:nm,title:(act?'PE ACTUAL ':'PE MASTERPLAN ')+Y+' — '+(kd==='coach'?'COACH':'PGC'),sub:made+(nt?' · '+nt.textContent.replace(/ The totals above count both\./,' The SUMMARY sheet counts both.'):'')}))})});
+  }finally{Object.assign(V,keep);box.remove()}
+  if(!sheets.length){say('Nothing to download for '+Y);return}
+  if(plan)sheets.push(summarySheet(P,Y,made));sheets.active=cur;
+  return PE._xlsx(sheets).then(function(b){window.rsdDownload(b,'PE MASTERPLAN '+Y+'.xlsx');say('Excel downloaded ✔')}).catch(function(e){console.error(e);say('Excel download failed: '+e.message)})}
 
 /* ---------- mount ---------- */
 function hide(){var b=$('tabMP');if(b)b.classList.remove('on');var p=$('pMP');if(p)p.style.display='none'}
@@ -10125,6 +10152,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(!best)best=dark?[25,15,20]:[255,250,245];
     el.style.setProperty('color','rgb('+best.join(',')+')','important');}
   function fixTree(root){if(!root||root.nodeType!==1)return;try{fixOne(root);var q=root.querySelectorAll('*');for(var i=0;i<q.length;i++)fixOne(q[i]);}catch(e){}}
+  window.rsdFixText=fixTree;
   var pend=[],tm=null;function queue(n){pend.push(n);if(!tm)tm=setTimeout(function(){tm=null;var l=pend;pend=[];l.forEach(function(n){if(document.contains(n))fixTree(n)})},250);}
   setTimeout(function(){fixTree(document.body);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)queue(n);else if(n.parentElement)queue(n.parentElement)})})})
     .observe(document.body,{childList:true,subtree:true});},2700);
