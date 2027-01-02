@@ -3391,29 +3391,21 @@ window.PROJ.slides=function(p,H){
 .fb-pick{background:rgba(13,202,240,.14);border:1px solid rgba(13,202,240,.5);color:#0DCAF0;border-radius:10px;padding:4px 8px}
 .fb-trash{padding:8px 16px;border-radius:10px;border:2px dashed #AB2E3C;color:#ff6b7a;font-weight:800;cursor:pointer}
 /* spare section by depot: depots top to bottom, types side by side, units one under another; words in bold capitals (user's choice) */
-.fb-dpx,.fb-dp .tn,.fb-dp .tc>em{text-transform:uppercase;font-weight:800}
+.fb-dpx,.fb-ty .u>em{text-transform:uppercase;font-weight:800}.fb-ty .h b{text-transform:uppercase}
 .fb-dpx h4{margin:0;font-size:1rem;font-weight:800;color:#fff;padding:9px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.fb-dpx h4 span{font-size:.76rem;color:#a3a8c3;font-weight:800}
 /* one full-width block per depot, one under another; type columns the same size as the Operation train columns (118px, gap 8px), left aligned, so they line up from depot to depot (they scroll together on a phone) */
 .fb-dps{overflow-x:auto}.fb-dpl{display:flex;flex-direction:column;gap:10px;min-width:max-content}.fb-dpl>.fb-col{width:auto;min-height:0}
-.fb-dp .h,.fb-dp .h:hover{cursor:default;background:transparent}
-.fb-dp .h{min-height:0;flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;padding:8px 12px;text-align:left}.fb-dp .h b{display:inline;font-size:.95rem}
-.fb-dp .h .tt{display:inline-flex;align-items:center;gap:6px;margin-left:10px;font-size:.72rem;font-weight:800;text-transform:uppercase;color:#a3a8c3}
-.fb-dp .u{padding:8px;gap:8px;flex-direction:row;justify-content:flex-start;align-items:stretch}
-.fb-dp .fb-ty{position:relative;flex:0 0 118px;width:118px;background:#1d2029;border:2px solid #3b4050;border-radius:11px}
-.fb-dp .fb-ty .tl{flex-wrap:wrap;justify-content:center;gap:1px 2px;padding:6px 4px 5px;border-bottom:1px solid #2c2e33}.fb-dp .fb-ty .tn{flex:0 0 100%;text-align:center}.fb-dp .fb-ty .tl b{margin-left:0}
-.fb-dp .fb-ty .fb-ta{position:absolute;top:4px;left:4px}.fb-dp .fb-ty .tc{margin:0;padding:7px}
-.fb-dp .tl,.fb-dpx .tl{display:flex;align-items:center;gap:3px;font-size:.7rem;color:#a3a8c3;min-height:24px}.fb-dp .tl b{margin-left:auto;color:#fff;font-size:.82rem}.fb-dpx .tl{gap:6px;font-size:.8rem}.fb-dpx .tl b{color:#fff}
-.fb-dp .tn{background:transparent;border:0;padding:2px 0;font-family:inherit;font-size:.7rem;text-align:left;color:#fff;cursor:pointer;white-space:nowrap}.fb-dp .tn:hover{text-decoration:underline}
+.fb-dp>.h,.fb-dp>.h:hover{cursor:default;background:transparent}
+.fb-dp>.h{min-height:0;flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;padding:8px 12px;text-align:left}.fb-dp>.h b{display:inline;font-size:.95rem}
+.fb-dp>.h .tt{display:inline-flex;align-items:center;gap:6px;margin-left:10px;font-size:.72rem;font-weight:800;text-transform:uppercase;color:#a3a8c3}
+.fb-dp>.u{padding:8px;gap:8px;flex-direction:row;justify-content:flex-start;align-items:stretch}
+.fb-dp>.u>.fb-ty{flex:0 0 118px;width:118px}.fb-ty.dropok{outline:0}.fb-ty .u>em{font-style:normal;font-size:.58rem;color:#a3a8c3;text-align:center;letter-spacing:.5px}
+.fb-dpx .tl{display:flex;align-items:center;gap:6px;font-size:.8rem;color:#a3a8c3;min-height:24px}.fb-dpx .tl b{color:#fff}
 .fb-ta{background:transparent;border:0;color:#a3a8c3;font-size:.8rem;line-height:1;padding:2px 1px;cursor:pointer}
-.fb-add{flex:0 0 auto;width:20px;height:20px;margin-left:4px;padding:0;border:1px solid #3b4050;border-radius:6px;background:transparent;color:#a3a8c3;font-size:.9rem;font-weight:800;line-height:1;cursor:pointer}.fb-add:hover{background:#AF1763;color:#fff}
-.fb-dp .tc,.fb-dpx .tc{display:flex;flex-direction:column;gap:4px;margin-top:3px}.fb-dp .tc>em{font-style:normal;font-size:.58rem;color:#a3a8c3;text-align:center;letter-spacing:.5px}.fb-dpx .tc{width:104px}
+.fb-dpx .tc{display:flex;flex-direction:column;gap:4px;margin-top:3px;width:104px}
 /* PE label under the number, inside the box, so it never covers it */
 #pFleet .fb-chip.sp .fb-pe{position:static;display:block;width:max-content;max-width:100%;margin:3px auto 0;font-size:.56rem;letter-spacing:0;color:#fff;text-align:center;box-shadow:none}
 .fb-chip.sp .fb-eng{top:12px}
-.fb-rm{position:absolute;right:2px;top:3px;width:18px;height:18px;padding:0;border:0;border-radius:5px;background:transparent;color:#000;font-size:.9rem;font-weight:800;line-height:1;opacity:.55;cursor:pointer}.fb-rm::before{content:"×"}.fb-rm:hover,.fb-rm:focus-visible{opacity:1;background:rgba(255,255,255,.55)}
-body.viewonly .fb-rm{display:none}
-#ovFbAdd .btn.primary{background:#702536;color:#fff}
-.fb-addmsg{margin-top:10px;font-size:.84rem;line-height:1.4;min-height:1.4em}.fb-addmsg.warn{border:2px solid #d98a00;border-radius:9px;padding:9px 11px;font-weight:700}
 .fb-dpx{margin-top:12px;border:2px dashed #3b4050;border-radius:11px;padding-bottom:10px}.fb-dpxg{display:flex;flex-wrap:wrap;gap:10px 26px;padding:0 12px}.fb-dpxg>div{min-width:150px}
 .fb-col.hid{display:none}.fb-dragging .fb-col.hid{display:flex}
 .fb-chip[draggable]{cursor:grab}.fb-chip[draggable]:active{cursor:grabbing}
@@ -3534,10 +3526,10 @@ function changed(){var y=window.scrollY;if(window.PE&&PE.syncSt)PE.syncSt();   /
   if(typeof touched==='function')touched();render();window.scrollTo(0,y);
   if(autoSync()&&boards()[curDate()]){clearTimeout(_syncT);var d=curDate();_syncT=setTimeout(function(){syncDaily(d,true)},700);}}
 var PEMAP={};
-function chip(u,loc,rm){var c=classOf(u.id),k=colr(c),sel=loc&&SEL.indexOf(loc.join('|'))>=0,pk=String(u.id).toUpperCase().replace(/\s+/g,''),pe=PEMAP[c==='PGC'?pk.replace(/\D/g,''):pk];
-  return '<span class="fb-chip'+(rm?' sp':'')+(u.note?' n':'')+(sel?' sel':'')+'" style="background:'+k[1]+';color:'+k[2]+'" title="'+esc(u.id+' · '+c+(u.note?' — '+u.note:'')+' · drag to move · double-click: note · right-click: change number')+'"'
+function chip(u,loc,sp){var c=classOf(u.id),k=colr(c),sel=loc&&SEL.indexOf(loc.join('|'))>=0,pk=String(u.id).toUpperCase().replace(/\s+/g,''),pe=PEMAP[c==='PGC'?pk.replace(/\D/g,''):pk];
+  return '<span class="fb-chip'+(sp?' sp':'')+(u.note?' n':'')+(sel?' sel':'')+'" style="background:'+k[1]+';color:'+k[2]+'" title="'+esc(u.id+' · '+c+(u.note?' — '+u.note:'')+' · drag to move · double-click: note · right-click: change number')+'"'
     +(loc?' draggable="true" data-loc="'+loc.join('|')+'" ondragstart="FLEET.dragStart(event)" ondragend="FLEET.dragEnd(event)" onclick="FLEET.tapChip(event,this)" ondblclick="event.stopPropagation();FLEET.note(this.getAttribute(\'data-loc\'))" oncontextmenu="event.preventDefault();event.stopPropagation();FLEET.rename(this.getAttribute(\'data-loc\'))"':'')+'>'+esc(u.id)
-    +(pe?'<i class="fb-pe" title="PE planned '+esc(pe.day)+' (week '+pe.wk+')'+(pe.loc?' at '+esc(pe.loc):'')+(pe.lvl?' · '+esc(pe.lvl):'')+'">PE '+esc(pe.day.split('-').slice(0,2).join(' '))+'</i>':'')+(c==='PGC'&&loc?'<b class="fb-eng" title="Engines: click to switch 1 ⇄ 2" onclick="event.stopPropagation();FLEET.eng(\''+loc.join('|')+'\')">⚙'+(engOf(u)||'?')+'</b>':'')+(rm?'<button type="button" class="fb-rm" title="Remove '+esc(u.id)+' from this depot" aria-label="Remove '+esc(u.id)+'" onclick="event.stopPropagation();FLEET.rmSpare(\''+loc.join('|')+'\')"></button>':'')+'</span>';}
+    +(pe?'<i class="fb-pe" title="PE planned '+esc(pe.day)+' (week '+pe.wk+')'+(pe.loc?' at '+esc(pe.loc):'')+(pe.lvl?' · '+esc(pe.lvl):'')+'">PE '+esc(pe.day.split('-').slice(0,2).join(' '))+'</i>':'')+(c==='PGC'&&loc?'<b class="fb-eng" title="Engines: click to switch 1 ⇄ 2" onclick="event.stopPropagation();FLEET.eng(\''+loc.join('|')+'\')">⚙'+(engOf(u)||'?')+'</b>':'')+'</span>';}
 /* PGC engine count lives in the note as "ENGINE: n" */
 function engOf(u){var m=String(u&&u.note||'').match(/ENGINE\s*:\s*(\d+)/i);return m?+m[1]:0}
 function coaches(list){return list.filter(function(u){return classOf(u.id)!=='PGC'})}
@@ -3610,9 +3602,11 @@ function spHtml(b){var v=spView(b),key=function(o){return o.loc.join('|')},chips
     all=function(a){if(!a.length)return '';var ks=a.map(key),on=ks.every(function(k){return SEL.indexOf(k)>=0});return '<button class="fb-ta" title="Select all in this group" aria-pressed="'+on+'" onclick="event.stopPropagation();FLEET.selMany(\''+ks.join(';')+'\')">'+(on?'☑':'☐')+'</button>'},
     drop=' ondragover="FLEET.over(event)" ondragleave="FLEET.leave(event)" ondrop="FLEET.drop(event)" onclick="FLEET.tapCol(event,this)"',
     n=function(a){return a.filter(function(o){return !isEmu(o.u)}).length};
-  var add=function(dk,t,lab){return '<button type="button" class="fb-add" title="Add '+lab+'" aria-label="Add '+lab+'" onclick="event.stopPropagation();FLEET.addSpare(\''+dk+'\',\''+t+'\')">+</button>'};
-  var col=function(d,k,lab,a,c){return '<div class="fb-ty" data-type="'+k+'"><div class="tl">'+all(a)
-      +'<button type="button" class="tn" title="Edit the numbers and notes" onclick="event.stopPropagation();FLEET.editSpare(\''+d[0]+'\',\''+k+'\')">'+lab+'</button><b>'+c+'</b>'+add(d[0],k,(k==='PGC'?'a PGC to ':'a coach to '+lab+', ')+d[1])+'</div><div class="tc">'+(a.length?chips(a):'<em>No units</em>')+'</div></div>'};
+  /* same card as an Operation column: tick, ⠿ (drag all), title (click = edit window), boxes, count at the bottom */
+  var col=function(d,k,lab,a,c){var ks=a.map(key).join(';');return '<div class="fb-col fb-ty" data-type="'+k+'">'+all(a).replace('fb-ta','fb-all').replace('in this group','in this column')
+      +(a.length?'<span class="fb-grip" draggable="true" title="Drag to move the whole column\'s coaches" ondragstart="event.stopPropagation();FLEET.dragMany(event,\''+ks+'\')" ondragend="FLEET.dragEnd(event)">⠿</span>':'')
+      +'<div class="h" onclick="event.stopPropagation();FLEET.editSpare(\''+d[0]+'\',\''+k+'\')" title="Click to edit this column"><b>'+lab+'</b></div>'
+      +'<div class="u">'+(a.length?chips(a):'<em>No units</em>')+'</div><div class="f"><span>Spare</span><b>'+c+'</b></div></div>'};
   var h='<div class="fb-dps"><div class="fb-dpl">'+SPD.map(function(d){var g=v.d[d[0]],tot=0,every=[];SPT.forEach(function(t){tot+=n(g[t[0]]);every=every.concat(g[t[0]])});every=every.concat(g.pgc);
     return '<div class="fb-col fb-dp" data-drop="spare|0|@'+d[0]+'"'+drop+'><div class="h">'+all(every).replace('in this group','at this depot')+'<b>'+d[0]+'</b><span class="tt">Spare coaches <b>'+tot+'</b></span></div><div class="u">'
       +SPT.map(function(t){return col(d,t[0],t[1],g[t[0]],n(g[t[0]]))}).join('')+col(d,'PGC','PGC',g.pgc,g.pgc.length)+'</div></div>'}).join('')+'</div></div>';
@@ -3718,7 +3712,7 @@ function applySearch(){
 }
 
 /* ---------------- edit ---------------- */
-function colRef(){var b=board();return ED.sec==='detained'?b.detained[ED.gi].cols:b[ED.sec]}
+function colRef(){var b=board();if(ED.neu){var l=b.spare.slice();l.splice(ED.ci,0,ED.neu);return l}return ED.sec==='detained'?b.detained[ED.gi].cols:b[ED.sec]}
 function toLines(list){return (list||[]).map(function(u){return u.id+(u.note?'  |  '+u.note:'')}).join('\n')}
 function fromLines(t){return String(t||'').split(/\n+/).map(function(l){var p=l.split('|');var id=p.shift().trim();return id?{id:id,note:p.join('|').trim()}:null}).filter(Boolean)}
 var DRAGGING=false;
@@ -3763,9 +3757,6 @@ function spWhere(a){return a.map(function(x){return x.lab}).filter(function(x,i,
 /* a change in the spare section is saved by itself (unsaved changes are dropped when the page is opened again) */
 var _spT=null;
 function spSave(){if(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER)return;var d=curDate();clearTimeout(_spT);_spT=setTimeout(function(){if(typeof saveDashboard==='function')saveDashboard({auto:d})},1500)}
-var ADS=null;
-function addMsg(t,warn,btn){var m=document.getElementById('fbAddMsg'),b=document.getElementById('fbAddGo');if(m){m.textContent=t;m.className='fb-addmsg'+(warn?' warn':'')}if(b)b.textContent=btn||'Add'}
-function addNorm(v){v=String(v||'').toUpperCase().replace(/\s+/g,' ').trim();var k=unitKey(v),m=v.match(/^([A-Z]{2,3})\s*(\d{1,2})$/);return /^\d+$/.test(k)?k:m?m[1]+' '+m[2]:v}
 function moveOpts(){var b=board(),o='';
   var g=function(lab,list,key){o+='<optgroup label="'+lab+'">'+list.map(function(c,ci){return '<option value="'+key+'|'+ci+'">'+esc(c.name||'—')+'</option>'}).join('')+'</optgroup>'};
   g('🚆 Operation',b.service,'service|0');
@@ -3934,34 +3925,13 @@ window.FLEET={
   dailyFrom:dailyFrom,syncDaily:syncDaily,
   moveTo:function(v){if(!v||!SEL.length)return;doMove(selLocs(),v.split('|'),false);},
   dragCol:function(e,ck){SEL=colKeys(ck);if(!SEL.length){e.preventDefault();return;}e.dataTransfer.setData('text/plain',SEL.join(';'));e.dataTransfer.effectAllowed='move';DRAGGING=true;},
+  dragMany:function(e,ks){SEL=ks.split(';');e.dataTransfer.setData('text/plain',ks);e.dataTransfer.effectAllowed='move';DRAGGING=true;},
   selCol:function(ck){var a=colKeys(ck);if(colAllSel(ck))SEL=SEL.filter(function(k){return a.indexOf(k)<0});else a.forEach(function(k){if(SEL.indexOf(k)<0)SEL.push(k)});render();},
   selMany:function(ks){var a=ks.split(';'),on=a.every(function(k){return SEL.indexOf(k)>=0});if(on)SEL=SEL.filter(function(k){return a.indexOf(k)<0});else a.forEach(function(k){if(SEL.indexOf(k)<0)SEL.push(k)});render();},
   editSpare:function(dk,t){if(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER)return;var b=board(),n=b.spare.length,c=spCol(b,dk,t),a=spView(b).d[dk][t==='PGC'?'pgc':t];
-    if(a.length&&a.every(function(o){return o.loc[2]!==b.spare.indexOf(c)}))c=b.spare[a[0].loc[2]];if(b.spare.length!==n)changed();FLEET.edit('spare',0,b.spare.indexOf(c));},
+    if(a.length&&a.every(function(o){return o.loc[2]!==b.spare.indexOf(c)}))c=b.spare[a[0].loc[2]];
+    var i=b.spare.indexOf(c),neu=b.spare.length!==n?c:null;if(neu)b.spare.splice(i,1);FLEET.edit('spare',0,i,neu);},
   undo:function(){if(!UNDO.length)return;var s0=JSON.stringify(board().spare);boards()[curDate()]=JSON.parse(UNDO.pop());SEL=[];PICK=null;changed();toast('Last move undone');if(JSON.stringify(board().spare)!==s0)spSave();},
-  /* spare section: add one unit under a depot. Already somewhere else on the board → warned first, then moved (never in two places) */
-  addSpare:function(dk,t){if(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER)return;ADS={dk:dk,t:t,ok:''};
-    var o=document.getElementById('ovFbAdd');if(!o){o=document.createElement('div');o.className='overlay';o.id='ovFbAdd';document.body.appendChild(o);}
-    var eg={ASC:'2301',ABC:'4005',ADNS:'2629',AFC:'1417',SPECIAL:'AKB 3',PGC:'213'}[t],lab=t==='PGC'?'PGC':t==='SPECIAL'?'Special coach':t+' coach';
-    o.innerHTML='<div class="modal" style="max-width:440px" role="dialog" aria-modal="true" aria-labelledby="fbAddT"><div class="mhead"><h3 id="fbAddT">Add '+lab+' · '+esc(dk)+'</h3><button class="iconb" aria-label="Close" onclick="closeOv(\'ovFbAdd\')">✕</button></div>'
-      +'<div class="mbody"><div class="fb-form"><label for="fbAddId">'+(t==='PGC'?'PGC':'Coach')+' number</label><input id="fbAddId" autocomplete="off" placeholder="e.g. '+eg+'" oninput="FLEET.addType()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();FLEET.addGo()}"></div><div id="fbAddMsg" class="fb-addmsg" role="status"></div></div>'
-      +'<div class="mfoot"><button class="btn ghost" type="button" onclick="closeOv(\'ovFbAdd\')">Cancel</button><button class="btn primary" type="button" id="fbAddGo" onclick="FLEET.addGo()">Add</button></div></div>';
-    o.classList.add('show');setTimeout(function(){var i=document.getElementById('fbAddId');if(i)i.focus()},30);},
-  addType:function(){if(ADS)ADS.ok='';addMsg('')},
-  addGo:function(){if(!ADS)return;var id=addNorm(document.getElementById('fbAddId').value),k=spType(id),dk=ADS.dk;
-    if(!id)return addMsg('Type a number first.');
-    if(k==='?'||k==='OTHER'||/^(ASC|ABC|ADNS|ADNF|AFC|PGC)\b/.test(id))return addMsg(id+' is not a coach or PGC number I know. Please check it.',1);
-    var pl=placesOf(id),here=pl.filter(function(x){return x.loc[0]==='spare'&&spDepot(board().spare[x.loc[2]])===dk}),w=[],b='Add';
-    if(pl.length&&here.length===pl.length)return addMsg(id+' is already at '+dk+'.',1);
-    if(k!==ADS.t){var four=k==='PGC'||SPT.some(function(x){return x[0]===k});w.push(four?id+' is '+(k==='PGC'?'a PGC':k==='SPECIAL'?'a Special coach':'an '+k+' coach')+', so it will go under '+k+'.':id+' is an '+k+' coach. It will show under “Listed separately”.');b='Add it there';}
-    if(pl.length){w.push(id+' is already on the board: '+spWhere(pl)+'. Move it to '+dk+'?');b='Move it here';}
-    if(w.length&&ADS.ok!==id){ADS.ok=id;return addMsg(w.join(' '),1,b);}
-    UNDO.push(JSON.stringify(board()));if(UNDO.length>30)UNDO.shift();
-    var u=pl.length?pl[0].u:{id:id,note:''};pl.forEach(function(x){var i=x.list.indexOf(x.u);if(i>=0)x.list.splice(i,1)});
-    var c=spCol(board(),dk,k);if(k==='PGC')(c.pgc=c.pgc||[]).push(u);else c.units.push(u);
-    SEL=[];PICK=null;closeOv('ovFbAdd');changed();spSave();toast(u.id+(pl.length?' moved to ':' added to ')+dk,3000);},
-  rmSpare:function(key){if(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER)return;var loc=key.split('|'),u=unitAt(loc);if(!u||u.id==='?')return;
-    if(confirm('Remove '+u.id+' from '+(spDepot(colAt(loc))||colAt(loc).name||'this depot')+'?\nIt will not be on the board for '+labelOf(curDate())+' any more. You can use Undo to bring it back.'))doMove([loc],null,true);},
   render:render,board:board,classOf:classOf,
   find:function(v){SEARCH=v;applySearch();if(HITS.length===1)FLEET.jump(0,true);},
   jump:function(k,soft){var x=HITS[k];if(!x)return;var row=x.el.closest('.fb-row');
@@ -3983,7 +3953,7 @@ window.FLEET={
   addCol:function(sec,gi){var b=board(),arr=sec==='detained'?b.detained[gi||0].cols:b[sec];
     arr.push(sec==='detained'?{name:'NEW',note:'',units:[]}:{name:'NEW',note:'',units:[],pgc:[]});
     SHOW_EMPTY=true;changed();FLEET.edit(sec,gi||0,arr.length-1);},
-  edit:function(sec,gi,ci){ED={sec:sec,gi:gi,ci:ci};var c=colRef()[ci];
+  edit:function(sec,gi,ci,neu){ED={sec:sec,gi:gi,ci:ci,neu:neu||null};var c=colRef()[ci];
     document.getElementById('fbFormTitle').textContent=(sec==='service'?'Train service':sec==='spare'?'Depot (spare)':'Detained — '+board().detained[gi].name)+' column';
     document.getElementById('fbForm').innerHTML='<div class="fb-form">'
       +'<label>Column title</label><input id="fbName" value="'+esc(c.name)+'">'
@@ -3999,6 +3969,7 @@ window.FLEET={
       placesOf(u.id).forEach(function(x){if(ED.sec==='spare'||x.loc[0]==='spare')dup.push(x)})});
     if(dup.length&&!confirm(dup.map(function(x){return x.u.id+' is already on the board: '+x.lab}).join('\n')+'\n\nOK = move here\nCancel = go back and change the list'))return;
     dup.forEach(function(x){var i=x.list.indexOf(x.u);if(i>=0)x.list.splice(i,1)});
+    if(ED.neu){board().spare.splice(ED.ci,0,ED.neu);ED.neu=null}
     c.name=document.getElementById('fbName').value.trim();c.note=document.getElementById('fbNote').value.trim();
     c.units=fromLines(document.getElementById('fbUnits').value);
     var p=document.getElementById('fbPgc');if(p)c.pgc=fromLines(p.value);
