@@ -7345,6 +7345,8 @@ body.viewonly #pPE .wk-x,body.viewonly #pPE .wg-x,body.viewonly #pPE .wg-add,bod
 #pPE .wk-col .f{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-top:1px solid #2c2e33;font-size:.7rem;color:#a3a8c3;font-weight:700}
 #pPE .wk-col .f b{color:#fff;font-size:.86rem}
 #pPE .fb-sec>h3{flex-wrap:wrap}
+#pPE .pe-tot{overflow-x:auto;margin:0 0 12px}#pPE .pe-tot table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+#pPE .pe-tot th,#pPE .pe-tot td{padding:7px 10px;text-align:center;white-space:nowrap;font-size:.78rem}#pPE .pe-tot th:first-child{text-align:left}#pPE .pe-tot td{font-size:1.05rem;font-weight:800;border-top:1px solid #2c2e33}#pPE .pe-tot tbody th{border-top:1px solid #2c2e33}@media print{#pPE .pe-tot{display:none}}
 #pPE .pe-sy{margin:0 0 10px}#pPE .pe-syg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 24px;margin-top:10px}
 #pPE .pe-syg h4{margin:0 0 6px;font-size:.8rem}#pPE .pe-syg h4 span{color:#a3a8c3}#pPE .pe-syg ul{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;font-size:.78rem}
 #pPE .pe-syg li{padding:4px 0;border-bottom:1px solid #2c2e33}#pPE .pe-syg small{display:block;color:#a3a8c3}#pPE .pe-syg p{margin:0;font-size:.78rem;color:#a3a8c3}@media print{#pPE .pe-sy{display:none}}
@@ -7525,6 +7527,10 @@ function syncSt(){if(typeof S==='undefined'||!S||!S.peSchedule||!S.peSchedule.gr
   D.groups.forEach(function(g){g.rows.forEach(function(r){var f=F.m[fleetKey(r.id)];if(!f)return;var st=fleetSt(f);if(r.st===st)return;
     (D.stLog=D.stLog||[]).unshift({id:r.id,from:r.st||'',to:st,w:f.where,d:F.date});r.st=st;n++;});});
   if(D.stLog&&D.stLog.length>300)D.stLog.length=300;return n}
+/* totals of ACTIVE coaches only (IN OPERATIONS = on a train or spare on Fleet), per coach type + grand total; filters ignored */
+function totHtml(D){var n=0,G=D.groups.filter(function(g){return g.rows.length}).map(function(g){var a=g.rows.filter(function(r){return r.st==='IN OPERATIONS'}).length;n+=a;return {g:g,a:a}});
+  return '<div class="pe-tot"><table><thead><tr><th>Active coaches</th>'+G.map(function(o){var c=TYC[grpType(o.g)];return '<th><span class="pill" style="background:'+c[0]+';color:'+c[1]+'">'+esc(o.g.name.replace(/\s*COACHES$/,''))+'</span></th>'}).join('')+'<th>TOTAL ACTIVE</th></tr></thead>'
+    +'<tbody><tr><th>Total</th>'+G.map(function(o){return '<td>'+o.a+'</td>'}).join('')+'<td class="sum">'+n+'</td></tr></tbody></table></div>'}
 function syncHtml(D){var F=window.FLEET&&FLEET.coachMap?FLEET.coachMap():null;if(!F||!F.n)return '';var have={},off=[],na=0,log=D.stLog||[];
   D.groups.forEach(function(g){g.rows.forEach(function(r){var k=fleetKey(r.id);have[k]=1;if(!F.m[k])off.push(r);if(r.st!=='IN OPERATIONS')na++;})});
   var extra=Object.keys(F.m).filter(function(k){return !have[k]}).map(function(k){return F.m[k]});
@@ -8228,7 +8234,7 @@ function render(){
   if(total)h+=forecastHtml()+planHtml();
   h+='<div id="peWkPrint"></div>';
   h+='<div class="fb-sec pe-sheet"><h3>📋 PE 60 &amp; PE 90 Schedule <span class="ct">'+(PS||TY||Q||STF||FN?'filtered · ':'')+'click a coach to edit</span></h3>'
-    +(total?syncHtml(D):'')
+    +(total?syncHtml(D)+totHtml(D):'')
     +'<div class="pe-print-h">'+esc(D.title)+'<br>'+esc(D.sub)+'<br>YEAR : '+esc(D.year)+'</div>'
     +'<div class="pe-tw"><table class="pe"><thead><tr><th>No.</th><th>Coach number</th><th>Last PE date</th><th>PE location</th><th>Next PE date</th><th>Status</th><th>PE status</th><th>Days due</th>'
     +'<th>Year of refurb.</th><th>Refurbishment by</th><th>Remarks</th></tr></thead><tbody>';
