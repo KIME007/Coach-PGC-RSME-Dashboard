@@ -1311,12 +1311,14 @@ function yrStash(){                       /* park the live dataset under the cur
 let yrSrcLabel=null;
 function setYear(y){
   y=+y;if(!isFinite(y)||y===RS_YEAR){buildYearSelect();return;}
+  const mpw=dirty&&window._mpOther;
   yrStash();
   RS_YEAR=y;
   try{localStorage.setItem(LSYSEL,String(y))}catch(e){}
   const rec=yrLoadAll()[String(y)];
   if(rec&&rec.data){S=onlySystemFailures(rec.data);lastSaved=rec.saved||null;yrSrcLabel=rec.src||null;setDirty(!!rec.dirty);}
   else{S=onlySystemFailures(y===BASE_YEAR?deep(DATA):blankYear());lastSaved=null;yrSrcLabel=null;setDirty(false);}
+  if(mpw)setDirty(true);
   applyYear();
 }
 /* propagate the selected year to every module that prints or filters by year */
@@ -9265,12 +9267,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="mpCss" data-keep>
 .mp-pv{border:3px solid #702536;border-radius:12px;background:#FFF6DF;color:#3B2530;padding:12px 14px;margin:0 0 12px}.mp-pv .big{font-size:1.05rem;color:#702536}.mp-pvt{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}.mp-pvb{display:flex;gap:8px;flex-wrap:wrap}.mp-pv p{margin:8px 0}.mp-ck{margin:8px 0;padding-left:20px;line-height:1.6}.mp-pd{margin-top:10px}.mp-pd summary{cursor:pointer;font-weight:800}.mp-pdw{overflow-x:auto;max-height:420px;overflow-y:auto;margin-top:6px;background:#fff;border:1px solid #d9c9ad;border-radius:8px}.mp-pdw table{border-collapse:collapse;width:100%;font-size:.74rem;color:#3B2530}.mp-pdw td,.mp-pdw th{padding:4px 8px;text-align:left;white-space:nowrap;border-bottom:1px solid #eee3cf}.mp-pdw tr.f>*{border-top:2px solid #c9b48c}.mp-pdw td.p30{background:#FFC000;color:#1a1a1a;font-weight:800}.mp-pdw td.p90{background:#00B0F0;color:#1a1a1a;font-weight:800}.mp-pdw td.ls{color:#6b5a45}.mp-pdw span{display:inline-block;min-width:74px;margin-right:6px;font-weight:700}.mp-pdw span i{font-style:normal;font-weight:400;color:#6b5a45}.mp-pdw span.ov,.mp-pdw span.ov i{color:#b00020;font-weight:800}
 #pMP .mp-views{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:2px 0 10px}
-#pMP .mp-vg{display:inline-flex;align-items:center;gap:8px}
-#pMP .mp-vg>b{font-size:.95rem;font-weight:800;color:var(--xc-ink)}
-#pMP .mp-views .mp-seg button{padding:9px 16px;font-size:.88rem;white-space:nowrap}
-#pMP .mp-views .mp-seg button+button{border-left:1px solid var(--xc-line)}
+#pMP .mp-yr{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;font-weight:800;color:var(--xc-ink)}
+#pMP .mp-seg button{height:34px;box-sizing:border-box;white-space:nowrap}
+#pMP .mp-views .mp-seg{background:var(--xc-card)}
+#pMP .mp-views .mp-seg button,#pMP .mp-views .mp-seg select{background:transparent}
 #pMP .mp-views .mp-seg button.on{background:#6b2433;color:#fff}
-#pMP .mp-views .mp-seg button:focus-visible{outline:2px solid var(--xc-gold);outline-offset:-3px}
+#pMP .mp-ys button{padding:7px 13px;font-size:1rem;line-height:1}
+#pMP .mp-ys button:disabled{opacity:.3;cursor:not-allowed}
+#pMP .mp-ys select{-webkit-appearance:none;appearance:none;border:0;border-left:1px solid var(--xc-line);border-right:1px solid var(--xc-line);border-radius:0;margin:0;height:34px;min-width:74px;padding:0 12px;font:inherit;font-size:.82rem;font-weight:800;color:var(--xc-ink);text-align:center;text-align-last:center;cursor:pointer}
+#pMP .mp-views button:focus-visible,#pMP .mp-views select:focus-visible{outline:2px solid var(--xc-gold);outline-offset:-3px}
 /* ===== Annual PE Masterplan (Excel-like) ===== */
 #pMP{color:var(--xc-ink)}
 #pMP .mp-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:6px}
@@ -9419,7 +9424,7 @@ table.mpf td.e{cursor:pointer}table.mpf td.e:hover{background:#fff3b0}
 table.mpf td.p30,table.mpf td.p30:hover{background:#fc0}table.mpf td.p90,table.mpf td.p90:hover{background:#00b0f0}
 table.mpf td.a30{background:#ffc000}table.mpf td.a90{background:#00b0f0}
 @media (max-width:760px){table.mpf .s0{position:static}table.mpf thead .s0{position:sticky;left:auto;z-index:3}table.mpf .s1{left:0}}
-@media (max-width:760px){#pMP h2{font-size:1.2rem;width:100%}#pMP .mp-top .xbtn{flex:1 1 calc(50% - 6px);justify-content:center}#pMP .mp-wrap{max-height:68vh}#pMP .mp-views{gap:8px}#pMP .mp-vg{width:100%}#pMP .mp-views .mp-seg{flex:1}#pMP .mp-views .mp-seg button{flex:1;min-height:44px;padding:9px 8px}}
+@media (max-width:760px){#pMP h2{font-size:1.2rem;width:100%}#pMP .mp-top .xbtn{flex:1 1 calc(50% - 6px);justify-content:center}#pMP .mp-wrap{max-height:68vh}#pMP .mp-views{gap:8px;flex-wrap:nowrap}#pMP .mp-views>.mp-seg{flex:1}#pMP .mp-views>.mp-seg button{flex:1;padding:7px 6px}#pMP .mp-seg button,#pMP .mp-ys select{height:44px}#pMP .mp-ys select{min-width:58px;padding:0 6px}}
 @media print{#pMP .mp-top,#pMP .mp-views,#pMP .mp-bar{display:none}}
 </style>
 <script id="mpJs">
@@ -9440,7 +9445,7 @@ var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'
 var MONF=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 var TYPES=['AFC','ADNS','ADNF','ABC','ASC','SPECIAL'];
 var TYC={AFC:['#2ecc40','#0b1a0d'],ADNS:['#2f7fe0','#fff'],ADNF:['#9437ff','#fff'],ABC:['#ffd60a','#1a1a1a'],ASC:['#e5383b','#fff'],SPECIAL:['#ff9300','#1a1a1a'],UMW:['#7a3e9d','#fff'],INKA:['#0e8a7d','#fff'],PGC:['#7a3e9d','#fff']};
-var V={tab:'plan',ty:'',lv:'',mo:'',q:'',hide:false,rot:(function(){try{return localStorage.getItem('mpRot')!=='0'}catch(e){return true}})()};
+var V={tab:'plan',ty:'',lv:'',mo:'',q:'',hide:false,rot:(function(){try{return localStorage.getItem('mpRot')!=='0'}catch(e){return true}})(),kd:'',F:{}},SV=(function(){try{return JSON.parse(localStorage.getItem('mpView'))||{}}catch(e){return {}}})();
 function $(i){return document.getElementById(i)}
 function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function p2(n){return String(n).padStart(2,'0')}
@@ -9455,11 +9460,28 @@ function ro(){if(PVD)return true;try{return !!RSD_VIEWER}catch(e){return false}}
 function kind(){try{return section==='pgc'?'pgc':'coach'}catch(e){return 'coach'}}
 function stCode(s){s=String(s||'').toUpperCase();return /MINOR\s*SERV|^MNS/.test(s)?'MNS':/MAJOR\s*SERV|^MJS/.test(s)?'MJS':/^AV/.test(s)?'AV':/REFURB|^RB|^OH/.test(s)?'RB':/^STO?P/.test(s)?'STP':/UNSERV|^US/.test(s)?'US':s.slice(0,4)}
 function stName(s){var c=stCode(s);return {AV:'AV — available',RB:'RB — refurbishment',STP:'STP — stop',US:'US — unserviceable',MNS:'MNS — minor service',MJS:'MJS — major service'}[c]||s}
-function T(){if(typeof S==='undefined'||!S)return null;if(!S.masterplan||typeof S.masterplan!=='object')S.masterplan={};return S.masterplan}
-function baseYear(){try{return +RS_YEAR||new Date().getFullYear()}catch(e){return new Date().getFullYear()}}
+/* The masterplan is stored with the reporting year it was made in (plan of the next year + actual of the year itself). Its own year selector is separate:
+   every stored masterplan is listed, whatever reporting year is chosen at the top. MD = the data set that holds the year on the screen, MY = its reporting year. */
+var MD=null,MY=0,MS=null,OT=[];
+function mpHas(d){var m=d&&d.masterplan;return !!(m&&((m.plan&&(m.plan.coach||m.plan.pgc))||(m.actual&&(m.actual.coach||m.actual.pgc))))}
+function mpYears(){var L={},add=function(y,d){var m=d&&d.masterplan,p,a;if(!m)return;p=m.plan;a=m.actual;if(p&&p.year&&(p.coach||p.pgc)&&(!L[p.year]||L[p.year].s!=='p'))L[p.year]={y:+p.year,d:d,dy:y,s:'p'};
+    a=a&&(a.coach||a.pgc);if(a){var ay=+a.year||(p&&p.year?p.year-1:y);if(!L[ay])L[ay]={y:ay,d:d,dy:y,s:'a'}}};
+  add(rsYear(),S);OT.forEach(function(o){add(o.y,o.d)});return Object.keys(L).map(Number).sort(function(a,b){return a-b}).map(function(y){return L[y]})}
+function mpSync(){if(MS===S&&MD)return;MS=S;OT=[];V.pv=null;try{var all=yrLoadAll();Object.keys(all).sort().forEach(function(y){if(+y!==rsYear()&&all[y]&&mpHas(all[y].data))OT.push({y:+y,d:all[y].data})})}catch(e){}
+  var L=mpYears(),w=V.yr||+SV.yr,act=V.yr?V.act:!!SV.act;MD=S;MY=rsYear();if(!L.length){V.tab=act&&V.yr?'y1a':'plan';return}
+  mpGo(L.filter(function(x){return x.y===w})[0]||L[L.length-1],act)}
+function mpGo(e,act){MD=e.d;MY=e.dy;V.yr=e.y;V.act=!!act;V.tab=e.s==='p'?(act?'y1a':'plan'):(act?'y0a':'y0')}
+/* year and view on the screen; remembered for the next visit */
+function mpNote(L){var p=V.tab==='plan'||V.tab==='y1a',y=p?planYear():planYear()-1;L.forEach(function(x){if(x.d===MD&&x.s===(p?'p':'a'))y=x.y});V.yr=y;V.act=V.tab==='y1a'||V.tab==='y0a';
+  SV={yr:V.yr,act:V.act?1:0,kd:kind()};try{localStorage.setItem('mpView',JSON.stringify(SV))}catch(e){}}
+/* a change in a masterplan of another reporting year is stored with that year */
+function mpTouch(){if(!ro()&&MD&&MD!==S)try{var all=yrLoadAll(),x=all[String(MY)];if(x&&x.data){x.data.masterplan=MD.masterplan;yrSaveAll(all);window._mpOther=true}}catch(e){console.warn(e)}if(typeof touched==='function')touched()}
+function T(){if(typeof S==='undefined'||!S)return null;mpSync();if(!MD.masterplan||typeof MD.masterplan!=='object')MD.masterplan={};return MD.masterplan}
+function rsYear(){try{return +RS_YEAR||new Date().getFullYear()}catch(e){return new Date().getFullYear()}}
+function baseYear(){return MD&&MD!==S?MY:rsYear()}
 function planYear(){var t=T();return (t&&t.plan&&t.plan.year)||baseYear()+1}
 function say(m){if(typeof toast==='function')toast(m)}
-function changed(){if(typeof touched==='function')touched();render()}
+function changed(){mpTouch();render()}
 function visible(){var p=$('pMP');return !!p&&p.style.display!=='none'}
 
 /* ---------- weeks: same numbering as the MASTERPLAN Excel (Sunday weeks, week 1 holds 1 Jan; the weekly PE plan counts differently from 2027) ---------- */
@@ -9479,8 +9501,8 @@ function typeOfCoach(id){var t=String(id).toUpperCase().replace(/\s+/g,''),l=(t.
 function normType(g){var w=String(g||'').trim().toUpperCase().split(/\s+/)[0];return TYPES.indexOf(w)>=0?w:'SPECIAL'}
 function dispId(raw,type){raw=String(raw).trim();return /^\d{4}$/.test(raw)&&TYPES.indexOf(type)>=0&&type!=='SPECIAL'?type+' '+raw:raw}
 function normLoc(v){var s=String(v==null?'':v).toUpperCase();return /KLSD|KL\s*SENTRAL|^\s*KL\s*$/.test(s)?'KL SENTRAL':/KEM/.test(s)?'KEMPAS BARU':/TUM/.test(s)?'TUMPAT':/PADU/.test(s)?'PADU SEDIA':''}
-function coachRows(){var o=[];try{if(window.PE&&PE.syncSt)PE.syncSt();((S.peSchedule&&S.peSchedule.groups)||[]).forEach(function(g){(g.rows||[]).forEach(function(r){o.push(r)})})}catch(e){}return o}
-function pgcRows(){try{return (S.pePgc&&S.pePgc.rows)||[]}catch(e){return []}}
+function coachRows(){var o=[];try{var D=MD||S;if(D===S&&window.PE&&PE.syncSt)PE.syncSt();((D.peSchedule&&D.peSchedule.groups)||[]).forEach(function(g){(g.rows||[]).forEach(function(r){o.push(r)})})}catch(e){}return o}
+function pgcRows(){try{var D=MD||S;return (D.pePgc&&D.pePgc.rows)||[]}catch(e){return []}}
 
 /* ---------- import of last year's masterplan Excel (ACTUAL rows) ---------- */
 function monIdx(a){a=String(a==null?'':a).trim().toUpperCase();if(!/^[A-Z]{3,9}$/.test(a))return -1;
@@ -9765,11 +9787,11 @@ function stNow(kd){var t=T(),o={label:'',m:{}},by={};if(!t.mst||!t.mst[kd])retur
   var M=t.mst[kd]||{};Object.keys(M).forEach(function(k){var x=by[k]&&by[k].out;o.m[k]={c:M[k],w:x&&M[k]!=='AV'?[x.since?'out since '+fmt(x.since):'',x.exp?'expected release '+fmt(x.exp):''].filter(Boolean).join(' · '):''}});return o}
 /* the statuses on the screen now, of every unit */
 function snapSt(kd){var o={},q=V.q,ty=V.ty;V.q='';V.ty='';try{liveUnits(kd).forEach(function(u){o[u.k]=u.now});var A=a27(kd).units;(kd==='pgc'?likeY0(A):A).forEach(function(u){o[u.k]=u.st?stCode(u.st):'OFF'})}finally{V.q=q;V.ty=ty}return o}
-function freezeSt(){var t=T(),on=false,was=false,todo;if(!t||ro()||V.pv||!t.plan)return;todo=['coach','pgc'].filter(function(kd){return t.plan[kd]&&!(t.mst&&t.mst[kd])});if(!todo.length)return;
+function freezeSt(){var t=T(),on=false,was=false,todo;if(!t||MD!==S||ro()||V.pv||!t.plan)return;todo=['coach','pgc'].filter(function(kd){return t.plan[kd]&&!(t.mst&&t.mst[kd])});if(!todo.length)return;
   try{on=sbEnabled();if(on&&(!_auth||!window._cloudReady||_cloudBusy))return;was=!!dirty}catch(e){}   /* only on the data that came from the cloud */
-  var m={};todo.forEach(function(kd){m[kd]=snapSt(kd)});t.mst=Object.assign({},t.mst,m);if(typeof touched==='function')touched();if(on&&!was)setTimeout(function(){saveDashboard({mp:1})},0)}
+  var m={};todo.forEach(function(kd){m[kd]=snapSt(kd)});t.mst=Object.assign({},t.mst,m);mpTouch();if(on&&!was)setTimeout(function(){saveDashboard({mp:1})},0)}
 /* only for the starting values */
-function stLive(kd){var F=null,o={label:'',m:{}},code=function(det,g){return !det?'AV':/MINOR/i.test(g)?'MNS':/MAJOR/i.test(g)?'MJS':'RB'};
+function stLive(kd){if(MD&&MD!==S)return {label:'',m:{}};var F=null,o={label:'',m:{}},code=function(det,g){return !det?'AV':/MINOR/i.test(g)?'MNS':/MAJOR/i.test(g)?'MJS':'RB'};
   try{F=window.FLEET&&FLEET.coachMap?FLEET.coachMap():null}catch(e){}
   if(kd==='coach')coachRows().forEach(function(x){var c=/^IN OPERATION/i.test(x.st||'')?'AV':stCode(x.st);if(/^(AV|RB|STP|US|MNS|MJS)$/.test(c))o.m[ukey(x.id)]={c:c,w:'PE Schedule',ps:1}});
   if(!F)return o;o.label=F.label;
@@ -9805,13 +9827,14 @@ function y0Html(kd){var t=T(),is27=V.tab==='plan'||V.tab==='y1a',showP=V.tab==='
     +lv.map(function(l){return k('PE '+l+' plan / done',P[l]+' / '+D[l],last>=0&&last<11?'plan Jan–'+MON[last]+': '+Pr[l]:'')}).join('')
     +k('Total plan / done',sm(P)+' / '+sm(D),'')
     +k('Done vs plan',sm(Pr)?Math.round(sm(D)/sm(Pr)*100)+'%':'–',last>=0?'Jan–'+MON[last]+' ('+sm(D)+' of '+sm(Pr)+')':'')+'</div>';
-  h+='<div class="mp-bar">'+(kd==='coach'?'<select onchange="MP.f(\'ty\',this.value)"><option value="">All types</option>'+TYPES.filter(function(x){return A.units.some(function(u){return u.type===x})}).map(function(x){return '<option'+(V.ty===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select>':'')
+  h+='<div class="mp-bar">'+(kd==='coach'?'<select onchange="MP.f(\'ty\',this.value)"><option value="">All types</option>'+TYPES.filter(function(x){return V.ty===x||A.units.some(function(u){return u.type===x})}).map(function(x){return '<option'+(V.ty===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select>':'')
     +'<select onchange="MP.f(\'lv\',this.value)"><option value="">All PE</option>'+lv.map(function(l){return '<option value="'+l+'"'+(String(V.lv)===String(l)?' selected':'')+'>PE '+l+'</option>'}).join('')+'</select>'
     +'<select onchange="MP.f(\'mo\',this.value)"><option value="">All months</option>'+MONF.map(function(m,i){return '<option value="'+i+'"'+(V.mo===String(i)?' selected':'')+'>'+m.charAt(0)+m.slice(1).toLowerCase()+'</option>'}).join('')+'</select>'
     +'<input type="search" id="mpQ" placeholder="🔎 Unit…" value="'+esc(V.q)+'" oninput="MP.f(\'q\',this.value)">'+(sheet&&!PVD?'<button class="xbtn mp-rot" onclick="MP.pdf()">⬇ PDF</button>':'')+rotBtn()+'</div>';
   if(is27&&!PVD)h+=stList();
   h+='<div class="mp-legend">'+(kd==='coach'?'<span class="c60">PE60</span> 60 days <span class="c90">PE90</span> 90 days':'<span class="p30">PE30</span> 30 days <span class="p90">PE90</span> 90 days')
     +' · <span class="lg-nt">note</span> remark in the sheet'+(act&&!showP?' · each cell: PE / date / depot / PWO'+(ro()?'':' — <b>click a cell</b> to fill in or change · <span class="lg-man"></span> blue corner = entered in the dashboard'):'')+'<br>Status: <b>AV</b> available · <b>RB</b> refurbishment / overhaul · <b>STP</b> stop · <b>US</b> unserviceable · <b>MNS</b> minor service · <b>MJS</b> major service</div>';
+  if(showA&&!A.pe.length)h+='<div class="mp-warn mp-none"><b>No actual PE recorded for '+Y+' yet</b></div>';
   var cls=function(l){return kd==='coach'?(l===60?'c60':'c90'):(l===90?'p90':'p30')};
   if(V.rot)return h+y0GridT(kd,A,units,lv,lok,pl,ac,nt,last,cls,act);
   var groups=[];units.forEach(function(u){if(groups.length&&groups[groups.length-1].t===u.type)groups[groups.length-1].n++;else groups.push({t:u.type,n:1})});
@@ -10007,25 +10030,27 @@ function shPdf(A,isPlan){var D=shModel(A,true),us=D.us,nU=us.length,RH=6.24,PW=1
   var f='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n',of=[];ob.forEach(function(o,i){of.push(f.length);f+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});
   var xr=f.length;f+='xref\n0 '+(ob.length+1)+'\n0000000000 65535 f \n'+of.map(function(o){return ('000000000'+o).slice(-10)+' 00000 n \n'}).join('')+'trailer\n<< /Size '+(ob.length+1)+' /Root 1 0 R /Info 8 0 R >>\nstartxref\n'+xr+'\n%%EOF\n';
   var by=new Uint8Array(f.length);for(var i=0;i<f.length;i++)by[i]=f.charCodeAt(i)&255;return by}
-function render(){var el=$('mpArea');if(!el||!visible())return;var t=T();if(!t){el.innerHTML='<p>Loading…</p>';return}purge();freezeSt();
+function render(){var el=$('mpArea');if(!el||!visible())return;var t=T();if(!t){el.innerHTML='<p>Loading…</p>';return}
+  if(!V.seen){V.seen=1;if(SV.kd==='pgc'&&kind()==='coach'&&typeof setSection==='function')return setSection('pgc')}
+  var kd=kind();if(V.kd!==kd){var f=V.F[kd]||{};if(V.kd){V.F[V.kd]={ty:V.ty,q:V.q,lv:V.lv};V.ty=f.ty||'';V.q=f.q||'';V.lv=V.lv==='90'?'90':f.lv&&f.lv!=='90'?f.lv:''}V.kd=kd}   /* type, unit and PE 30 / 60 exist for one kind only: kept per kind */
+  var L=mpYears(),p=V.tab==='plan'||V.tab==='y1a';if(L.length&&!L.some(function(x){return x.d===MD&&x.s===(p?'p':'a')})){mpGo(L[L.length-1],V.act);t=T()}mpNote(L);purge();freezeSt();
   if(V.pv&&(!t.plan||t.plan[V.pv.kd]!==V.pv.src))V.pv=null;   /* the plan was replaced meanwhile (e.g. loaded from the cloud) */
   PVD=!!V.pv&&kind()===V.pv.kd&&V.tab==='plan';try{draw(el,t)}finally{PVD=false}
   var tt=$('mpTot');if(tt&&V.pv){var c=checkTotals(V.pv.kd,V.pv.pe);tt.innerHTML=c?(c.ok?'<b>yes ✔</b> ':'<b class="mp-bad">NO</b> ')+'('+c.tx+')':'clear the filters to check'}}
 function draw(el,t){
-  var kd=kind(),Y=planYear(),P=t.plan;
-  var h=(PVD?pvHtml():'')+'<div class="mp-top"><h2>📅 PE '+(V.tab==='y0a'?'Actual '+(Y-1):V.tab==='y1a'?'Actual '+Y:'Masterplan '+(V.tab==='y0'?Y-1:Y))+'</h2>'
+  var kd=kind(),Y=planYear(),P=t.plan,L0=mpYears();
+  var h=(PVD?pvHtml():'')+'<div class="mp-top"><h2>📅 PE '+(V.act?'Actual ':'Masterplan ')+V.yr+'</h2>'
     +'<div class="mp-seg"><button class="'+(kd==='coach'?'on':'')+'" onclick="MP.kind(\'coach\')">🚃 Coach</button><button class="'+(kd==='pgc'?'on':'')+'" onclick="MP.kind(\'pgc\')">⚡ PGC</button></div>'
     +'<span class="mp-sp"></span>'
     +(ro()?'':'<button class="xbtn" onclick="MP.imp()">📥 Import '+(Y-1)+' masterplan Excel</button>')
     +(ro()||(P&&P.coach&&P.pgc)?'':'<button class="xbtn p" onclick="MP.build()">🛠 Build '+Y+' plan</button>')
     +(ro()||!P||!P[kd]?'':'<button class="xbtn p" onclick="MP.replan()">🔁 Re-plan '+(kd==='pgc'?'PGC':'Coach')+'</button>')
     +(P&&P[kd]&&!PVD?'<button class="xbtn" onclick="MP.due()">📋 Due dates</button>':'')
-    +(P&&(P.coach||P.pgc)&&!PVD?'<button class="xbtn" onclick="MP.xlsx()">⬇ Excel</button>':'')
+    +(L0.length&&!PVD?'<button class="xbtn" onclick="MP.xlsx()">⬇ Excel</button>':'')
     +(ro()?'':'<button class="xbtn" onclick="MP.settings()">⚙ Settings</button>')+'</div>';
-  var vb=function(k,l,tip){var on=V.tab===k;return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" title="'+tip+'" onclick="MP.tab(\''+k+'\')">'+l+'</button>'};
-  var vg=function(y,a,b,ic){return '<div class="mp-vg" role="group" aria-label="'+y+' views"><b>'+y+'</b><div class="mp-seg">'+vb(a,ic+' Masterplan','Masterplan '+y)+vb(b,'✅ Actual','Actual '+y)+'</div></div>'};
-  h+='<div class="mp-views">'+vg(Y-1,'y0','y0a','📒')+vg(Y,'plan','y1a','📋')
-    +'</div>';
+  var L=mpYears().map(function(x){return x.y}),ix=L.indexOf(V.yr),ar=function(d,c,l){var y=L[ix+d];return '<button type="button" aria-label="'+l+'" title="'+(y?l+' ('+y+')':'No '+l.toLowerCase())+'"'+(y?' onclick="MP.year('+y+')"':' disabled')+'>'+c+'</button>'},vb=function(a,l){var on=V.act===a;return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="MP.view('+(a?1:0)+')">'+l+'</button>'};
+  h+='<div class="mp-views"><div class="mp-yr" role="group" aria-label="Masterplan year"><span>Year</span><div class="mp-seg mp-ys">'+ar(-1,'‹','Earlier year')+'<select aria-label="Year" onchange="MP.year(this.value)">'+(ix<0?[V.yr]:L).map(function(y){return '<option'+(y===V.yr?' selected':'')+'>'+y+'</option>'}).join('')+'</select>'+ar(1,'›','Later year')+'</div></div>'
+    +'<div class="mp-seg" role="group" aria-label="View">'+vb(false,'Masterplan')+vb(true,'Actual')+'</div></div>';
   if(V.tab==='y0'||V.tab==='y0a')h+=y0Html(kd);else{if(V.tab!=='y1a'&&!PVD)h+=srcNote(kd)+(V.tab==='plan'?planNote(kd):'');
   h+=(!P||!P[kd])?emptyHtml(kd):y0Html(kd);}
   el.innerHTML=h;}
@@ -10061,6 +10086,10 @@ window.MP={
     $('tabMP').classList.add('on');$('pMP').style.display='';render();},
   kind:function(k){if(typeof setSection==='function'&&kind()!==k)setSection(k);else render()},
   tab:function(t){V.tab=t;render()},
+  year:function(y){var e=mpYears().filter(function(x){return x.y===+y})[0];if(e)mpGo(e,V.act);render()},
+  view:function(a){V.tab=V.tab==='plan'||V.tab==='y1a'?(a?'y1a':'plan'):(a?'y0a':'y0');render()},
+  /* first plan made from the reporting year at the top, when that year has no masterplan yet */
+  nextY:function(){if(ro())return;var o=MD,oy=MY;MD=S;MY=rsYear();var t=T();if(unitsFor('coach').length+unitsFor('pgc').length===0){MD=o;MY=oy;return say('Reporting year '+rsYear()+' has no units in PE Schedule yet')}MP.close();MP.build()},
   rot:function(){V.rot=!V.rot;try{localStorage.setItem('mpRot',V.rot?'1':'0')}catch(e){}render()},
   f:function(k,v){V[k]=k==='hide'?!!v:String(v);render();if(k==='q'){var i=$('mpQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}},
   imp:function(){if(ro())return;var i=$('mpFile');i.value='';i.click()},
@@ -10166,7 +10195,7 @@ window.MP={
     +'<p class="mp-note">Low-capacity weeks (festive season, shutdowns): click the week number in the masterplan. Current: '+(Object.keys(busyOf(planYear())).join(', ')||'none')+'.</p>'
     +(function(){var r=[];['coach','pgc'].forEach(function(kd){var A=t.actual&&t.actual[kd],seen={};((A&&A.units)||[]).concat(Object.keys((t.del&&t.del[kd])||{}).map(function(k){return {k:k,id:k}})).forEach(function(u){if(seen[u.k]||!gone(kd,u.k))return;seen[u.k]=1;r.push('<li>'+esc(u.id)+(ro()?'':' <button class="xbtn" onclick="MP.undelU(\''+kd+'\',\''+esc(u.k)+'\')">↩ Restore</button>')+'</li>')})});
       return '<p><b>Removed units</b></p>'+(r.length?'<ul class="mp-dl">'+r.join('')+'</ul>':'<p class="mp-mut">None.</p>')})(),
-    '<button class="xbtn p" onclick="MP.close()">Close</button>')},
+    (ro()||!mpYears().length||mpHas(S)||mpYears().some(function(x){return x.y===rsYear()+1})?'':'<button class="xbtn" onclick="MP.nextY()">🛠 Build '+(rsYear()+1)+' plan</button>')+'<button class="xbtn p" onclick="MP.close()">Close</button>')},
   pdf:function(){try{var A=a27('pgc');if(!A)return;A=Object.assign({},A,{units:A.units.filter(function(u){return !gone('pgc',u.k)})});var pl=V.tab!=='y1a';
     window.rsdDownload(new Blob([shPdf(A,pl)],{type:'application/pdf'}),(pl?'MASTERPLAN':'ACTUAL')+' PGC ('+A.year+').pdf')}catch(e){console.error(e);say('PDF download failed: '+e.message)}},
   xlsx:function(){try{exportXlsx()}catch(e){console.error(e);say('Excel download failed: '+e.message)}},
@@ -10209,7 +10238,7 @@ function exportXlsx(){if(!window.PE||!PE._xlsx||typeof JSZip==='undefined'){say(
   var t=T(),P=t.plan,plan=V.tab==='plan'||V.tab==='y1a',Y=plan?P.year:planYear()-1,keep=Object.assign({},V),sheets=[],cur=0,box=document.createElement('div'),d=new Date(),made='Downloaded '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+(plan&&P.at?' · plan made '+dmy(String(P.at).slice(0,10)):'');
   box.style.cssText='position:absolute;left:-99999px;top:0;width:1400px;height:10px;overflow:hidden';$('pMP').appendChild(box);
   try{Object.assign(V,{ty:'',lv:'',mo:'',q:'',hide:false});
-    ['coach','pgc'].forEach(function(kd){[plan?'plan':'y0',plan?'y1a':'y0a'].forEach(function(tab,act){V.tab=tab;if(plan?!P[kd]:!(t.actual&&t.actual[kd]))return;
+    ['coach','pgc'].forEach(function(kd){[plan?'plan':'y0',plan?'y1a':'y0a'].forEach(function(tab,act){if(!!act!==!!V.act)return;V.tab=tab;if(plan?!P[kd]:!(t.actual&&t.actual[kd]))return;
       var here=kd===kind()&&tab===keep.tab;if(act&&!here&&!((plan?(t.act27&&t.act27[kd]):t.actual[kd].pe)||[]).length)return;
       box.innerHTML=y0Html(kd);var tb=box.querySelector('table');if(!tb)return;if(window.rsdFixText)window.rsdFixText(tb);   /* same readable text colours as on screen */var nt=[].filter.call(box.querySelectorAll('.mp-note'),function(x){return /^\d+ boxes have/.test(x.textContent)})[0];
       var nm=(act?'ACTUAL ':'MASTERPLAN ')+(kd==='coach'?'COACH ':'PGC ')+Y;if(here)cur=sheets.length;
@@ -10217,7 +10246,7 @@ function exportXlsx(){if(!window.PE||!PE._xlsx||typeof JSZip==='undefined'){say(
   }finally{Object.assign(V,keep);box.remove()}
   if(!sheets.length){say('Nothing to download for '+Y);return}
   sheets.active=cur;
-  return PE._xlsx(sheets).then(function(b){window.rsdDownload(b,'PE MASTERPLAN '+Y+'.xlsx');say('Excel downloaded ✔')}).catch(function(e){console.error(e);say('Excel download failed: '+e.message)})}
+  return PE._xlsx(sheets).then(function(b){window.rsdDownload(b,'PE '+(keep.act?'ACTUAL ':'MASTERPLAN ')+Y+'.xlsx');say('Excel downloaded ✔')}).catch(function(e){console.error(e);say('Excel download failed: '+e.message)})}
 
 /* ---------- mount ---------- */
 function hide(){var b=$('tabMP');if(b)b.classList.remove('on');var p=$('pMP');if(p)p.style.display='none'}
@@ -10229,6 +10258,7 @@ function mount(){if($('pMP'))return;var nav=document.querySelector('nav.tabs'),m
   $('mpFile').addEventListener('change',function(){if(this.files&&this.files.length)importFiles(this.files)});
   nav.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.tab');if(t&&t.id!=='tabMP')hide()},true);
   var ss=window.setSection;if(typeof ss==='function'&&!ss._mpWrapped){window.setSection=function(){var r=ss.apply(this,arguments);if(visible())render();return r};window.setSection._mpWrapped=true;}
+  window.addEventListener('rsd-backup-applied',function(){MS=null});
   var ay=window.applyYear;if(typeof ay==='function'&&!ay._mpWrapped){window.applyYear=function(){var r=ay.apply(this,arguments);if(visible())render();return r};window.applyYear._mpWrapped=true;}
   window.addEventListener('rsd-backup-applied',function(){if(visible())setTimeout(render,0)});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
