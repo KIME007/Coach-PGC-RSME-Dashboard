@@ -3393,13 +3393,15 @@ window.PROJ.slides=function(p,H){
 /* spare section by depot: depots top to bottom, types side by side, units one under another; words in bold capitals (user's choice) */
 .fb-dpx,.fb-dp .tn,.fb-dp .tc>em{text-transform:uppercase;font-weight:800}
 .fb-dpx h4{margin:0;font-size:1rem;font-weight:800;color:#fff;padding:9px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.fb-dpx h4 span{font-size:.76rem;color:#a3a8c3;font-weight:800}
-/* one full-width block per depot, one under another; six equal type columns that line up from depot to depot (they scroll together on a phone) */
-.fb-dps{overflow-x:auto}.fb-dpl{display:flex;flex-direction:column;gap:10px;min-width:720px}.fb-dpl>.fb-col{width:auto;min-height:0}
+/* one full-width block per depot, one under another; type columns the same size as the Operation train columns (118px, gap 8px), left aligned, so they line up from depot to depot (they scroll together on a phone) */
+.fb-dps{overflow-x:auto}.fb-dpl{display:flex;flex-direction:column;gap:10px;min-width:max-content}.fb-dpl>.fb-col{width:auto;min-height:0}
 .fb-dp .h,.fb-dp .h:hover{cursor:default;background:transparent}
 .fb-dp .h{min-height:0;flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;padding:8px 12px;text-align:left}.fb-dp .h b{display:inline;font-size:.95rem}
 .fb-dp .h .tt{display:inline-flex;align-items:center;gap:6px;margin-left:10px;font-size:.72rem;font-weight:800;text-transform:uppercase;color:#a3a8c3}
-.fb-dp .u{padding:0;gap:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}.fb-dp .fb-ty{min-width:0;padding:5px 4px 10px}.fb-dp .fb-ty+.fb-ty{border-left:1px dashed #2c2e33}
-.fb-dp .fb-ty .tl{justify-content:center}.fb-dp .fb-ty .tl b{margin-left:4px}.fb-dp .fb-ty .tc{width:100px;max-width:100%;margin-left:auto;margin-right:auto}
+.fb-dp .u{padding:8px;gap:8px;flex-direction:row;justify-content:flex-start;align-items:stretch}
+.fb-dp .fb-ty{position:relative;flex:0 0 118px;width:118px;background:#1d2029;border:2px solid #3b4050;border-radius:11px}
+.fb-dp .fb-ty .tl{flex-wrap:wrap;justify-content:center;gap:1px 2px;padding:6px 4px 5px;border-bottom:1px solid #2c2e33}.fb-dp .fb-ty .tn{flex:0 0 100%;text-align:center}.fb-dp .fb-ty .tl b{margin-left:0}
+.fb-dp .fb-ty .fb-ta{position:absolute;top:4px;left:4px}.fb-dp .fb-ty .tc{margin:0;padding:7px}
 .fb-dp .tl,.fb-dpx .tl{display:flex;align-items:center;gap:3px;font-size:.7rem;color:#a3a8c3;min-height:24px}.fb-dp .tl b{margin-left:auto;color:#fff;font-size:.82rem}.fb-dpx .tl{gap:6px;font-size:.8rem}.fb-dpx .tl b{color:#fff}
 .fb-dp .tn{background:transparent;border:0;padding:2px 0;font-family:inherit;font-size:.7rem;text-align:left;color:#fff;cursor:pointer;white-space:nowrap}.fb-dp .tn:hover{text-decoration:underline}
 .fb-ta{background:transparent;border:0;color:#a3a8c3;font-size:.8rem;line-height:1;padding:2px 1px;cursor:pointer}
