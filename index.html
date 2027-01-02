@@ -7922,7 +7922,7 @@ function buildXlsx(sheets){
     var bw=s.bd==='m'?'medium':s.bd?'thin':'',bc=s.bc?'<color rgb="FF'+s.bc+'"/>':'<color auto="1"/>';var bo=bw?reg(borders,'<border><left style="'+bw+'">'+bc+'</left><right style="'+bw+'">'+bc+'</right><top style="'+bw+'">'+bc+'</top><bottom style="'+bw+'">'+bc+'</bottom><diagonal/></border>'):0;
     var nf=s.date?164:s.num?165:s.dmy?166:0;
     xfs.push('<xf numFmtId="'+nf+'" fontId="'+fo+'" fillId="'+fi+'" borderId="'+bo+'" xfId="0" applyFont="1"'+(fi?' applyFill="1"':'')+(bo?' applyBorder="1"':'')+(nf?' applyNumberFormat="1"':'')
-      +' applyAlignment="1"><alignment horizontal="'+(s.h||'center')+'" vertical="center"'+(s.wrap?' wrapText="1"':'')+'/></xf>');
+      +' applyAlignment="1"><alignment horizontal="'+(s.h||'center')+'" vertical="center"'+(s.wrap?' wrapText="1"':s.shrink?' shrinkToFit="1"':'')+'/></xf>');
     return idx[k]=xfs.length-1;};
   var sheetXml=sheets.map(function(sh){
     var rows={};Object.keys(sh.cells).forEach(function(a){var m=a.match(/^([A-Z]+)(\d+)$/);(rows[+m[2]]=rows[+m[2]]||[]).push([colNo(m[1]),a,sh.cells[a]])});
@@ -9427,6 +9427,12 @@ table.mpf td.p30,table.mpf td.p30:hover{background:#fc0}table.mpf td.p90,table.m
 table.mpf td.a30{background:#ffc000}table.mpf td.a90{background:#00b0f0}
 @media (max-width:760px){table.mpf .s0{position:static}table.mpf thead .s0{position:sticky;left:auto;z-index:3}table.mpf .s1{left:0}}
 @media (max-width:760px){#pMP h2{font-size:1.2rem;width:100%}#pMP .mp-top .xbtn{flex:1 1 calc(50% - 6px);justify-content:center}#pMP .mp-wrap{max-height:68vh}#pMP .mp-views{gap:8px;flex-wrap:nowrap}#pMP .mp-views>.mp-seg{flex:1}#pMP .mp-views>.mp-seg button{flex:1;padding:7px 6px}#pMP .mp-seg button,#pMP .mp-ys select{height:44px}#pMP .mp-ys select{min-width:58px;padding:0 6px}}
+table.mpg.xl td.hl{cursor:pointer;color:#1b1b1b;font-weight:800;font-size:.56rem;line-height:1.15;white-space:normal;letter-spacing:0!important;padding:0 1px}table.mpg.mpr td.hl{white-space:nowrap;text-overflow:ellipsis}table.mpg.xl td.hl:hover{filter:brightness(.94)}
+table.mpg.xl td.hl.hc1,#mpOv .hc1{background:#D7BDF2}table.mpg.xl td.hl.hc2,#mpOv .hc2{background:#FFF176}table.mpg.xl td.hl.hc3,#mpOv .hc3{background:#F7B2CF}table.mpg.xl td.hl.hc4,#mpOv .hc4{background:#8FE0D2}table.mpg.xl td.hl.hc5,#mpOv .hc5{background:#CFC6B8}
+table.mpg.xl td.ad.hp,table.mpg.xl td.nt.hp,table.mpg.xl td.pe.hp{box-shadow:inset 3px 0 0 #7a3fb8,inset -3px 0 0 #7a3fb8!important}
+#mpOv .mp-hq{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#mpOv .mp-hc{display:flex;gap:10px;margin:6px 0 10px}#mpOv .mp-hc label{cursor:pointer}#mpOv .mp-hc input{position:absolute;opacity:0}#mpOv .mp-hc span{display:block;width:44px;height:28px;border-radius:7px;border:1px solid rgba(0,0,0,.3)}#mpOv .mp-hc input:checked+span{outline:3px solid var(--xc-gold);outline-offset:2px}#mpOv .mp-hc input:focus-visible+span{outline:3px solid var(--xc-ink);outline-offset:2px}
+@media (max-width:560px){#mpOv .mp-form.mp-hf{grid-template-columns:minmax(0,1fr)}}#mpOv .mp-hf{margin-top:10px}#mpOv .mp-hw{display:flex;gap:6px}#mpOv .mp-hw select{flex:1;min-width:0}#mpOv .mp-hi{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--xc-line);padding-top:10px;margin-top:10px}#mpOv .mp-hi select{font:inherit;padding:6px 8px;border:1px solid #c9b9a0;border-radius:8px}
+#mpOv table.mp-ht{width:100%;border-collapse:collapse;font-size:.84rem}#mpOv table.mp-ht th,#mpOv table.mp-ht td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--xc-line)}#mpOv table.mp-ht i{display:inline-block;font-style:normal;color:#1b1b1b;font-weight:700;padding:1px 7px;border-radius:5px}#mpOv .mp-hs{max-height:46vh;overflow:auto;margin-top:10px}
 @media print{#pMP .mp-top,#pMP .mp-views,#pMP .mp-bar{display:none}}
 </style>
 <script id="mpJs">
@@ -9807,6 +9813,64 @@ function likeY0(us){var R=((T().actual&&T().actual.pgc&&T().actual.pgc.units)||[
   R.forEach(function(x){if(by[x.k]){o.push(Object.assign({},by[x.k],{type:x.type}));by[x.k]=0}else if(by[x.k]!==0&&(!q||(x.id+' '+x.k).toUpperCase().indexOf(q)>=0))o.push({k:x.k,id:x.id,type:x.type,st:F.m[x.k]?F.m[x.k].c:x.st,w:F.m[x.k]?F.m[x.k].w:'',ghost:1})});
   us.forEach(function(u){if(by[u.k])o.push(u)});return o}
 function spTip(pe){return pe.map(function(q){return q.t+(q.d?' ('+fmt(q.d)+(q.due&&q.due!==q.w?', due in week '+q.due:'')+')':'')}).join(' + ')}
+/* ---------- highlights by hand (Masterplan and Actual, Coach and PGC, every year) ----------
+   T().hl[year].plan[kind] = planned period, T().hl[year].act[kind] = what really happened. Two separate lists: nothing written in one is read by the other, except by the copy button.
+   {id, k: unit, a / b: first / last week as month*100+week, t: text, c: colour 1-5, f: ids it was copied from (Actual only)}. Actual has one column / block per month, so it shows every month the period touches. */
+var HLT=['REFURBISHMENT','OVERHAUL','MAJOR SERVICE','MAJOR REPAIR'],HU=[],HM=null;
+function hlAct(){return V.tab==='y1a'||V.tab==='y0a'}
+function hlSrc(kd){return V.tab==='plan'||V.tab==='y1a'?a27(kd):(T().actual&&T().actual[kd])||null}
+function hlGet(kd,Y,act){var h=T().hl,y=h&&h[Y],v=y&&y[act?'act':'plan'];return (v&&v[kd])||[]}
+function hlSet(kd,Y,act,L){var t=T(),v=act?'act':'plan';t.hl=t.hl||{};t.hl[Y]=t.hl[Y]||{};t.hl[Y][v]=t.hl[Y][v]||{};t.hl[Y][v][kd]=L}
+function hlM(x){return Math.floor(x/100)}
+function hlIn(h,m,w){return w?h.a<=m*100+w&&m*100+w<=h.b:hlM(h.a)<=m&&m<=hlM(h.b)}
+function hlWk(A,m){return (A.weeks||[]).filter(function(w){return w.m===m}).map(function(w){return w.w}).sort(function(a,b){return a-b})}
+function hlEnd(A,m,z){var w=hlWk(A,m);return m*100+(w.length?w[z?w.length-1:0]:z?99:0)}
+function hlPer(A,h,act){var a=hlM(h.a),b=hlM(h.b),x=a===b?MONF[a-1]:MONF[a-1]+' – '+MONF[b-1];return x+(act||(h.a<=hlEnd(A,a,0)&&h.b>=hlEnd(A,b,1))?'':' (week '+(h.a%100)+' – '+(h.b%100)+')')}
+function hlUnits(kd){var q=V.q,A;V.q='';try{A=hlSrc(kd);return !A?[]:((V.tab==='plan'||V.tab==='y1a')&&kd==='pgc'?likeY0(A.units):A.units).filter(function(u){return !gone(kd,u.k)})}finally{V.q=q}}
+function hlName(kd,k){var u=hlUnits(kd).filter(function(x){return x.k===k})[0];return u?u.id:k}
+/* PE inside a highlight: planned PE in the Masterplan, completed PE in Actual */
+function hlPes(A,h,act){return act?A.pe.filter(function(q){return q.k===h.k&&hlIn(h,q.m)}):A.plan.filter(function(q){return q.k===h.k&&planLv(q.t)&&hlIn(h,q.m,q.w)})}
+/* cells of one highlight that hold no PE or remark become one long cell: unit|slot -> {h,n,t} first cell, 0 = part of it, {p:1,h} = cell with a PE on top */
+function hlRuns(kd,Y,act,units,slots,busy){var L=hlGet(kd,Y,act),o={},mn=act||!V.rot?1:3;if(L.length)units.forEach(function(u){var me=L.filter(function(h){return h.k===u.k}),run=null,rs=[];if(!me.length)return;
+    slots.forEach(function(s){var hs=me.filter(function(h){return hlIn(h,s.m,s.w)}),id=hs.map(function(h){return h.id}).join(),c=u.k+'|'+s.id;if(!hs.length){run=null;return}if(busy(u,s)){o[c]={h:hs,p:1};run=null;return}
+      if(run&&run.id===id){run.n++;o[c]=0}else{run=o[c]={id:id,h:hs,n:1,t:''};rs.push(run)}});
+    rs.forEach(function(r){var b=rs.filter(function(x){return x.id===r.id}).sort(function(x,y){return y.n-x.n})[0];if(r.n>=mn||r===b)r.t=r.h.map(function(h){return h.t}).filter(Boolean).join(' / ')})});return o}
+function hlTd(A,u,x,act,span,c){return '<td class="hl hc'+(x.h[0].c||1)+(c||'')+'" '+span+(ro()?'':' onclick="MP.hl(\''+x.h.map(function(h){return h.id}).join()+'\')"')+' title="'+esc(u.id+' · '+x.h.map(function(h){return (h.t||'Highlight')+', '+hlPer(A,h,act)}).join(' | ')+(ro()?'':' · click to change'))+'">'+esc(x.t)+'</td>'}
+function hlBar(kd,Y,act){if(ro())return '';var n=HU.some(function(u){return u.key===[kd,Y,act?1:0].join()});
+  return '<button class="xbtn" onclick="MP.hlN()">🖍 Add highlight</button><button class="xbtn" onclick="MP.hlUndo()"'+(n?'':' disabled style="opacity:.45;cursor:default"')+' title="Undo the last highlight change in this view">↩ Undo highlight</button>'+(act?'<button class="xbtn" onclick="MP.hlCopy()">⧉ Copy from Masterplan</button>':'')}
+/* every change goes through here: one list is replaced, the step is kept for Undo, then saved at once */
+function hlPut(L,msg,pe){var kd=kind(),Y=hlSrc(kd).year,act=hlAct(),was=isD(),b=JSON.stringify(hlGet(kd,Y,act));hlSet(kd,Y,act,L);HU.push({key:[kd,Y,act?1:0].join(),b:b,a:JSON.stringify(L),pe:pe});if(HU.length>40)HU.shift();MP.close();keep(msg,was)}
+function hlDlg(h){var kd=kind(),A=hlSrc(kd),act=hlAct();if(!A)return;var us=hlUnits(kd),old=!!h.id,L=hlGet(kd,A.year,act),n=old?hlPes(A,h,act).length:0,u=us.filter(function(x){return x.k===h.k})[0];
+  var mo=function(id,v,z){return '<select id="'+id+'"'+(act?'':' onchange="MP.hlW(\''+id+'\','+z+')"')+'>'+MONF.map(function(m,i){return '<option value="'+(i+1)+'"'+(hlM(v)===i+1?' selected':'')+'>'+m+'</option>'}).join('')+'</select>'},
+    wk=function(id,v){return act?'':'<select id="'+id+'w" aria-label="Week">'+hlWkO(A,hlM(v),v%100)+'</select>'},ins='';
+  if(old){var can=u&&!u.ghost,op=[];for(var m=hlM(h.a);m<=hlM(h.b);m++)if(act)(kd==='pgc'?[30,90]:[0]).forEach(function(l){op.push('<option value="'+m+'|'+l+'">'+MONF[m-1]+(l?' · PE'+l:'')+'</option>')});else hlWk(A,m).forEach(function(w){if(hlIn(h,m,w))op.push('<option value="'+w+'">Week '+w+' · '+MONF[m-1]+'</option>')});
+    ins='<div class="mp-hi">'+(n?'<span><b>'+n+(act?' completed':' planned')+' PE</b> in this period, shown on top of the highlight.'+(act?' Completed PE always stay.':'')+'</span>'+(act?'':'<button class="xbtn mp-del" onclick="MP.hlRm(\''+h.id+'\')">🗑 Remove PE ('+n+')</button>'):'')
+      +(can&&op.length?'<label>'+(act?'PE done in ':'PE in ')+'<select id="hlP">'+op.join('')+'</select></label><button class="xbtn" onclick="MP.hlPe(\''+esc(h.k)+'\')">✏️ Open this cell</button>':'')+'</div>'}
+  ov((old?'✏️ Edit highlight':'🖍 Add highlight')+' · '+(act?'Actual ':'Masterplan ')+A.year,'<p class="mp-mut">'+(act?'What really happened. The Masterplan does not change.':'The planned period. The Actual view does not change.')+'</p>'
+    +'<div class="mp-form mp-hf"><label>Unit<select id="hlK">'+(h.k?'':'<option value="">Choose…</option>')+us.map(function(x){return '<option value="'+esc(x.k)+'"'+(x.k===h.k?' selected':'')+'>'+esc(x.id)+'</option>'}).join('')+'</select></label><label>Text<input id="hlT" type="text" maxlength="40" autocomplete="off" style="text-transform:uppercase" value="'+esc(h.t||'')+'"></label>'
+    +'<label>From<span class="mp-hw">'+mo('hlA',h.a,0)+wk('hlA',h.a)+'</span></label><label>To<span class="mp-hw">'+mo('hlB',h.b,1)+wk('hlB',h.b)+'</span></label></div>'
+    +'<div class="mp-hq">'+HLT.map(function(x){return '<button class="xbtn" onclick="document.getElementById(\'hlT\').value=\''+x+'\'">'+x+'</button>'}).join('')+'</div>'
+    +'<div class="mp-hc" role="radiogroup" aria-label="Colour">'+['Purple','Yellow','Pink','Teal','Grey'].map(function(x,i){return '<label title="'+x+'"><input type="radio" name="hlC" aria-label="'+x+'" value="'+(i+1)+'"'+((h.c||1)===i+1?' checked':'')+'><span class="hc'+(i+1)+'"></span></label>'}).join('')+'</div>'+ins,
+    (old?'<button class="xbtn mp-del" onclick="MP.hlDel(\''+h.id+'\')">🗑 Delete highlight</button>'+(L.some(function(x){return x.k===h.k&&x.id!==h.id})?'<button class="xbtn" onclick="MP.hlMg(\''+h.id+'\')">🔗 Merge…</button>':''):'')+'<button class="xbtn" onclick="MP.close()">Cancel</button><button class="xbtn p" onclick="MP.hlSave(\''+(h.id||'')+'\')">💾 Save</button>')}
+function hlWkO(A,m,w){return hlWk(A,m).map(function(x){return '<option value="'+x+'"'+(x===w?' selected':'')+'>Week '+x+'</option>'}).join('')}
+/* the highlight as typed in the dialog; in Actual an unchanged month keeps its exact week */
+function hlRead(id){var kd=kind(),A=hlSrc(kd),act=hlAct(),o=hlGet(kd,A.year,act).filter(function(x){return x.id===id})[0],g=function(i,z){var m=+$(i).value,w=$(i+'w'),v=z?'b':'a';return w&&w.value?m*100+ +w.value:act&&o&&hlM(o[v])===m?o[v]:hlEnd(A,m,z)},c=document.querySelector('#mpOv input[name=hlC]:checked');
+  var n=Object.assign({},o||{id:hlId()},{k:$('hlK').value,a:g('hlA',0),b:g('hlB',1),t:$('hlT').value.replace(/\s+/g,' ').trim().toUpperCase(),c:c?+c.value:1});
+  if(!n.k)return say('⚠ Choose the unit'),null;if(n.b<n.a)return say('⚠ “To” must be after “From”'),null;if(!n.t)return say('⚠ Type the text of the highlight'),null;return n}
+function hlId(){return 'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+/* one highlight out of several of the same unit; anything the new period covers joins too */
+function hlMerge(n,L0){var kd=kind(),A=hlSrc(kd),act=hlAct(),all=hlGet(kd,A.year,act).filter(function(x){return x.k===n.k&&x.id!==n.id}),L=L0.slice(),r=Object.assign({},n),add=true;
+  while(add){add=false;L.forEach(function(x){r.a=Math.min(r.a,x.a);r.b=Math.max(r.b,x.b)});all.forEach(function(x){if(L.indexOf(x)<0&&x.a<=r.b&&x.b>=r.a){L.push(x);add=true}})}
+  var f=[];[n].concat(L).forEach(function(x){(x.f||[]).forEach(function(i){if(f.indexOf(i)<0)f.push(i)})});if(f.length)r.f=f;HM={n:r,ids:L.map(function(x){return x.id})};
+  var tx=[];[n].concat(L).forEach(function(x){if(x.t&&tx.indexOf(x.t)<0)tx.push(x.t)});
+  ov('🔗 Merge highlights · '+esc(hlName(kd,n.k)),'<p>Highlights of one unit cannot overlap. These become <b>one</b> highlight:</p>'.replace('Highlights of one unit cannot overlap. ',L0.over?'Highlights of one unit cannot overlap. ':'')+hlTab([n].concat(L).map(function(x){return [x,hlPer(A,x,act)]}))
+    +'<p>New period: <b>'+hlPer(A,r,act)+'</b></p><div class="mp-form"><label>Text<input id="hlX" type="text" maxlength="40" autocomplete="off" style="text-transform:uppercase" value="'+esc(n.t)+'"></label></div>'+(tx.length>1?'<div class="mp-hq">'+tx.map(function(x){return '<button class="xbtn" onclick="document.getElementById(\'hlX\').value=this.textContent">'+esc(x)+'</button>'}).join('')+'</div>':''),
+    '<button class="xbtn" onclick="MP.close()">Cancel, change nothing</button><button class="xbtn p" onclick="MP.hlMgOk()">🔗 Merge</button>')}
+function hlTab(R,h){return '<div class="mp-hs"><table class="mp-ht">'+(h?'<tr>'+h.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>':'')+R.map(function(r){return '<tr>'+(h?'<td><b>'+esc(hlName(kind(),r[0].k))+'</b></td>':'')+'<td><i class="hc'+(r[0].c||1)+'">'+esc(r[0].t)+'</i></td>'+r.slice(1).map(function(x){return '<td>'+x+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>'}
+/* what the copy button would do: one line per Masterplan highlight */
+function hlCopyL(k){var kd=kind(),A=hlSrc(kd),act=hlGet(kd,A.year,true).slice(),us=hlUnits(kd),ix={};us.forEach(function(u,i){ix[u.k]=i});
+  return hlGet(kd,A.year,false).filter(function(h){return h.k in ix&&(!k||h.k===k)}).sort(function(a,b){return ix[a.k]-ix[b.k]||a.a-b.a}).map(function(h){var c=act.filter(function(x){return x.k===h.k&&(x.f||[]).indexOf(h.id)>=0})[0],o=act.filter(function(x){return x.k===h.k&&x.a<=h.b&&x.b>=h.a})[0];
+    return {h:h,why:c||(o&&o.a===h.a&&o.b===h.b&&o.t===h.t)?'already in Actual':o?'Actual already has '+(o.t||'a highlight')+', '+hlPer(A,o,true):''}})}
 function y0Html(kd){var t=T(),is27=V.tab==='plan'||V.tab==='y1a',showP=V.tab==='y0'||V.tab==='plan',showA=!showP,sheet=is27&&kd==='pgc',A=is27?a27(kd):(t.actual&&t.actual[kd]),y0=planYear()-1,lv=kd==='coach'?[90,60]:[30,90],act=true;
   if(is27&&!A)return '<div class="mp-warn">🛠 Build the '+planYear()+' '+(kd==='coach'?'coach':'PGC')+' plan first (📋 Masterplan '+planYear()+' → 🛠 Build), then record the PE done here.</div>';
   if(!A)return '<div class="mp-warn">📥 <b>Import the '+y0+' masterplan Excel</b> ('+(kd==='coach'?'MASTERPLAN COACHES ('+y0+').xlsx':'MASTERPLAN PGC ('+y0+').xlsx')+') to show the '+y0+' masterplan here.</div>';
@@ -9832,13 +9896,17 @@ function y0Html(kd){var t=T(),is27=V.tab==='plan'||V.tab==='y1a',showP=V.tab==='
   h+='<div class="mp-bar">'+(kd==='coach'?'<select onchange="MP.f(\'ty\',this.value)"><option value="">All types</option>'+TYPES.filter(function(x){return V.ty===x||A.units.some(function(u){return u.type===x})}).map(function(x){return '<option'+(V.ty===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select>':'')
     +'<select onchange="MP.f(\'lv\',this.value)"><option value="">All PE</option>'+lv.map(function(l){return '<option value="'+l+'"'+(String(V.lv)===String(l)?' selected':'')+'>PE '+l+'</option>'}).join('')+'</select>'
     +'<select onchange="MP.f(\'mo\',this.value)"><option value="">All months</option>'+MONF.map(function(m,i){return '<option value="'+i+'"'+(V.mo===String(i)?' selected':'')+'>'+m.charAt(0)+m.slice(1).toLowerCase()+'</option>'}).join('')+'</select>'
-    +'<input type="search" id="mpQ" placeholder="🔎 Unit…" value="'+esc(V.q)+'" oninput="MP.f(\'q\',this.value)">'+(!PVD?'<button class="xbtn mp-rot" onclick="MP.pdf()">⬇ PDF</button>':'')+rotBtn()+'</div>';
+    +'<input type="search" id="mpQ" placeholder="🔎 Unit…" value="'+esc(V.q)+'" oninput="MP.f(\'q\',this.value)">'+hlBar(kd,Y,showA)+(!PVD?'<button class="xbtn mp-rot" onclick="MP.pdf()">⬇ PDF</button>':'')+rotBtn()+'</div>';
   if(is27&&!PVD)h+=stList();
   h+='<div class="mp-legend">'+(kd==='coach'?'<span class="c60">PE60</span> 60 days <span class="c90">PE90</span> 90 days':'<span class="p30">PE30</span> 30 days <span class="p90">PE90</span> 90 days')
     +' · <span class="lg-nt">note</span> remark in the sheet'+(act&&!showP?' · each cell: PE / date / depot / PWO'+(ro()?'':' — <b>click a cell</b> to fill in or change · <span class="lg-man"></span> blue corner = entered in the dashboard'):'')+'<br>Status: <b>AV</b> available · <b>RB</b> refurbishment / overhaul · <b>STP</b> stop · <b>US</b> unserviceable · <b>MNS</b> minor service · <b>MJS</b> major service</div>';
   if(showA&&!A.pe.length)h+='<div class="mp-warn mp-none"><b>No actual PE recorded for '+Y+' yet</b></div>';
   var cls=function(l){return kd==='coach'?(l===60?'c60':'c90'):(l===90?'p90':'p30')};
-  if(V.rot)return h+y0GridT(kd,A,units,lv,lok,pl,ac,nt,last,cls,act);
+  /* highlights: the cells of the table in drawing order */
+  var SL=[],RA=(kd==='coach'?[0]:[30,90]).filter(function(l){return !l||lok(l)});for(var mi=1;mi<=12;mi++){if(V.mo!==''&&+V.mo!==mi-1)continue;if(showP)A.weeks.forEach(function(w){if(w.m===mi)SL.push({m:mi,w:w.w,id:mi+'|'+w.w})});else if(A.weeks.some(function(w){return w.m===mi}))RA.forEach(function(l){SL.push({m:mi,lv:l,id:mi+'|'+l})})}
+  var HR=hlRuns(kd,Y,showA,units,SL,function(u,s){return showP?(pl[u.k+'|'+s.w]||[]).some(function(q){var l=planLv(q.t);return l?lok(l):q.t&&!V.lv}):(ac[u.k+'|'+s.m]||[]).some(function(q){return s.lv?q.lv===s.lv:lok(q.lv)})||(nt[u.k+'|'+s.m]||[]).some(function(q){return s.lv?(!q.lv||q.lv===s.lv):true})});
+  var hp=function(u,m,x){var r=HR[u.k+'|'+m+'|'+x];return r&&r.p?' hp':''};
+  if(V.rot)return h+y0GridT(kd,A,units,lv,lok,pl,ac,nt,last,cls,act,HR,hp);
   var groups=[];units.forEach(function(u){if(groups.length&&groups[groups.length-1].t===u.type)groups[groups.length-1].n++;else groups.push({t:u.type,n:1})});
   var UW=kd==='pgc'?110:92,tw=78+64+units.length*UW+lv.length*54+54+76;
   h+='<div class="mp-wrap"><table class="mpg y0 xl" style="width:'+tw+'px;table-layout:fixed"><colgroup><col style="width:78px"><col style="width:64px">'+units.map(function(){return '<col style="width:'+UW+'px">'}).join('')+lv.map(function(){return '<col style="width:54px">'}).join('')+'<col style="width:54px"><col style="width:76px"></colgroup><thead><tr><th class="sl s0 r1" rowspan="3">MONTHS</th><th class="sl s1 r1">ASSET NO.</th>';
@@ -9853,11 +9921,11 @@ function y0Html(kd){var t=T(),is27=V.tab==='plan'||V.tab==='y1a',showP=V.tab==='
     units.forEach(function(u){(ac[u.k+'|'+m]||[]).forEach(function(q){if(lok(q.lv))md++})});
     if(showP)wks.forEach(function(w,wi){var c={};
       h+='<tr class="'+(wi===0?'mfirst':'')+'">'+(wi===0?'<td class="sl s0 mo" rowspan="'+spanW+'">'+MONF[m-1]+'</td>':'')+'<td class="sl s1 wn y0w">'+w.w+'</td>';
-      units.forEach(function(u){var qs=pl[u.k+'|'+w.w]||[];if(!qs.length){h+='<td'+(!ro()&&!u.ghost?' class="e"':'')+w27(u,w.w)+'></td>';return}
+      units.forEach(function(u){var qs=pl[u.k+'|'+w.w]||[],hr=HR[u.k+'|'+m+'|'+w.w];if(hr===0)return;if(hr&&!hr.p){h+=hlTd(A,u,hr,0,'rowspan="'+hr.n+'"');return}if(!qs.length){h+='<td'+(!ro()&&!u.ghost?' class="e"':'')+w27(u,w.w)+'></td>';return}
         var pe=qs.filter(function(q){var l=planLv(q.t);return l&&lok(l)}),no=qs.filter(function(q){return !planLv(q.t)&&q.t});
         pe.forEach(function(q){var l=planLv(q.t);c[l]=(c[l]||0)+1;ut[u.k]=(ut[u.k]||0)+1});
-        if(pe.length)h+='<td class="pe '+(cls(planLv(pe[0].t))+(kd==='pgc'&&pe.length>1&&pe.some(function(q){return planLv(q.t)!==planLv(pe[0].t)})?' pc':''))+(qs.some(function(q){return q.man})?' man':'')+'"'+w27(u,w.w)+' title="'+esc(u.id+' · week '+w.w+' · planned '+spTip(pe)+(no.length?' · '+no.map(function(q){return q.t}).join(' · '):''))+'">'+pe.map(function(q){return 'PE'+planLv(q.t)}).join('+')+'</td>';
-        else if(no.length&&!V.lv)h+='<td class="nt'+(no.some(function(q){return q.man})?' man':'')+'"'+w27(u,w.w)+' title="'+esc(u.id+' · week '+w.w+' · '+no.map(function(q){return q.t}).join(' · '))+'">'+esc(no[0].t)+'</td>';else h+='<td'+(!ro()&&!u.ghost?' class="e"':'')+w27(u,w.w)+'></td>';});
+        if(pe.length)h+='<td class="pe '+(cls(planLv(pe[0].t))+(kd==='pgc'&&pe.length>1&&pe.some(function(q){return planLv(q.t)!==planLv(pe[0].t)})?' pc':''))+(qs.some(function(q){return q.man})?' man':'')+hp(u,m,w.w)+'"'+w27(u,w.w)+' title="'+esc(u.id+' · week '+w.w+' · planned '+spTip(pe)+(no.length?' · '+no.map(function(q){return q.t}).join(' · '):''))+'">'+pe.map(function(q){return 'PE'+planLv(q.t)}).join('+')+'</td>';
+        else if(no.length&&!V.lv)h+='<td class="nt'+(no.some(function(q){return q.man})?' man':'')+hp(u,m,w.w)+'"'+w27(u,w.w)+' title="'+esc(u.id+' · week '+w.w+' · '+no.map(function(q){return q.t}).join(' · '))+'">'+esc(no[0].t)+'</td>';else h+='<td'+(!ro()&&!u.ghost?' class="e"':'')+w27(u,w.w)+'></td>';});
       var sw=0;lv.forEach(function(l){var v=lok(l)?(c[l]||0):0;sw+=v;tP[l]=(tP[l]||0)+v;h+='<td class="sm">'+v+'</td>'});
       h+='<td class="sm b">'+sw+'</td>'+(wi===0?'<td class="sm b mo2" rowspan="'+spanW+'">'+mp+'</td>':'')+'</tr>';});
     /* ACTUAL block — same rows as the Excel: PE / DATE / DEPOT / PWO (PGC: one block for PE30, one for PE90) */
@@ -9866,12 +9934,12 @@ function y0Html(kd){var t=T(),is27=V.tab==='plan'||V.tab==='y1a',showP=V.tab==='
       var nts=function(u){return (nt[u.k+'|'+m]||[]).filter(function(q){return R.lv?(!q.lv||q.lv===R.lv):true})};
       ['pe','date','depot','pwo'].forEach(function(f,fi){
         h+='<tr class="act a'+fi+(ri===0&&fi===0?' mfirst':'')+'">'+(ri===0&&fi===0?'<td class="sl s0 mo moa" rowspan="'+spanA+'" title="'+MONF[m-1]+' actual">'+MONF[m-1]+'<small>ACTUAL</small></td>':'')+(!R.lv?'<td class="sl s1 wn y0a lbr'+(fi===0?' lb0':'')+'">'+(fi===0?'PE DONE':fi===1?'DATE':fi===2?'DEPOT':'PWO')+'</td>':fi===0?'<td class="sl s1 wn y0a lbm'+(R.lv?' l'+R.lv:'')+'" rowspan="4" title="'+(R.lv?'PE '+R.lv+' done: PE / date / depot / PWO':'PE done: PE / date / depot / PWO')+'">'+R.lab+'</td>':'');
-        units.forEach(function(u){if(skip[u.k])return;var qs=get(u),no=nts(u),ck=ro()||u.ghost?'':' onclick="MP.act(\''+esc(u.k)+'\','+m+','+R.lv+')"';
+        units.forEach(function(u){if(skip[u.k])return;var hr=HR[u.k+'|'+m+'|'+R.lv];if(hr===0)return;if(hr&&!hr.p){skip[u.k]=1;h+=hlTd(A,u,hr,1,'rowspan="'+hr.n*4+'"');return}var qs=get(u),no=nts(u),ck=ro()||u.ghost?'':' onclick="MP.act(\''+esc(u.k)+'\','+m+','+R.lv+')"';
           if(fi===0)qs.forEach(function(q){c2[q.lv]=(c2[q.lv]||0)+1;ud[u.k]=(ud[u.k]||0)+1});
           var tip=esc(u.id+' · '+MONF[m-1]+' actual'+(qs.length?' · '+qs.map(function(q){return 'PE '+q.lv+' '+(q.d?fmt(q.d):'(date unclear)')+(q.lr||q.loc?' · '+(q.lr||q.loc):'')+(q.pwo?' · '+q.pwo:'')}).join(' | '):'')+(no.length?' · '+no.map(function(q){return q.t}).join(' · '):'')+(ro()||u.ghost?'':' · click to fill in / change'));
           if(qs.length){var v=qs.map(function(q){return f==='pe'?'PE'+q.lv:f==='date'?(q.d?dmy(q.d):'?'):f==='depot'?esc(q.lr||depS(q.loc)):esc(q.pwo||'')}).join('<br>');
-            h+='<td class="'+(fi===0?'pe ac '+cls(qs[0].lv)+(qs.some(function(q){return q.man})?' man':''):'ad t'+cls(qs[0].lv)+(fi===3?' alast':''))+'"'+ck+' title="'+tip+'">'+v+'</td>'}
-          else if(fi===0&&no.length){skip[u.k]=1;h+='<td class="nt ntm" rowspan="4"'+ck+' title="'+tip+'">'+esc(no[0].t)+'</td>'}
+            h+='<td class="'+(fi===0?'pe ac '+cls(qs[0].lv)+(qs.some(function(q){return q.man})?' man':''):'ad t'+cls(qs[0].lv)+(fi===3?' alast':''))+hp(u,m,R.lv)+'"'+ck+' title="'+tip+'">'+v+'</td>'}
+          else if(fi===0&&no.length){skip[u.k]=1;h+='<td class="nt ntm'+hp(u,m,R.lv)+'" rowspan="4"'+ck+' title="'+tip+'">'+esc(no[0].t)+'</td>'}
           else h+='<td class="ae"'+ck+(ro()?'':' title="'+tip+'"')+'></td>';});
         if(fi===0){var s2=0,show=rec||Object.keys(c2).length;lv.forEach(function(l){var v=lok(l)?(c2[l]||0):0;s2+=v;tD[l]=(tD[l]||0)+v;h+='<td class="sm ac2" rowspan="4">'+(show?v:'–')+'</td>'});h+='<td class="sm b ac2" rowspan="4">'+(show?s2:'–')+'</td>';if(ri===0)h+='<td class="sm b mo2" rowspan="'+spanA+'">'+(show?md+'<br><small>done'+(mp?' · '+Math.round(md/mp*100)+'%':'')+'</small>':'–')+'</td>'}
         h+='</tr>';});});}
@@ -9923,7 +9991,7 @@ function planGridT(kd,PK,units,wks,by,late,busy,shL,Y){
   if(!units.length)h+='<p class="mp-note">No units match the filters.</p>';
   return h}
 /* the same table as y0Html, turned: one row per unit, weeks (or, for ACTUAL, months) across. Same data, same classes (mpg y0 xl), only the sizes and the fixed columns are its own (mpr). */
-function y0GridT(kd,A,units,lv0,lok,pl,ac,nt,last,cls,act){var SP=V.tab==='y0'||V.tab==='plan',lv=lv0.slice().sort(function(a,b){return a-b}),CW=SP?46:92,LW=[62,84,62];
+function y0GridT(kd,A,units,lv0,lok,pl,ac,nt,last,cls,act,HR,hp){var SP=V.tab==='y0'||V.tab==='plan',lv=lv0.slice().sort(function(a,b){return a-b}),CW=SP?46:92,LW=[62,84,62];
   var AR=(kd==='coach'?[{lv:0,lab:'PE DONE'}]:[{lv:30,lab:'PE30'},{lv:90,lab:'PE90'}]).filter(function(R){return !R.lv||lok(R.lv)});
   var cols=[];for(var m=1;m<=12;m++){if(V.mo!==''&&+V.mo!==m-1)continue;var wk=A.weeks.filter(function(w){return w.m===m});if(!wk.length)continue;
     if(SP)wk.forEach(function(w){cols.push({m:m,w:w.w})});else AR.forEach(function(R){cols.push({m:m,act:1,lv:R.lv,lab:R.lab})})}
@@ -9941,16 +10009,16 @@ function y0GridT(kd,A,units,lv0,lok,pl,ac,nt,last,cls,act){var SP=V.tab==='y0'||
     if(!ui||units[ui-1].type!==u.type){for(var n=0,j=ui;j<units.length&&units[j].type===u.type;j++)n++;var c0=TYC[u.type]||TYC.SPECIAL;tc='<th class="sl q0 gh" rowspan="'+n+'" style="background:'+c0[0]+';color:'+c0[1]+'">'+esc(u.type==='SPECIAL'?'SPECIAL COACHES':u.type)+'</th>'}
     h+='<tr>'+tc+'<th class="sl q1 un" title="'+esc(u.id)+'">'+esc(u.id)+'</th>'
       +'<th class="sl q2 '+(sc==='AV'?'av':sc==='–'?'':sc==='MNS'||sc==='MJS'?'svc':'stp')+' y0st"'+(ro()?'':' onclick="MP.'+((V.tab==='plan'||V.tab==='y1a')?'pst':'st26')+'(\''+esc(u.k)+'\')"')+' title="'+esc(u.id+' · '+(u.st?stName(u.st)+(u.w?' ('+u.w+')':u.man?' (changed in dashboard)':A.is27?'':' (sheet: '+u.st+')'):'no status in the sheet')+(ro()?'':' · click to change'))+'">'+esc(sc)+'</th>';
-    cols.forEach(function(c,i){var ck;
+    cols.forEach(function(c,i){var ck,hk=c.act?c.lv:c.w,hr=HR[u.k+'|'+c.m+'|'+hk];if(hr===0)return;if(hr&&!hr.p){h+=hlTd(A,u,hr,c.act,'colspan="'+hr.n+'"',mf(i));return}
       if(!c.act){var qs=pl[u.k+'|'+c.w]||[],pe=qs.filter(function(q){var l=planLv(q.t);return l&&lok(l)}),no=qs.filter(function(q){return !planLv(q.t)&&q.t});
         pe.forEach(function(q){var l=planLv(q.t);cc[i][l]=(cc[i][l]||0)+1;np++});
-        if(pe.length)h+='<td class="pe '+cls(planLv(pe[0].t))+(kd==='pgc'&&pe.some(function(q){return planLv(q.t)!==planLv(pe[0].t)})?' pc':'')+(qs.some(function(q){return q.man})?' man':'')+mf(i)+'"'+w27(u,c.w)+' title="'+esc(u.id+' · week '+c.w+' · planned '+spTip(pe)+(no.length?' · '+no.map(function(q){return q.t}).join(' · '):''))+'">'+pe.map(function(q){return 'PE'+planLv(q.t)}).join('+')+'</td>';
-        else if(no.length&&!V.lv)h+='<td class="nt'+(no.some(function(q){return q.man})?' man':'')+mf(i)+'"'+w27(u,c.w)+' title="'+esc(u.id+' · week '+c.w+' · '+no.map(function(q){return q.t}).join(' · '))+'">'+esc(no[0].t)+'</td>';else h+='<td class="'+(!ro()&&!u.ghost?'e':'')+mf(i)+'"'+w27(u,c.w)+'></td>';return}
+        if(pe.length)h+='<td class="pe '+cls(planLv(pe[0].t))+(kd==='pgc'&&pe.some(function(q){return planLv(q.t)!==planLv(pe[0].t)})?' pc':'')+(qs.some(function(q){return q.man})?' man':'')+hp(u,c.m,hk)+mf(i)+'"'+w27(u,c.w)+' title="'+esc(u.id+' · week '+c.w+' · planned '+spTip(pe)+(no.length?' · '+no.map(function(q){return q.t}).join(' · '):''))+'">'+pe.map(function(q){return 'PE'+planLv(q.t)}).join('+')+'</td>';
+        else if(no.length&&!V.lv)h+='<td class="nt'+(no.some(function(q){return q.man})?' man':'')+hp(u,c.m,hk)+mf(i)+'"'+w27(u,c.w)+' title="'+esc(u.id+' · week '+c.w+' · '+no.map(function(q){return q.t}).join(' · '))+'">'+esc(no[0].t)+'</td>';else h+='<td class="'+(!ro()&&!u.ghost?'e':'')+mf(i)+'"'+w27(u,c.w)+'></td>';return}
       var as=(ac[u.k+'|'+c.m]||[]).filter(function(q){return c.lv?q.lv===c.lv:lok(q.lv)}),no2=(nt[u.k+'|'+c.m]||[]).filter(function(q){return c.lv?(!q.lv||q.lv===c.lv):true});
       as.forEach(function(q){cc[i][q.lv]=(cc[i][q.lv]||0)+1;nd++});ck=ro()||u.ghost?'':' onclick="MP.act(\''+esc(u.k)+'\','+c.m+','+c.lv+')"';
       var tip=esc(u.id+' · '+MONF[c.m-1]+' actual'+(as.length?' · '+as.map(function(q){return 'PE '+q.lv+' '+(q.d?fmt(q.d):'(date unclear)')+(q.lr||q.loc?' · '+(q.lr||q.loc):'')+(q.pwo?' · '+q.pwo:'')}).join(' | '):'')+(no2.length?' · '+no2.map(function(q){return q.t}).join(' · '):'')+(ro()||u.ghost?'':' · click to fill in / change'));
-      if(as.length)h+='<td class="pe ac '+cls(as[0].lv)+(as.some(function(q){return q.man})?' man':'')+mf(i)+'"'+ck+' title="'+tip+'">'+as.map(function(q){return 'PE'+q.lv+'<br>'+(q.d?dmy(q.d):'?')+'<br>'+esc(q.lr||depS(q.loc))+(q.pwo?'<br>'+esc(q.pwo):'')}).join('<hr>')+'</td>';
-      else if(no2.length)h+='<td class="nt ntm'+mf(i)+'"'+ck+' title="'+tip+'">'+esc(no2[0].t)+'</td>';
+      if(as.length)h+='<td class="pe ac '+cls(as[0].lv)+(as.some(function(q){return q.man})?' man':'')+hp(u,c.m,hk)+mf(i)+'"'+ck+' title="'+tip+'">'+as.map(function(q){return 'PE'+q.lv+'<br>'+(q.d?dmy(q.d):'?')+'<br>'+esc(q.lr||depS(q.loc))+(q.pwo?'<br>'+esc(q.pwo):'')}).join('<hr>')+'</td>';
+      else if(no2.length)h+='<td class="nt ntm'+hp(u,c.m,hk)+mf(i)+'"'+ck+' title="'+tip+'">'+esc(no2[0].t)+'</td>';
       else h+='<td class="e'+mf(i)+'"'+ck+(ro()?'':' title="'+tip+'"')+'></td>';});
     h+='<td class="tt mf">'+((SP?np:nd)||'')+'</td></tr>';});
   /* totals at the bottom: one row per PE type, SUM, MONTH */
@@ -10073,7 +10141,7 @@ window.MP={
     P.pe.slice().forEach(function(p){if(p.a&&p.k===k){delete p.a;P.pe.push({k:k,w:p.w,d:p.d,lv:30,m:p.m})}});   /* old joined box = two separate PE */
     plotPlan(kd,P.pe,planYear()).forEach(function(q){if(q.k===k&&q.w===w&&lvOk(kd,{lv:q.lv}))ix=q.i});   /* the PE drawn in this cell */
     if(ix>=0)return editDlg(kd,ix);var u=unitOf(kd,k),Y=T().plan.year,W=weeksOf(Y)[w-1];if(!u)return;
-    ov('➕ Add PE · '+esc(u.id),'<p>Week '+w+' ('+fmtS(W.from)+' – '+fmtS(W.to)+')</p>',(kd==='coach'?'<button class="xbtn p" onclick="MP.add(\''+esc(k)+'\','+w+','+u.iv+')">➕ PE '+u.iv+'</button>':'<button class="xbtn p" onclick="MP.add(\''+esc(k)+'\','+w+',30)">➕ PE 30</button><button class="xbtn p" onclick="MP.add(\''+esc(k)+'\','+w+',90)">➕ PE 90</button>')+'<button class="xbtn" onclick="MP.close()">Cancel</button>');},
+    ov('➕ Add PE · '+esc(u.id),'<p>Week '+w+' ('+fmtS(W.from)+' – '+fmtS(W.to)+')</p>',(kd==='coach'?'<button class="xbtn p" onclick="MP.add(\''+esc(k)+'\','+w+','+u.iv+')">➕ PE '+u.iv+'</button>':'<button class="xbtn p" onclick="MP.add(\''+esc(k)+'\','+w+',30)">➕ PE 30</button><button class="xbtn p" onclick="MP.add(\''+esc(k)+'\','+w+',90)">➕ PE 90</button>')+'<button class="xbtn" onclick="MP.hlN(\''+esc(k)+'\','+w+')">🖍 Highlight</button><button class="xbtn" onclick="MP.close()">Cancel</button>');},
   add:function(k,w,lv){var kd=kind(),P=T().plan[kd],Y=T().plan.year,W=weeksOf(Y)[w-1],d=addD(W.sun,3);if(d<W.from)d=W.from;if(d>W.to)d=W.to;if(!mayEdit(kd,k,-1,{w:w,d:d,lv:+lv}))return;
     var p={k:k,w:w,d:d,lv:+lv,m:1};P.pe.push(p);changed();editDlg(kd,P.pe.length-1);},
   mv:function(i,n){var kd=kind(),P=T().plan[kd],p=P.pe[i],Y=T().plan.year,d=addD(p.d,n);if(d<Y+'-01-01'||d>Y+'-12-31'){say('Stays inside '+Y);return}
@@ -10124,7 +10192,7 @@ window.MP={
       +'<label>Depot<select id="mpAp"><option value="">—</option>'+deps.map(function(x){return '<option'+(x===dc?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label>'
       +'<label>PWO no.<input type="text" id="mpAw" value="'+esc(q&&q.pwo||'')+'" placeholder="PWO……" autocomplete="off"></label></div>'
       +'<p class="mp-mut">The date must be in '+MONF[m-1]+' '+Y+'.</p>';
-    ov((q?'✏️ Change':'➕ Fill in')+' actual PE',b,(q?'<button class="xbtn mp-del" onclick="MP.actDel('+qi+')">🗑 Delete</button>':'')+'<button class="xbtn" onclick="MP.close()">Cancel</button><button class="xbtn p" onclick="MP.actSave(\''+esc(k)+'\','+m+','+qi+')">💾 Save</button>');},
+    ov((q?'✏️ Change':'➕ Fill in')+' actual PE',b,(q?'<button class="xbtn mp-del" onclick="MP.actDel('+qi+')">🗑 Delete</button>':'<button class="xbtn" onclick="MP.hlN(\''+esc(k)+'\',0,'+m+')">🖍 Highlight</button>')+'<button class="xbtn" onclick="MP.close()">Cancel</button><button class="xbtn p" onclick="MP.actSave(\''+esc(k)+'\','+m+','+qi+')">💾 Save</button>');},
   actSave:function(k,m,qi){var kd=kind(),A=actSrc(kd),Y=A.year,l=+$('mpAl').value,d=$('mpAd').value,dep=$('mpAp').value,pw=$('mpAw').value.trim().toUpperCase();
     var dd=parseIso(d);if(!dd||dd.getFullYear()!==Y||dd.getMonth()!==m-1){say('⚠ Choose a date in '+MONF[m-1]+' '+Y);return}
     var q={k:k,lv:l,m:m,d:d,ax:0,loc:normLoc(dep),lr:dep,pwo:pw,man:1};if(qi>=0)A.pe[qi]=q;else A.pe.push(q);MP.close();changed();say('✔ Actual PE '+l+' '+fmt(d)+' saved — click 💾 Save');},
@@ -10142,7 +10210,7 @@ window.MP={
       +'<p style="margin:14px 0 4px"><b>Note</b> (e.g. major service)</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">'+['MAJOR SERVICE','MAJOR REPAIR','REFURBISHMENT','OVERHAUL'].map(function(x){return '<button class="xbtn" onclick="document.getElementById(\'mpPlN\').value=\''+x+'\'">'+x+'</button>'}).join('')+'</div>'
       +'<input id="mpPlN" type="text" value="'+esc(note)+'" placeholder="Type a note…" style="width:100%;padding:9px 10px;border:1px solid #ccc;border-radius:9px;font:inherit;text-transform:uppercase">'
       +'<p style="font-size:.75rem;opacity:.75;margin-top:8px">Your change is kept even if you import the Excel again. 🗑 Clear empties the cell.</p>',
-      '<button class="xbtn" onclick="MP.plSet(\''+esc(k)+'\','+w+',[])">🗑 Clear</button><button class="xbtn" onclick="MP.close()">Cancel</button><button class="xbtn p" onclick="var v=document.getElementById(\'mpPlN\').value.trim().toUpperCase();if(v)MP.plSet(\''+esc(k)+'\','+w+',[v])">💾 Save note</button>')},
+      '<button class="xbtn" onclick="MP.plSet(\''+esc(k)+'\','+w+',[])">🗑 Clear</button><button class="xbtn" onclick="MP.hlN(\''+esc(k)+'\','+w+')">🖍 Highlight</button><button class="xbtn" onclick="MP.close()">Cancel</button><button class="xbtn p" onclick="var v=document.getElementById(\'mpPlN\').value.trim().toUpperCase();if(v)MP.plSet(\''+esc(k)+'\','+w+',[v])">💾 Save note</button>')},
   plSet:function(k,w,arr){if(ro())return;var kd=kind(),A=T().actual&&T().actual[kd];if(!A)return;var wk=(A.weeks||[]).filter(function(x){return x.w===w})[0],m=wk?wk.m:1;
     A.plan=A.plan.filter(function(q){return !(q.k===k&&q.w===w)});
     if(arr.length)arr.forEach(function(t){A.plan.push({k:k,m:m,w:w,t:t,man:1})});else A.plan.push({k:k,m:m,w:w,t:'',man:1,clr:1});
@@ -10157,6 +10225,36 @@ window.MP={
     +(function(){var r=[];['coach','pgc'].forEach(function(kd){var A=t.actual&&t.actual[kd],seen={};((A&&A.units)||[]).concat(Object.keys((t.del&&t.del[kd])||{}).map(function(k){return {k:k,id:k}})).forEach(function(u){if(seen[u.k]||!gone(kd,u.k))return;seen[u.k]=1;r.push('<li>'+esc(u.id)+(ro()?'':' <button class="xbtn" onclick="MP.undelU(\''+kd+'\',\''+esc(u.k)+'\')">↩ Restore</button>')+'</li>')})});
       return '<p><b>Removed units</b></p>'+(r.length?'<ul class="mp-dl">'+r.join('')+'</ul>':'<p class="mp-mut">None.</p>')})(),
     (ro()||!mpYears().length||mpHas(S)||mpYears().some(function(x){return x.y===rsYear()+1})?'':'<button class="xbtn" onclick="MP.nextY()">🛠 Build '+(rsYear()+1)+' plan</button>')+'<button class="xbtn p" onclick="MP.close()">Close</button>')},
+  /* ---------- highlights ---------- */
+  hlN:function(k,w,m){if(ro())return;var kd=kind(),A=hlSrc(kd);if(!A)return;if(w){m=((A.weeks||[]).filter(function(x){return x.w===w})[0]||{m:1}).m}else if(!m)m=V.mo!==''?+V.mo+1:1;hlDlg({k:k||'',a:w?m*100+w:hlEnd(A,m,0),b:hlEnd(A,m,1),t:'',c:1})},
+  hl:function(ids){if(ro())return;var kd=kind(),A=hlSrc(kd),act=hlAct();ids=ids.split(',');var L=hlGet(kd,A.year,act).filter(function(x){return ids.indexOf(x.id)>=0});if(L.length===1)return hlDlg(L[0]);if(L.length)ov('Highlights · '+esc(hlName(kd,L[0].k)),'<p>Choose the highlight to change:</p>',L.map(function(x){return '<button class="xbtn" onclick="MP.hl(\''+x.id+'\')">'+esc(x.t)+' · '+hlPer(A,x,false)+'</button>'}).join('')+'<button class="xbtn" onclick="MP.close()">Cancel</button>')},
+  hlW:function(id,z){var A=hlSrc(kind()),m=+$(id).value,w=hlWk(A,m);$(id+'w').innerHTML=hlWkO(A,m,w[z?w.length-1:0])},
+  hlSave:function(id){if(ro())return;var n=hlRead(id);if(!n)return;var kd=kind(),L=hlGet(kd,hlSrc(kd).year,hlAct()),x=L.filter(function(h){return h.id!==n.id&&h.k===n.k&&h.a<=n.b&&h.b>=n.a});if(x.length){x.over=1;return hlMerge(n,x)}
+    hlPut(L.filter(function(h){return h.id!==n.id}).concat(n),'Highlight saved: '+hlName(kd,n.k)+' '+n.t)},
+  hlDel:function(id){if(ro())return;var kd=kind(),L=hlGet(kd,hlSrc(kd).year,hlAct());hlPut(L.filter(function(h){return h.id!==id}),'Highlight deleted. “Undo highlight” brings it back')},
+  hlMg:function(id){var n=hlRead(id);if(!n)return;var kd=kind(),A=hlSrc(kd),act=hlAct(),L=hlGet(kd,A.year,act).filter(function(x){return x.k===n.k&&x.id!==id});if(!L.length)return;HM={n:n};if(L.length===1)return hlMerge(n,L);
+    ov('🔗 Merge with which highlight?','<p>'+esc(n.t)+' · '+hlPer(A,n,act)+'</p>',L.map(function(x){return '<button class="xbtn" onclick="MP.hlMg2(\''+x.id+'\')">'+esc(x.t)+' · '+hlPer(A,x,act)+'</button>'}).join('')+'<button class="xbtn" onclick="MP.close()">Cancel</button>')},
+  hlMg2:function(id){var kd=kind();hlMerge(HM.n,hlGet(kd,hlSrc(kd).year,hlAct()).filter(function(x){return x.id===id}))},
+  hlMgOk:function(){if(ro()||!HM)return;var q=HM,kd=kind(),t=$('hlX').value.replace(/\s+/g,' ').trim().toUpperCase();if(!t)return say('⚠ Type the text of the highlight');q.n.t=t;HM=null;hlPut(hlGet(kd,hlSrc(kd).year,hlAct()).filter(function(h){return h.id!==q.n.id&&q.ids.indexOf(h.id)<0}).concat(q.n),'Highlights merged')},
+  hlPe:function(k){var v=$('hlP').value.split('|');if(hlAct())return MP.act(k,+v[0],+v[1]);V.tab==='plan'?MP.cell(k,+v[0]):MP.pl(k,+v[0])},
+  /* Masterplan only: take the planned PE inside the highlight out of the plan. Never offered or done in Actual */
+  hlRm:function(id){if(ro()||hlAct())return;var kd=kind(),A=hlSrc(kd),L=hlGet(kd,A.year,false),h=L.filter(function(x){return x.id===id})[0];if(!h)return;var q=hlPes(A,h,false),t=T(),pe;if(!q.length)return;
+    if(!confirm('Remove '+q.length+' planned PE of '+hlName(kd,h.k)+' inside this highlight ('+hlPer(A,h,false)+')?\n\nOnly the Masterplan changes. Completed PE in the Actual view stay.\nYou can undo this.'))return;
+    if(V.tab==='plan'){var P=t.plan[kd],ix={};plotPlan(kd,P.pe,A.year).forEach(function(p){if(p.k===h.k&&hlIn(h,weeksOf(A.year)[p.w-1].m+1,p.w))ix[p.i]=1});pe={rm:P.pe.filter(function(p,i){return ix[i]})};P.pe=P.pe.filter(function(p,i){return !ix[i]})}
+    else{var R=t.actual[kd],ws={},it=function(p){return p.k===h.k&&ws[p.w]},keepN;q.forEach(function(p){ws[p.w]=p.m});pe={k:h.k,ws:Object.keys(ws).map(Number),was:R.plan.filter(it)};keepN=R.plan.filter(function(p){return it(p)&&p.t&&!planLv(p.t)}).map(function(p){return Object.assign({},p,{man:1})});R.plan=R.plan.filter(function(p){return !it(p)}).concat(keepN);
+      pe.ws.forEach(function(w){if(!keepN.some(function(p){return p.w===w}))R.plan.push({k:h.k,m:ws[w],w:w,t:'',man:1,clr:1})})}
+    hlPut(L.slice(),q.length+' planned PE removed. “Undo highlight” brings them back',pe)},
+  hlUndo:function(){if(ro())return;var kd=kind(),A=hlSrc(kd),act=hlAct(),key=[kd,A.year,act?1:0].join(),i=HU.length-1;while(i>=0&&HU[i].key!==key)i--;if(i<0)return say('Nothing to undo in this view');
+    var u=HU[i],was=isD(),t=T();if(JSON.stringify(hlGet(kd,A.year,act))!==u.a){HU=HU.filter(function(x){return x.key!==key});render();return say('⚠ The highlights were changed in the meantime, so this step cannot be undone')}
+    HU.splice(i,1);hlSet(kd,A.year,act,JSON.parse(u.b));
+    if(u.pe&&u.pe.rm){var P=t.plan[kd];u.pe.rm.forEach(function(p){if(!P.pe.some(function(q){return q.k===p.k&&q.lv===p.lv&&q.d===p.d}))P.pe.push(p)})}else if(u.pe){var R=t.actual[kd];R.plan=R.plan.filter(function(p){return !(p.k===u.pe.k&&u.pe.ws.indexOf(p.w)>=0)}).concat(u.pe.was)}
+    MP.close();keep('Last highlight change undone',was)},
+  hlCopy:function(k){if(ro()||!hlAct())return;var kd=kind(),A=hlSrc(kd);if(!A)return;var L=hlCopyL(k||''),all=hlCopyL(''),seen={},n=L.filter(function(x){return !x.why}).length;
+    if(!all.length)return ov('⧉ Copy from Masterplan '+A.year,'<p>The Masterplan '+A.year+' has no '+(kd==='pgc'?'PGC':'coach')+' highlights to copy.</p>','<button class="xbtn p" onclick="MP.close()">Close</button>');
+    ov('⧉ Copy from Masterplan '+A.year,'<div class="mp-form mp-hf"><label>Copy highlights of<select id="hlU" onchange="MP.hlCopy(this.value)"><option value="">All units</option>'+all.filter(function(x){return seen[x.h.k]?0:seen[x.h.k]=1}).map(function(x){return '<option value="'+esc(x.h.k)+'"'+(x.h.k===k?' selected':'')+'>'+esc(hlName(kd,x.h.k))+'</option>'}).join('')+'</select></label></div>'
+      +hlTab(L.map(function(x){return [x.h,hlPer(A,x.h,false),x.why?'Not copied: '+esc(x.why):'<b>Will be copied</b>']}),['Unit','Text','Period','Preview'])+'<p class="mp-mut">Nothing is copied yet. Highlights already in Actual stay as they are. Completed PE stay on top.</p>',
+      '<button class="xbtn" onclick="MP.close()">Cancel</button><button class="xbtn p" onclick="MP.hlCopyOk()"'+(n?'':' disabled style="opacity:.45;cursor:default"')+'>⧉ Copy '+n+' highlight'+(n===1?'':'s')+'</button>')},
+  hlCopyOk:function(){if(ro()||!hlAct())return;var kd=kind(),A=hlSrc(kd),n=hlCopyL($('hlU').value).filter(function(x){return !x.why}).map(function(x){var c=Object.assign({},x.h,{id:hlId(),f:[x.h.id]});return c});if(!n.length)return;hlPut(hlGet(kd,A.year,true).concat(n),n.length+' highlight'+(n.length===1?'':'s')+' copied to Actual '+A.year)},
   pdf:function(){try{var q=viewSheets([kind()]);if(!q.sheets.length)return say('Nothing to download for '+q.Y);
     window.rsdDownload(new Blob([sheetPdf(q.sheets[0])],{type:'application/pdf'}),(V.act?'ACTUAL':'MASTERPLAN')+' '+(kind()==='coach'?'COACH':'PGC')+' ('+q.Y+').pdf')}catch(e){console.error(e);say('PDF download failed: '+e.message)}},
   xlsx:function(){try{exportXlsx()}catch(e){console.error(e);say('Excel download failed: '+e.message)}},
@@ -10174,7 +10272,7 @@ function txW(t){for(var i=0,w=0;i<t.length;i++)w+=SHW[t.charCodeAt(i)-32]||507;r
 function xlNo(L){for(var n=0,i=0;i<L.length;i++)n=n*26+L.charCodeAt(i)-64;return n}
 function xlHex(c){var m=String(c||'').match(/rgba?\(\s*(\d+)[, ]+(\d+)[, ]+(\d+)(?:[,/ ]+([\d.]+))?/);if(!m||(m[4]!=null&&+m[4]<.1))return '';return [m[1],m[2],m[3]].map(function(x){return ('0'+(+x).toString(16)).slice(-2)}).join('').toUpperCase()}
 function xlText(el){var t='',walk=function(n){[].forEach.call(n.childNodes,function(c){if(c.nodeType===3)t+=c.nodeValue;else if(c.nodeType===1){if(/^(BR|HR)$/.test(c.tagName))t+='\n';else{if(c.tagName==='SMALL'&&t&&!/\s$/.test(t))t+='\n';walk(c)}}})};walk(el);return t.trim()}
-function tableSheet(tb,o){var R0=4,cells={},merges=[],occ={},cols={},rows={},W={},H={},tall=[],wide=[],memo={},GH=[],black=/\bmpf\b/.test(tb.className),BC=black?'000000':'A6A6A6',last=0;
+function tableSheet(tb,o){var R0=4,cells={},merges=[],occ={},cols={},rows={},W={},H={},tall=[],wide=[],memo={},GH=[],HL=[],black=/\bmpf\b/.test(tb.className),BC=black?'000000':'A6A6A6',last=0;
   var look=function(td,tr,hi){var key=[td.tagName,tr.className,hi,td.className,td.getAttribute('style')||'',td.hasAttribute('rowspan'),td.hasAttribute('onclick')].join('|');if(memo[key])return memo[key];
     var c=getComputedStyle(td),f=xlHex(c.backgroundColor);if(!f)f=xlHex((c.backgroundImage.match(/rgba?\([^)]*\)/)||[])[0]);
     var af=getComputedStyle(td,'::after').content,bf=getComputedStyle(td,'::before').content,q=function(x){return /^".+"$/.test(x||'')?x.slice(1,-1):''};
@@ -10184,6 +10282,7 @@ function tableSheet(tb,o){var R0=4,cells={},merges=[],occ={},cols={},rows={},W={
     [].forEach.call(tr.cells,function(td){while(occ[r+'|'+ci])ci++;var cs=td.colSpan||1,rs=Math.min(td.rowSpan||1,tb.rows.length-ri),L=look(td,tr,head?ri:-1),t=L.be+xlText(td)+L.af,st=L.s,v=t,m;if(L.up)v=t=t.toUpperCase();
       if(/^\d{1,9}$/.test(t))v=+t;else if((m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))){v=Math.round((Date.UTC(+m[3],+m[2]-1,+m[1])-Date.UTC(1899,11,30))/864e5);st=Object.assign({dmy:1},st)}
       for(var y=0;y<rs;y++)for(var x=0;x<cs;x++){occ[(r+y)+'|'+(ci+x)]=1;cells[xlCol(ci+x)+(r+y)]={v:!y&&!x?v:'',s:st}}
+      if(/\bhl\b/.test(td.className)){HL.push([r,ci,rs,cs,v,st]);ci+=cs;last=Math.max(last,ci-1);return}
       if(/\bgh\b/.test(td.className))GH.push([r,ci,rs,cs,v,st]);else if(rs>1||cs>1)merges.push(xlCol(ci)+r+':'+xlCol(ci+cs-1)+(r+rs-1));
       if(t){var lines=t.split('\n'),f=st.sz/5250,len=Math.max.apply(null,lines.map(txW)),word=Math.max.apply(null,t.split(/\s+/).map(txW));
         if(/\bgh\b/.test(td.className)&&cs>1);else if(cs>1)wide.push([ci,cs,len*f+2]);else if(!/\bnt\b/.test(td.className))W[ci]=Math.max(W[ci]||0,len*f>12?Math.max(word*f+1.3,11):len*f+1.3);
@@ -10213,6 +10312,9 @@ function tableSheet(tb,o){var R0=4,cells={},merges=[],occ={},cols={},rows={},W={
   if(o.rot){cp=fit(true,G.cw,AW,TW,0);rp=rest(false,G.rh,AH,TH,LH)}else{rp=fit(false,G.rh,AH,TH,LH);var s1=Math.floor(AW/(TW+sum(cf,last,G.cw))*100)/100;if(s1<s&&s1>=.65)s=s1;cp=rest(true,G.cw,AW,TW,0)}
   /* a group heading that goes on to the next page is written again there */
   GH.forEach(function(q){var on=q[3]>1||!o.rot,a=on?q[1]:q[0],b=a+(on?q[3]:q[2])-1;(on?cp:rp).forEach(function(p){var x=Math.max(a,p[0]),y=Math.min(b,p[1]);if(x>y)return;cells[on?xlCol(x)+q[0]:xlCol(q[1])+x].v=q[4];if(y>x)merges.push(on?xlCol(x)+q[0]+':'+xlCol(y)+q[0]:xlCol(q[1])+x+':'+xlCol(q[1])+y)})});
+  /* a highlight that goes on to the next page is written again there too, and never stops a page break */
+  HL.forEach(function(q){var on=!!o.rot,a=on?q[1]:q[0],b=a+(on?q[3]:q[2])-1,f=q[5].sz/5250,wd=Math.max.apply(null,String(q[4]).split(/\s+/).map(txW))*f+1.3,st=!on&&q[2]>2&&wd<=cols[xlCol(q[1])]?q[5]:Object.assign({},q[5],{wrap:0,shrink:1});
+    (on?cp:rp).forEach(function(p){var x=Math.max(a,p[0]),y=Math.min(b,p[1]),c;if(x>y)return;c=on?xlCol(x)+q[0]:xlCol(q[1])+x;cells[c]={v:q[4],s:st};if(y>x)merges.push(c+':'+(on?xlCol(y)+q[0]:xlCol(q[1])+y))})});
   /* legend: once, under the table on the last page */
   var end=rl;if(lg.length){var c1=cp.length>1?cp[cp.length-1][0]:1,c2=c1+1,w2=cols[xlCol(c2)];while(w2<34&&c2<last)w2+=cols[xlCol(++c2)];rows[rl+1]=10;
     [{c:'CODE',t:'MEANING',h:1}].concat(lg).forEach(function(x,i){var r=rl+2+i,b={bd:1,bc:BC,sz:9};rows[r]=14;cells[xlCol(c1)+r]={v:x.c,s:x.h?Object.assign({b:1,fill:'F2F2F2'},b):x.s};for(var c=c1+1;c<=c2;c++)cells[xlCol(c)+r]={v:c===c1+1?x.t:'',s:Object.assign(x.h?{b:1,fill:'F2F2F2'}:{h:'left'},b)};if(c2>c1+1)merges.push(xlCol(c1+1)+r+':'+xlCol(c2)+r);end=r})}
@@ -10230,7 +10332,7 @@ function lgRows(kd,box){var A=[].concat((kd==='coach'?[['PE60','Periodical exami
 function viewSheets(kds){var t=T(),P=t.plan,plan=V.tab==='plan'||V.tab==='y1a',Y=plan?P.year:planYear()-1,keep=Object.assign({},V),act=V.act,sheets=[],cur=0,box=document.createElement('div'),d=new Date(),made='Downloaded '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+(plan&&P.at?' · plan made '+dmy(String(P.at).slice(0,10)):'');
   box.style.cssText='position:absolute;left:-99999px;top:0;width:1400px;height:10px;overflow:hidden';$('pMP').appendChild(box);
   try{Object.assign(V,{ty:'',lv:'',mo:'',q:'',hide:false});
-    kds.forEach(function(kd){if(plan?!P[kd]:!(t.actual&&t.actual[kd]))return;var here=kd===kind();if(act&&!here&&!((plan?(t.act27&&t.act27[kd]):t.actual[kd].pe)||[]).length)return;
+    kds.forEach(function(kd){if(plan?!P[kd]:!(t.actual&&t.actual[kd]))return;var here=kd===kind();if(act&&!here&&!((plan?(t.act27&&t.act27[kd]):t.actual[kd].pe)||[]).length&&!hlGet(kd,Y,true).some(function(h){return !gone(kd,h.k)}))return;
       box.innerHTML=y0Html(kd);var tb=box.querySelector('table');if(!tb)return;if(window.rsdFixText)window.rsdFixText(tb);   /* same readable text colours as on screen */
       var lg=lgRows(kd,box);if(here)cur=sheets.length;
       sheets.push(tableSheet(tb,{name:(act?'ACTUAL ':'MASTERPLAN ')+(kd==='coach'?'COACH ':'PGC ')+Y,title:'PE '+(act?'Actual ':'Masterplan ')+Y+' - '+(kd==='coach'?'Coach':'PGC'),sub:made,rot:V.rot,act:act,legend:lg}))});
