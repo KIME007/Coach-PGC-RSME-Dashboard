@@ -10796,6 +10796,7 @@ html:not(.theme-light) .hx{background:linear-gradient(180deg,#4A1C29,#391520);bo
 .hxs-in>.ic{position:absolute;left:11px;top:8px;color:#E3CFC4;pointer-events:none}
 .hx .hxs input{display:block;width:100%;height:34px;min-height:0;margin:0;padding:0 6px 0 36px;border:0!important;outline:0;box-shadow:none!important;border-radius:9px;background:transparent!important;color:#fff!important;font:500 13px/34px system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-appearance:none;appearance:none}
 .hx .hxs input::placeholder{color:#DCC7BD!important;opacity:1}
+.hx .hxs input::placeholder{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:800;font-size:12px;letter-spacing:.3px}
 .hx .hxs input::-webkit-search-cancel-button{filter:invert(1) grayscale(1);opacity:.8}
 .hx .hxs input:placeholder-shown::-webkit-search-cancel-button{display:none}
 .hxyr:hover,.hxs-in:hover{background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.28)}
@@ -10845,19 +10846,31 @@ html:not(.theme-light) .hx{background:linear-gradient(180deg,#4A1C29,#391520);bo
 /* keyboard focus */
 .hx button:focus-visible,.hxyr:has(select:focus-visible){outline:2px solid #F6DC9E;outline-offset:2px}
 .hxp .hxi:focus-visible{outline:2px solid var(--xc-gold);outline-offset:-2px}
+/* all header text: bold capitals */
+.hx,.hx button,.hx input,.hx small,.hx h1,.hx b,.hx span,.hx [data-tip]::after{text-transform:uppercase!important}
+.hxbrand h1{font-size:17px}
+.hx .hxbrand small,.hx .hxseg button{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:800}
+.hx .hxbrand small{font-size:11.5px;letter-spacing:.7px}
+.hx .hxseg button{font-size:13.5px;letter-spacing:.5px}
+.hx .hb,.hx .hxi,.hx .hxs input,.hx .hxid small,.hx .hxv,.hx [data-tip]::after{font-weight:700;letter-spacing:.3px}
+.hx .hb,.hx .hxi{font-size:12px}.hx .hxs input,.hx [data-tip]::after{font-size:11.5px}
+.hx .hclock small{font-size:10px;font-weight:700;letter-spacing:.3px}.hx .hxyr b{font-weight:800}
+.hx .hxsave{width:102px;padding:0 8px}
+.hx .xres{text-transform:uppercase;letter-spacing:.2px}.hx .xres .it *,.hx .xres .em{font-weight:700}
 /* smaller screens: subtitle, seconds, date, then Files + Theme + Full screen go into More */
 .hx .slim,.hx .tiny{display:none}
-@media(max-width:1439px){.hx{gap:16px;padding:0 16px}.hxbrand small{display:none}.hxs{width:210px}}
-@media(max-width:1391px){.hclock svg.s,.hclock i{display:none}.hxs{width:190px}}
-@media(max-width:1350px){.hx{gap:12px;padding:0 14px}.hxbrand h1{font-size:17px}.hxseg{width:132px}.hxs{width:184px}.hx .hxd{margin:0 3px}}
-@media(max-width:1278px){.hclock small{display:none}.hclock svg,.hclock u{height:24px}}
-@media(max-width:1263px){.hx .wide{display:none}.hx .ic.slim{display:block}.hx hr.slim{display:block}.hx .hxi.slim{display:flex}}
-@media(max-width:1176px){.hxmid{gap:8px}.hxbrand h1{font-size:15px}.hxbrand h1 span{display:block}
+@media(max-width:1510px){.hx .hxs input::placeholder{font-size:11.5px;letter-spacing:.1px}.hxbrand h1{font-size:15.5px}.hxs{width:205px}}
+@media(max-width:1439px){.hx{gap:16px;padding:0 16px}.hxbrand small{display:none}.hxs{width:200px}}
+@media(max-width:1418px){.hclock svg.s,.hclock i{display:none}.hx{gap:12px;padding:0 14px}.hxbrand h1{font-size:15px}.hxseg{width:132px}.hxs{width:194px}.hx .hxd{margin:0 3px}}
+@media(max-width:1350px){.hxbrand h1{font-size:14.5px}.hxbrand h1 span{display:block}}
+@media(max-width:1240px){.hclock small{display:none}.hclock svg,.hclock u{height:24px}}
+@media(max-width:1225px){.hx .wide{display:none}.hx .ic.slim{display:block}.hx hr.slim{display:block}.hx .hxi.slim{display:flex}}
+@media(max-width:1176px){.hxmid{gap:8px}.hxbrand h1{font-size:13.5px}.hxbrand h1 span{display:block}
  .hxs{position:static;width:36px}.hxs:not(.open) .hxs-in>.ic{left:8px}
  .hx .hxs:not(.open) input{opacity:0;padding:0;cursor:pointer}.hxs.open .hxs-in{position:absolute;z-index:4;left:14px;right:14px;top:13px;background:#35121C}
  .hxs.open::before{content:"";position:absolute;inset:0;z-index:3;background:#6B2434}html:not(.theme-light) .hxs.open::before{background:#401823}
  .hx .xres{right:0;min-width:0}}
-@media(max-width:925px){.hx .gold{width:36px;padding:0}.hx .gold span{display:none}.hxseg{width:124px}}
+@media(max-width:925px){.hx .gold{width:36px;padding:0}.hx .gold span{display:none}.hxseg{width:124px}.hx .hxseg button{font-size:12.5px;letter-spacing:.3px}}
 @media(max-width:834px){.hx .hxsave{width:36px;padding:0}.hxsave span{display:none}.hxsave[data-st=ok]{border-color:rgba(127,224,160,.5)}.hx .hxd{margin:0 1px}.hx{gap:10px}}
 @media(max-width:760px){.hx{grid-template-columns:auto 1fr auto;gap:8px;padding:0 10px}.hxbrand h1,.hclock,.hxd,.hxsave,.hx .gold{display:none}.hxlogo img{width:36px;height:36px}
  .hxmid{justify-content:center;gap:6px}.hxr{gap:6px}.hxseg{width:116px}.hxyr{padding:0 5px 0 9px}.hx .hxi.tiny{display:flex}.hxs.open .hxs-in{left:10px;right:10px}}
