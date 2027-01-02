@@ -9078,9 +9078,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 
 <style id="mpCss" data-keep>
-#pMP .mp-vsel{display:inline-flex;align-items:center;gap:6px;background:rgba(160,120,80,.12);border:1px solid rgba(160,120,80,.35);border-radius:12px;padding:4px 6px 4px 12px}
-#pMP .mp-vsel span{font-size:.72rem;font-weight:800;color:inherit;opacity:.8;text-transform:uppercase;letter-spacing:.05em}
-#pMP .mp-vsel select{font:inherit;font-weight:700;font-size:.92rem;color:#fff;background:#6b2433;border:0;border-radius:9px;padding:7px 30px 7px 12px;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+#pMP .mp-views{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:2px 0 10px}
+#pMP .mp-vg{display:inline-flex;align-items:center;gap:8px}
+#pMP .mp-vg>b{font-size:.95rem;font-weight:800;color:var(--xc-ink)}
+#pMP .mp-views .mp-seg button{padding:9px 16px;font-size:.88rem;white-space:nowrap}
+#pMP .mp-views .mp-seg button+button{border-left:1px solid var(--xc-line)}
+#pMP .mp-views .mp-seg button.on{background:#6b2433;color:#fff}
+#pMP .mp-views .mp-seg button:focus-visible{outline:2px solid var(--xc-gold);outline-offset:-3px}
 /* ===== Annual PE Masterplan (Excel-like) ===== */
 #pMP{color:var(--xc-ink)}
 #pMP .mp-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:6px}
@@ -9191,22 +9195,13 @@ table.mpg td.pe:hover{filter:brightness(.92)}
 table.mpg tfoot td{position:sticky;bottom:0;z-index:3;background:#3b3b8f;color:#fff;font-weight:800}
 table.mpg tfoot .sl{z-index:5}
 table.mpg tfoot .s0{max-width:none}
-#pMP .mp-cw{overflow:auto;margin:6px 0 12px}
-table.mpc{border-collapse:collapse;font-size:.82rem;min-width:560px;background:var(--xc-card)}
-table.mpc th,table.mpc td{border:1px solid var(--xc-line);padding:5px 9px;text-align:center}
-table.mpc thead th{background:var(--xc-soft);font-weight:800}
-table.mpc td:first-child{text-align:left;font-weight:700}
-table.mpc .b{font-weight:800}table.mpc .up{color:var(--xc-warn);font-weight:700}table.mpc .dn{color:var(--xc-ok);font-weight:700}
-table.mpc tr.ft td{background:var(--xc-soft);font-weight:800}
-#pMP .mp-chart{height:280px;max-width:900px;background:var(--xc-card);border:1px solid var(--xc-line);border-radius:12px;padding:10px;margin:4px 0 12px}
-#pMP .mp-h3{margin:10px 0 4px;font-size:1rem;color:var(--xc-acc)}
 .mp-dlg .mp-bad{color:var(--xc-bad)}.mp-dlg .mp-mut{color:var(--xc-mut);font-size:.82rem}
 .mp-dlg .mp-imp p{border-left:3px solid var(--xc-gold);padding-left:9px}
 .mp-dlg .xb .xbtn{margin:4px 6px 4px 0}
 .mp-dlg .mp-del{color:var(--xc-bad)}
 .mp-dlg .mp-rad{display:block;margin:6px 0;cursor:pointer}
-@media (max-width:760px){#pMP h2{font-size:1.2rem;width:100%}#pMP .mp-top .xbtn{flex:1 1 calc(50% - 6px);justify-content:center}#pMP .mp-wrap{max-height:68vh}}
-@media print{#pMP .mp-top,#pMP .mp-bar{display:none}}
+@media (max-width:760px){#pMP h2{font-size:1.2rem;width:100%}#pMP .mp-top .xbtn{flex:1 1 calc(50% - 6px);justify-content:center}#pMP .mp-wrap{max-height:68vh}#pMP .mp-views{gap:8px}#pMP .mp-vg{width:100%}#pMP .mp-views .mp-seg{flex:1}#pMP .mp-views .mp-seg button{flex:1;min-height:44px;padding:9px 8px}}
+@media print{#pMP .mp-top,#pMP .mp-views,#pMP .mp-bar{display:none}}
 </style>
 <script id="mpJs">
 /* =====================================================================
@@ -9489,33 +9484,6 @@ function planHtml(kd,P){var Y=P.year,W=weeksOf(Y),PK=P[kd],lv=lvKeys(kd),units=P
     +shL.map(function(l){return '<td class="ft">'+(tot[l]||0)+'</td>'}).join('')+'<td class="ft">'+gt+'</td><td class="ft">'+gt+'</td></tr></tfoot></table></div>';
   if(!units.length)h+='<p class="mp-note">No units match the filters.</p>';
   return h}
-function cmpHtml(kd,P){var Y=P.year,am=actMonthly(kd),pm=planMonthly(kd,P),lv=lvKeys(kd),h='';
-  if(!am)return '<div class="mp-warn">📥 Import the '+(Y-1)+' masterplan Excel to compare '+(Y-1)+' actual with the '+Y+' plan.</div>';
-  var last=am.last,sum=function(o,i){var s=0;lv.forEach(function(l){s+=o[l][i]});return s},T1={},T2={},T2s={};
-  h+='<div class="mp-note">'+(Y-1)+' actual = PE recorded in the ACTUAL rows of <b>'+esc(am.file)+'</b>'+(last>=0?' (recorded Jan–'+MON[last]+'; '+(last<11?(last===10?'Dec':MON[last+1]+'–Dec')+' not recorded yet, shown as –':'full year')+').':'.')+' '+Y+' plan = this masterplan.</div>';
-  h+='<div class="mp-cw"><table class="mpc"><thead><tr><th rowspan="2">Month</th><th colspan="'+(lv.length+1)+'">'+(Y-1)+' ACTUAL</th><th colspan="'+(lv.length+1)+'">'+Y+' PLAN</th><th rowspan="2">Change</th></tr><tr>'
-    +lv.map(function(l){return '<th>PE '+l+'</th>'}).join('')+'<th>Total</th>'+lv.map(function(l){return '<th>PE '+l+'</th>'}).join('')+'<th>Total</th></tr></thead><tbody>';
-  for(var i=0;i<12;i++){var rec=i<=last,a=sum(am.m,i),p=sum(pm,i);
-    lv.forEach(function(l){if(rec)T1[l]=(T1[l]||0)+am.m[l][i];T2[l]=(T2[l]||0)+pm[l][i];if(rec)T2s[l]=(T2s[l]||0)+pm[l][i]});
-    h+='<tr><td>'+MONF[i].charAt(0)+MONF[i].slice(1).toLowerCase()+'</td>'+lv.map(function(l){return '<td>'+(rec?am.m[l][i]:'–')+'</td>'}).join('')+'<td class="b">'+(rec?a:'–')+'</td>'
-      +lv.map(function(l){return '<td>'+pm[l][i]+'</td>'}).join('')+'<td class="b">'+p+'</td><td class="'+(rec?(p-a>0?'up':p-a<0?'dn':''):'')+'">'+(rec?(p-a>0?'+':'')+(p-a):'–')+'</td></tr>';}
-  var s1=0,s2=0,s3=0;lv.forEach(function(l){s1+=T1[l]||0;s2+=T2[l]||0;s3+=T2s[l]||0});
-  if(last>=0&&last<11)h+='<tr class="ft"><td>Jan–'+MON[last]+' (same months)</td>'+lv.map(function(l){return '<td>'+(T1[l]||0)+'</td>'}).join('')+'<td>'+s1+'</td>'+lv.map(function(l){return '<td>'+(T2s[l]||0)+'</td>'}).join('')+'<td>'+s3+'</td><td>'+(s3-s1>0?'+':'')+(s3-s1)+'</td></tr>';
-  h+='<tr class="ft"><td>Full year</td>'+lv.map(function(l){return '<td>'+(last===11?(T1[l]||0):'–')+'</td>'}).join('')+'<td>'+(last===11?s1:'–')+'</td>'+lv.map(function(l){return '<td>'+(T2[l]||0)+'</td>'}).join('')+'<td>'+s2+'</td><td>'+(last===11?((s2-s1>0?'+':'')+(s2-s1)):'–')+'</td></tr></tbody></table></div>';
-  h+='<div class="mp-chart"><canvas id="mpChart"></canvas></div>';
-  /* by type */
-  var A=T().actual[kd],tmap={};P[kd].units.forEach(function(u){tmap[u.k]=u.type});var rows={};
-  P[kd].units.forEach(function(u){var r=rows[u.type]=rows[u.type]||{u:0,inc:0,a:0,p:0};r.u++;if(u.inc)r.inc++});
-  A.pe.forEach(function(p){var t=tmap[p.k];if(t&&rows[t])rows[t].a++});
-  P[kd].pe.forEach(function(p){var t=tmap[p.k],o={};addCount(kd,o,p);if(t&&rows[t])lv.forEach(function(l){rows[t].p+=o[l]||0})});
-  h+='<h3 class="mp-h3">By '+(kd==='coach'?'coach type':'builder')+'</h3><div class="mp-cw"><table class="mpc"><thead><tr><th>Type</th><th>Units</th><th>Planned in '+Y+'</th><th>'+(Y-1)+' actual PE'+(last>=0&&last<11?' (Jan–'+MON[last]+')':'')+'</th><th>'+Y+' planned PE</th><th>Avg PE per planned unit '+Y+'</th></tr></thead><tbody>'
-    +Object.keys(rows).sort(function(a,b){return (TYPES.indexOf(a)+1||99)-(TYPES.indexOf(b)+1||99)}).map(function(t){var r=rows[t];return '<tr><td>'+esc(t)+'</td><td>'+r.u+'</td><td>'+r.inc+'</td><td>'+r.a+'</td><td>'+r.p+'</td><td>'+(r.inc?(r.p/r.inc).toFixed(1):'–')+'</td></tr>'}).join('')+'</tbody></table></div>';
-  if(kd==='pgc')h+='<p class="mp-note">Note: in '+(Y-1)+' a PE 30 was only done once the engine reached 250 operating hours, so the actual PE 30 count is lower than a 30-day plan. '+(T().g30==='actual'?'This plan uses each PGC’s '+(Y-1)+' average PE 30 gap.':'Use ⚙ Settings → “PE 30 gap: '+(Y-1)+' average per PGC” for a plan closer to the engine-hour pattern.')+'</p>';
-  return h}
-function drawChart(kd,P){if(typeof mkChart!=='function'||!$('mpChart'))return;var am=actMonthly(kd),pm=planMonthly(kd,P),lv=lvKeys(kd);
-  var a=MON.map(function(_,i){return i<=am.last?lv.reduce(function(s,l){return s+am.m[l][i]},0):null}),p=MON.map(function(_,i){return lv.reduce(function(s,l){return s+pm[l][i]},0)});
-  try{mkChart('mpChart',{type:'bar',data:{labels:MON,datasets:[{label:(P.year-1)+' actual',data:a,backgroundColor:'#B59A73',borderRadius:4},{label:P.year+' plan',data:p,backgroundColor:'#702536',borderRadius:4}]},
-    options:{animation:false,responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}})}catch(e){console.warn(e)}}
 /* ---------- last year's masterplan as imported (plan rows + ACTUAL rows) ---------- */
 function dmy(s){var d=parseIso(s);return d?d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear():'?'}
 function depS(l){return {'KL SENTRAL':'KLSD','KEMPAS BARU':'KEMPAS','PADU SEDIA':'PADU SEDIA','TUMPAT':'TUMPAT'}[l]||l||''}
@@ -9678,15 +9646,18 @@ function render(){var el=$('mpArea');if(!el||!visible())return;var t=T();if(!t){
   var kd=kind(),Y=planYear(),P=t.plan;
   var h='<div class="mp-top"><h2>📅 PE '+(V.tab==='y0a'?'Actual '+(Y-1):V.tab==='y1a'?'Actual '+Y:'Masterplan '+(V.tab==='y0'?Y-1:Y))+'</h2>'
     +'<div class="mp-seg"><button class="'+(kd==='coach'?'on':'')+'" onclick="MP.kind(\'coach\')">🚃 Coach</button><button class="'+(kd==='pgc'?'on':'')+'" onclick="MP.kind(\'pgc\')">⚡ PGC</button></div>'
-    +'<label class="mp-vsel"><span>View</span><select onchange="MP.tab(this.value)">'+[['y0','📒 Masterplan '+(Y-1)],['y0a','✅ Actual '+(Y-1)],['plan','📋 Masterplan '+Y],['y1a','✅ Actual '+Y],['cmp','📊 '+(Y-1)+' actual vs '+Y+' plan']].map(function(o){return '<option value="'+o[0]+'"'+(V.tab===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'
     +'<span class="mp-sp"></span>'
     +(ro()?'':'<button class="xbtn" onclick="MP.imp()">📥 Import '+(Y-1)+' masterplan Excel</button>')
     +(ro()?'':'<button class="xbtn p" onclick="MP.build()">🛠 '+(P&&(P.coach||P.pgc)?'Rebuild':'Build')+' '+Y+' plan</button>')
     +(P&&(P.coach||P.pgc)?'<button class="xbtn" onclick="MP.xlsx()">⬇ Excel</button>':'')
     +(ro()?'':'<button class="xbtn" onclick="MP.settings()">⚙ Settings</button>')+'</div>';
+  var vb=function(k,l,tip){var on=V.tab===k;return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" title="'+tip+'" onclick="MP.tab(\''+k+'\')">'+l+'</button>'};
+  var vg=function(y,a,b,ic){return '<div class="mp-vg" role="group" aria-label="'+y+' views"><b>'+y+'</b><div class="mp-seg">'+vb(a,ic+' Masterplan','Masterplan '+y)+vb(b,'✅ Actual','Actual '+y)+'</div></div>'};
+  h+='<div class="mp-views">'+vg(Y-1,'y0','y0a','📒')+vg(Y,'plan','y1a','📋')
+    +'</div>';
   if(V.tab==='y0'||V.tab==='y0a')h+=y0Html(kd);else{if(V.tab!=='y1a')h+=srcNote(kd);
-  h+=(!P||!P[kd])?emptyHtml(kd):(V.tab==='cmp'?cmpHtml(kd,P):y0Html(kd));}
-  el.innerHTML=h;if(V.tab==='cmp'&&P&&P[kd])drawChart(kd,P);}
+  h+=(!P||!P[kd])?emptyHtml(kd):y0Html(kd);}
+  el.innerHTML=h;}
 
 /* ---------- edit dialog ---------- */
 function ov(title,body,foot){var o=$('mpOv');if(!o){o=document.createElement('div');o.id='mpOv';o.className='xov';document.body.appendChild(o);o.addEventListener('click',function(e){if(e.target===o)MP.close()})}
