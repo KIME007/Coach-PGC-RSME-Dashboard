@@ -7617,13 +7617,27 @@ function wLast(x,r){return x.last||(r&&r.last!=='-'&&r.last<=x.plan?r.last:'')}
 function wSt(x,r){return x.st||(r?r.st:'')}
 function wLvl(x,r){return x.lvl||wkLevel(r)}
 /* coaches worth planning: can run, have a PE date, due by Saturday of next week; soonest first */
-/* PE planning window: anything due within 15 days of today (same as PLAN FOR PE) or by Saturday of the week */
-var PLAN_DAYS=15;
+/* coach PE planning window: 10 days or less to due → included by itself (user's rule; the PLAN FOR PE status stays at 15 days, as in the Excel),
+   or due by Saturday of the week */
+var PLAN_DAYS=10;
 function wkCands(sun){var sat=addDays(sun,6),win=addDays(isoOf(today()),PLAN_DAYS),lim=addDays(sat,7)>win?addDays(sat,7):win,items=(W().weeks[sun]||{items:[]}).items,have={},out=[];
   items.forEach(function(x){have[keyOf(x.id)]=1});
   data().groups.forEach(function(g){g.rows.forEach(function(r){var k=calc(r);if(have[keyOf(r.id)]||k.next==='-'||r.st!=='IN OPERATIONS'||/MINOR|MAJOR|REFURB|DET/.test(nowOf(r).cat))return;   /* detained on the Fleet board → not planned */   /* weekly planning: IN OPERATIONS only */
     if(k.next<=lim)out.push({r:r,k:k,must:k.next<=sat||k.next<=win});})});
   return out.sort(function(a,b){return a.k.days-b.k.days})}
+/* coaches that already have a place from this week onwards. One whose planned day has passed without a newer Last PE, with no working day
+   left this week, no longer counts → it goes into next week */
+function wTaken(){var t=sunOf(today()),now=isoOf(today()),out={},ws=W().weeks;Object.keys(ws).forEach(function(k){if(k<t)return;(ws[k].items||[]).forEach(function(x){
+    if(k===t&&x.plan<now){var f=findRow(x.id),d=now,sat=addDays(k,6);while(d<=sat&&offDay(x.loc,d))d=addDays(d,1);if(d>sat&&!wDone(x,f&&f.r))return;}
+    out[keyOf(x.id)]=1;});});return out}
+/* every coach with 10 days or less to due goes into the earliest week that still has a working day: this week, next week, … up to the week shown */
+function addTen(sun){var t=sunOf(today()),now=isoOf(today()),ws=W().weeks,rm={},n=0,wk={};if(sun<t)return;
+  Object.keys(ws).forEach(function(k){if(k>=t)(ws[k].removed||[]).forEach(function(id){rm[id]=1})});   /* removed by hand stays removed */
+  for(var k=t,end=sun>addDays(t,7)?sun:addDays(t,7);k<=end;k=addDays(k,7)){var tk=wTaken();wkCands(k).forEach(function(c){var id=keyOf(c.r.id);
+      if(!c.must||isOver(c,0)||tk[id]||rm[id]||c.k.next>addDays(k,13))return;var x=wkItem(c.r,k);if(x.plan<now||offDay(x.loc,x.plan))return;
+      (ws[k]=ws[k]||{items:[]}).items.push(x);tk[id]=1;n++;wk[weekNo(k)]=1;});}
+  if(n&&typeof toast==='function')toast(n+' coach'+(n>1?'es':'')+' close to due added to week '+Object.keys(wk).join(' & ')+' — click 💾 Save to keep',5000);}
+function wMust(sun){var tk=wTaken();return wkCands(sun).filter(function(c){return c.must&&!tk[keyOf(c.r.id)]})}
 function wkLevel(r){return r?'PE '+(r.iv||defIv(r.id)):'-'}
 /* follows the schedule: a coach whose Last PE date (schedule) is newer than the one it was planned with has had its PE.
    done before that week starts -> it drops out of the week; done in/after the week -> stays, marked PE DONE */
@@ -7643,28 +7657,28 @@ function addOverdue(pgc,sun){var st=pgc?WP():W();if(sun<sunOf(today()))return;va
   (pgc?pgcCands(sun):wkCands(sun)).forEach(function(c){if(!isOver(c,pgc))return;var k=keyOf(c.r.id)+(pgc?'|'+c.lvl:'');if(rm.indexOf(k)>=0)return;
     if(w.items.some(function(x){return rmKey(x,pgc)===k}))return;w.items.push(pgc?pItem(c.r,c.lvl,sun):wkItem(c.r,sun));n++;});
   if(n&&typeof toast==='function')toast(n+' overdue '+(pgc?'PGC PE':'coach'+(n>1?'es':''))+' added to week '+weekNo(sun)+' — click 💾 Save to keep',5000);}
-/* due within 15 days and not planned in any week yet (this week onwards) → added to the week before it falls due.
+/* PGC (coaches: addTen): due and not planned in any week yet (this week onwards) → added to the week before it falls due.
    A unit goes into a week when its due date is no later than the Saturday after that week; removed-by-hand stays removed. */
 function addDue(pgc,sun){var st=pgc?WP():W(),t=sunOf(today());if(sun<t)return;var sat=addDays(sun,6),w=st.weeks[sun]=st.weeks[sun]||{items:[]},rm=w.removed||[],taken={},n=0;
   Object.keys(st.weeks).forEach(function(k){if(k>=t)(st.weeks[k].items||[]).forEach(function(x){taken[rmKey(x,pgc)]=1})});
   (pgc?pgcCands(sun):wkCands(sun)).forEach(function(c){var k=keyOf(c.r.id)+(pgc?'|'+c.lvl:''),due=pgc?c.next:c.k.next;
     if(!c.must||isOver(c,pgc)||taken[k]||rm.indexOf(k)>=0||!due||due==='-'||due>addDays(sat,7))return;
     w.items.push(pgc?pItem(c.r,c.lvl,sun):wkItem(c.r,sun));taken[k]=1;n++;});
-  if(n&&typeof toast==='function')toast(n+' '+(pgc?'PGC PE':'coach'+(n>1?'es':''))+' due within 15 days added to week '+weekNo(sun)+' — click 💾 Save to keep',5000);}
+  if(n&&typeof toast==='function')toast(n+' '+(pgc?'PGC PE':'coach'+(n>1?'es':''))+' due soon added to week '+weekNo(sun)+' — click 💾 Save to keep',5000);}
 function pruneDone(){var ws=W().weeks;Object.keys(ws).forEach(function(sun){var w=ws[sun];if(!w||!w.items)return;
   w.items=w.items.filter(function(x){var f=findRow(x.id),r=f&&f.r;return !(wDone(x,r)&&r.last<sun)});
   });}
 function doneTag(x,r){return wDone(x,r)?'<b style="color:#3ddc84">✔ PE DONE '+fmt(r.last)+'</b> ':''}
 function forecastHtml(){
-  autoFill(0,curSun());addOverdue(0,curSun());addDue(0,curSun());pruneDone();syncLoc(W());overFirst(W());fixOff(W());
-  var sun=curSun(),sat=addDays(sun,6),wn=weekNo(sun),wk=W().weeks[sun]||{items:[]},items=wk.items,cands=wkCands(sun),must=cands.filter(function(c){return c.must});
+  addTen(curSun());addOverdue(0,curSun());pruneDone();syncLoc(W());overFirst(W());fixOff(W());
+  var sun=curSun(),sat=addDays(sun,6),wn=weekNo(sun),wk=W().weeks[sun]||{items:[]},items=wk.items,cands=wkCands(sun),must=wMust(sun);
   var label=WK===0?'This week':WK===1?'Next week':WK===-1?'Last week':(WK>0?'In '+WK+' weeks':Math.abs(WK)+' weeks ago');
   var h='<div class="fb-sec pe-wk"><h3>🗓 Weekly PE Forecast — Week '+wn+' · '+wkYear(sun)+' <span class="ct">'+label+' · '+fmt(sun)+' – '+fmt(sat)+' · '+items.length+' coach'+(items.length===1?'':'es')+' planned</span>'
     +'<span class="wk-nav"><button class="fb-btn" onclick="PE.wk(-1)">‹ Prev</button><button class="fb-btn'+(WK===0?' p':'')+'" onclick="PE.wk(0)">This week</button><button class="fb-btn" onclick="PE.wk(1)">Next ›</button>'
     +'<button class="fb-btn'+(WSHEET?' p':'')+'" onclick="PE.wsheet()">'+(WSHEET?'✏️ Edit view':'📄 Sheet view')+'</button><button class="fb-btn" onclick="PE.wprint()" title="Save as PDF / print — same page as the PDF sent to the team">⬇ PDF / Print</button><button class="fb-btn" onclick="PE.shareWeek(0)" title="Send this week’s plan to WhatsApp">📤 Share</button><button class="fb-btn" onclick="PE.matchFleet(0)" title="Reset every hand-picked location of this week to the Fleet Deployment board">↺ Match all to Fleet</button><button class="fb-btn" onclick="PE.xlsW()" title="All weeks, one sheet per week">⬇ Weekly Excel</button></span></h3>';
   if(WSHEET)return h+'<div class="wd-hint">✏️ Click any cell on the page to change it · type a coach number in an empty row to add it · clear the number to remove it · Enter = done</div><div class="wd-wrap" data-kind="coach" onfocusout="PE.cell(event)" onkeydown="PE.cellKey(event)">'+forecastDoc(sun,1)+'</div></div>';
   if(!items.length)h+='<div class="wk-empty">No plan for week '+wn+' yet. '
-    +(must.length?'<button class="fb-btn p" onclick="PE.wauto()">✨ Fill with the '+must.length+' coach'+(must.length===1?'':'es')+' due within 15 days / by '+fmt(sat)+'</button>':'Nothing is due within 15 days.')
+    +(must.length?'<button class="fb-btn p" onclick="PE.wauto()">✨ Fill with the '+must.length+' coach'+(must.length===1?'':'es')+' due within '+PLAN_DAYS+' days / by '+fmt(sat)+'</button>':'Nothing more is due within '+PLAN_DAYS+' days.')
     +' <span>You can also add coaches one by one below.</span></div>';
   else{
     h+='<div class="pe-tw"><table class="pe wkt"><thead><tr><th>No.</th><th>Coaches no.</th><th>PE level</th><th>Last PE date</th><th>PE planning date</th><th>Current location</th><th>PE planning location</th><th>Status</th><th>Estimate due days</th><th>Remarks</th><th></th></tr></thead><tbody>';
@@ -7684,7 +7698,7 @@ function forecastHtml(){
   h+='<div class="wk-add"><select onchange="if(this.value)PE.wadd(this.value)"><option value="">＋ Add coach to week '+wn+'…</option>'
     +(cands.length?'<optgroup label="Due by '+fmt(addDays(sat,7))+' (soonest first)">'+cands.map(function(c){return '<option value="'+esc(c.r.id)+'">'+esc(c.r.id)+' — next PE '+fmt(c.k.next)+' ('+(c.k.days<0?'overdue '+(-c.k.days):c.k.days)+' d)</option>'}).join('')+'</optgroup>':'')
     +'<optgroup label="All IN OPERATIONS coaches">'+data().groups.map(function(g){return g.rows.filter(function(r){return r.st==='IN OPERATIONS'&&!items.some(function(x){return keyOf(x.id)===keyOf(r.id)})}).map(function(r){return '<option value="'+esc(r.id)+'">'+esc(r.id)+'</option>'}).join('')}).join('')+'</optgroup></select>'
-    +(items.length&&must.length?'<button class="fb-btn" onclick="PE.wauto()">✨ Add the '+must.length+' still due within 15 days</button>':'')
+    +(items.length&&must.length?'<button class="fb-btn" onclick="PE.wauto()">✨ Add the '+must.length+' still due within '+PLAN_DAYS+' days</button>':'')
     +'<label>Prepared by <input value="'+esc(W().prep)+'" placeholder="Name / position" onchange="PE.wprep(this.value)"></label></div>';
   return h+'</div>';
 }
@@ -7746,7 +7760,7 @@ function sheetDoc(o){
   return h+'</table><div class="wd-p" style="width:'+pw+'%"><div class="lg">'+img+'</div><div class="tx">PREPARED BY :<br><span'+ce(-1,'prep')+'>'+esc(o.prep||'').replace(/\n/g,'<br>')+'</span></div></div></div>';
 }
 function wkLocs(items){var locs=WLOCS.slice();items.forEach(function(x){if(x.loc&&locs.indexOf(x.loc)<0)locs.push(x.loc)});return locs}
-function forecastDoc(sun,ed){autoFill(0,sun);addOverdue(0,sun);addDue(0,sun);pruneDone();syncLoc(W());overFirst(W());fixOff(W());SHEET_ED=!!ed&&!(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER);
+function forecastDoc(sun,ed){addTen(sun);addOverdue(0,sun);pruneDone();syncLoc(W());overFirst(W());fixOff(W());SHEET_ED=!!ed&&!(typeof RSD_VIEWER!=='undefined'&&RSD_VIEWER);
   var items=(W().weeks[sun]||{items:[]}).items,n=Math.max(20,items.length),rows=[];
   for(var i=0;i<n;i++){var x=items[i],f=x&&findRow(x.id),r=f&&f.r,k=r&&calc(r),over=k&&k.days!=='-'&&k.days<=0,lv=x?wLvl(x,r):'',la=x?wLast(x,r):'',st=x?wSt(x,r):'';if(lv==='-')lv='';
     rows.push('<td>'+(i+1)+'</td><td'+ce(i,'id')+'>'+(x?esc(x.id):'')+'</td><td'+(lv?' class="'+(lv==='PE 60'?'p60':'p90')+'"':'')+(x?ce(i,'lvl'):'')+'>'+lv+'</td><td'+(x?ce(i,'last'):'')+'>'+(la?fmt(la):'')+'</td><td'+(x?ce(i,'plan'):'')+'>'+(x&&x.plan?fmt(x.plan):'')+'</td>'
@@ -7834,7 +7848,7 @@ function scheduleSheet(){
   return {name:String(D.year).match(/\d{4}/)?String(D.year).match(/\d{4}/)[0]:'PE',cells:c,merges:M,cols:{A:3,B:3,C:6,D:16,E:13,F:15,G:13,H:19,I:14,J:11,K:16,L:17,M:42},rows:{2:44},cf:cf,land:1};
 }
 /* one week in the "COACH PE WEEKLY PLANNING" layout */
-function weekSheet(sun){autoFill(0,sun);addOverdue(0,sun);addDue(0,sun);pruneDone();syncLoc(W());overFirst(W());fixOff(W());
+function weekSheet(sun){addTen(sun);addOverdue(0,sun);pruneDone();syncLoc(W());overFirst(W());fixOff(W());
   var items=(W().weeks[sun]||{items:[]}).items,c={},M=['C2:K2','C3:K3','D4:J4'],Y={b:1,bd:1,fill:'FFFF00',sz:9,wrap:1},T={b:1,bd:1,sz:10};
   c.C2={v:'KERETAPI TANAH MELAYU BERHAD\nROLLING STOCK MAINTENANCE AND ENGINEERING (RSM COACH)',s:{b:1,sz:14,wrap:1}};
   c.C3={v:'COACH PERIODICAL EXAMINATION WEEKLY FORECAST',s:{b:1,u:1,sz:13}};c.D4={v:'WEEK '+weekNo(sun),s:{b:1,u:1,sz:14}};
@@ -8409,7 +8423,7 @@ window.PE={
     var done=function(){document.body.classList.remove('pe-pw');document.title=t0;var p=document.getElementById('pePageSt');if(p)p.remove();window.removeEventListener('afterprint',done)};
     window.addEventListener('afterprint',done);setTimeout(function(){window.print();setTimeout(done,60000)},150);},
   wadd:function(id){var f=findRow(id);if(!f)return;var sun=curSun(),w=W().weeks[sun]=W().weeks[sun]||{items:[]};w.items.push(wkItem(f.r,sun));changed();},
-  wauto:function(){var sun=curSun(),w=W().weeks[sun]=W().weeks[sun]||{items:[]},n=0;wkCands(sun).forEach(function(c){if(c.must){w.items.push(wkItem(c.r,sun));n++}});
+  wauto:function(){var sun=curSun(),w=W().weeks[sun]=W().weeks[sun]||{items:[]},n=0;wMust(sun).forEach(function(c){w.items.push(wkItem(c.r,sun));n++});
     changed();toast(n+' coach'+(n===1?'':'es')+' added to week '+weekNo(sun)+' — adjust the dates / locations, then 💾 Save',5000);},
   wset:function(i,k,v){var w=W().weeks[curSun()];if(!w||!w.items[i])return;if(v==='__FLEET__'){delete w.items[i][k==='loc'?'locSet':'curSet'];changed();return;}if(k==='loc')w.items[i].locSet=1;if(k==='cur')w.items[i].curSet=1;if(k==='plan')w.items[i].planSet=1;w.items[i][k]=k==='rem'?String(v).toUpperCase():v;
     if(k==='plan')w.items.sort(function(a,b){return a.plan<b.plan?-1:a.plan>b.plan?1:0});changed();},
